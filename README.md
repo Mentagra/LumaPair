@@ -1,6 +1,6 @@
 ![LumaPair](docs/images/banner.svg)
 
-**English** · [Русский](README.ru.md)  |  [User guide](docs/guide.en.md) · [Changelog](CHANGELOG.md) · [Build instructions](docs/development.md)
+**English** · [Русский](README.ru.md)  |  [Website and interactive demo](https://mentagra.github.io/LumaPair/) · [User guide](docs/guide.en.md) · [Changelog](CHANGELOG.md) · [Build instructions](docs/development.md)
 
 [![v1.2.2](docs/images/version.svg)](https://github.com/Mentagra/LumaPair/releases/tag/v1.2.2)
 [![Windows CI](https://github.com/Mentagra/LumaPair/actions/workflows/windows.yml/badge.svg)](https://github.com/Mentagra/LumaPair/actions/workflows/windows.yml)
@@ -16,6 +16,10 @@ Requires .NET Framework 4.8. Optional Windows service. Works offline with no tel
 [All releases](https://github.com/Mentagra/LumaPair/releases) · [Verify downloads](SECURITY.md#checking-downloads) · [Tested displays](docs/guide.en.md#tested-displays) · [Report a problem](https://github.com/Mentagra/LumaPair/issues/new/choose)
 
 ![Two screens at 64 percent with the built-in panel as the source](docs/images/en/screens.png)
+
+[![Illustration of brightness sync and lid control](docs/images/demo.gif)](https://mentagra.github.io/LumaPair/)
+
+[Website and interactive demo](https://mentagra.github.io/LumaPair/) · [Share a monitor test](https://github.com/Mentagra/LumaPair/issues/new?template=compatibility.yml)
 
 ## Get started
 

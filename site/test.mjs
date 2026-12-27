@@ -1,0 +1,68 @@
+import {strict as assert} from 'node:assert'
+import {readFileSync, statSync, mkdtempSync, writeFileSync, rmSync} from 'node:fs'
+import {join} from 'node:path'
+import {tmpdir} from 'node:os'
+import {spawnSync} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
+import {runInNewContext} from 'node:vm'
+const [input, output] = process.argv.slice(2)
+const release = JSON.parse(readFileSync(input,'utf8'))
+const origin = 'https://mentagra.github.io/LumaPair/'
+for (const path of ['', 'ru/']) {
+  const page = readFileSync(join(output,path,'index.html'),'utf8')
+  const lang = path ? 'ru' : 'en'
+  assert(page.includes(`<html lang="${lang}"`))
+  assert(page.includes(`rel="canonical" href="${origin+path}"`))
+  assert(page.includes(`content="${origin}media/cover-${lang}.png"`))
+  assert(!page.includes('undefined'))
+  for (const [,target] of page.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    const url = new URL(target,origin+path)
+    if (url.hostname === 'github.com') {
+      assert(url.href.startsWith('https://github.com/Mentagra/LumaPair'))
+      continue
+    }
+    assert(url.href.startsWith(origin))
+    const filename = url.pathname.slice('/LumaPair/'.length) + (url.pathname.endsWith('/')?'index.html':'')
+    const file = join(output,filename)
+    assert(statSync(file).isFile(),file)
+    if (url.hash) assert(readFileSync(file,'utf8').includes(`id="${url.hash.slice(1)}"`))
+  }
+  for (const asset of release.assets.filter(a=>/\.(msi|exe|txt)$/i.test(a.name))) {
+    assert(page.includes(asset.browser_download_url))
+    if (!asset.name.endsWith('.txt')) assert(page.includes(asset.digest.slice(7)))
+  }
+  const cover = readFileSync(join(output,`media/cover-${lang}.png`))
+  assert.equal(cover.readUInt32BE(16),1280)
+  assert.equal(cover.readUInt32BE(20),640)
+  assert(cover.length < 1_000_000)
+}
+
+const script = readFileSync(join(output,'locale.js'),'utf8')
+for (const [path,lang,choice,expected] of [
+  ['','ru-RU',null,'ru/'],['','en-GB',null,''],['','es-ES',null,''],
+  ['','ru','en',''],['','en','ru','ru/'],['?lang=en','ru','ru',''],
+  ['ru/','en','en','ru/'],['#faq','ru',null,'ru/#faq'],['','ru','blocked','ru/']
+]) {
+  let result = origin+path
+  const replace = url => {result=url.href}
+  runInNewContext(script,{URL,navigator:{language:lang},location:{href:result,replace},
+    document:{documentElement:{lang:path.startsWith('ru/')?'ru':'en'}},
+    localStorage:{getItem(){if(choice==='blocked') throw Error(); return choice},setItem(){}},
+    history:{replaceState:(_,title,url)=>replace(url)}})
+  assert.equal(result,origin+expected)
+}
+const temp = mkdtempSync(join(tmpdir(),'lumapair-site-'))
+try {
+  for (const change of [x=>x.draft=true,x=>x.prerelease=true,x=>x.tag_name='v1.2.3-rc',
+        x=>x.assets=[],x=>x.assets.find(a=>a.name==='LumaPair.exe').browser_download_url='https://example.org/',
+        x=>x.assets.find(a=>a.name==='LumaPair.exe').digest='bad']) {
+    const data = structuredClone(release)
+    change(data)
+    const file = join(temp,'invalid.json')
+    writeFileSync(file,JSON.stringify(data))
+    const test = spawnSync(process.execPath,[fileURLToPath(new URL('./build.mjs',import.meta.url)),file,temp])
+    assert.equal(test.status,1)
+    assert.match(String(test.stderr),/Expected a stable|Invalid release asset/)
+  }
+} finally { rmSync(temp,{recursive:true,force:true}) }
+console.log('Passed page links, hashes, images, 9 locale scenarios and 6 invalid releases.')

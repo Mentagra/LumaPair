@@ -1,0 +1,157 @@
+import {readFileSync, writeFileSync, copyFileSync, mkdirSync} from 'node:fs'
+import {resolve, dirname, join} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {en,ru} from './content.mjs'
+import {icon} from './icons.mjs'
+
+const root = dirname(fileURLToPath(import.meta.url))
+const repo = 'https://github.com/Mentagra/LumaPair'
+const base = 'https://mentagra.github.io/LumaPair/'
+const [input, output] = process.argv.slice(2)
+if (!input || !output) throw Error('Usage: node site/build.mjs RELEASE.json OUTPUT')
+const data = JSON.parse(readFileSync(input, 'utf8'))
+const tag = data.tag_name
+if (!/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(tag) || data.draft !== false || data.prerelease !== false)
+  throw Error('Expected a stable GitHub release')
+function file(name) {
+  const url = `${repo}/releases/download/${tag}/${name}`
+  const assets = data.assets.filter(a => a.name === name)
+  const item = assets[0]
+  if (assets.length !== 1 || item.browser_download_url !== url || item.state !== 'uploaded' ||
+      !Number.isSafeInteger(item.size) || item.size <= 0 || !/^sha256:[a-f0-9]{64}$/.test(item.digest))
+    throw Error(`Invalid release asset: ${name}`)
+  return {url, name, size: Math.ceil(item.size/1024), sha:item.digest.slice(7)}
+}
+const msi = file(`LumaPair-${tag.slice(1)}-x64.msi`)
+const exe = file('LumaPair.exe')
+const sums = file('SHA256SUMS.txt')
+const out = resolve(output)
+function save(path, content) {
+  const dest = join(out, path)
+  mkdirSync(dirname(dest), {recursive:true})
+  writeFileSync(dest, content)
+}
+function copy(from, to=from) {
+  const dest = join(out,to)
+  mkdirSync(dirname(dest), {recursive:true})
+  copyFileSync(join(root,from),dest)
+}
+for (const name of ['style.css','app.js','locale.js','font/onest.woff2','font/OFL.txt','media/dusk.webp'])
+  copy(name)
+copy('../docs/images/icon.png','media/icon.png')
+
+for (const [lang,t] of Object.entries({en,ru})) {
+  const russian = lang === 'ru'
+  const path = russian ? 'ru/' : ''
+  const p = russian ? '../' : './'
+  const page = base + path
+  const other = russian ? '../' : './ru/'
+  const unit = russian ? 'КиБ' : 'KiB'
+  const guide = `${repo}/blob/main/docs/guide.${lang}.md`
+  const cover = `media/cover-${lang}.png`
+  copy(cover)
+  for (const [key] of t.panels)
+    copy(`../docs/images/${russian?'':'en/'}${key}.png`, `${path}images/${key}.png`)
+  const brand = `<a class="brand" href="#top" aria-label="LumaPair"><img src="${p}media/icon.png" alt="" width="38" height="38">Luma<span>Pair</span></a>`
+  const nav = `<a href="#features">${t.features}</a><a href="#compatibility">${t.compatibility}</a><a href="#faq">${t.faq}</a>`
+  const meta = s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;')
+  save(path+'index.html',`<!doctype html>
+<html lang="${lang}" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${t.title}</title>
+<meta name="description" content="${meta(t.description)}">
+<meta name="theme-color" content="#fffcf7">
+<link rel="canonical" href="${page}">
+<link rel="alternate" hreflang="en" href="${base}">
+<link rel="alternate" hreflang="ru" href="${base}ru/">
+<link rel="alternate" hreflang="x-default" href="${base}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LumaPair">
+<meta property="og:locale" content="${russian?'ru_RU':'en_US'}">
+<meta property="og:title" content="${t.title}">
+<meta property="og:description" content="${meta(t.description)}">
+<meta property="og:url" content="${page}">
+<meta property="og:image" content="${base}${cover}">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="LumaPair · ${t.headline} ${t.accent}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="${p}media/icon.png">
+<script src="${p}locale.js"></script>
+<link rel="preload" href="${p}font/onest.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${p}style.css">
+<script defer src="${p}app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">${t.skip}</a>
+<header class="wrap">${brand}<nav>${nav}</nav>
+<div class="links"><a href="${repo}" aria-label="GitHub">${icon('github')}<span>GitHub</span></a>
+<a class="lang" href="${other}?lang=${russian?'en':'ru'}" lang="${russian?'en':'ru'}" hreflang="${russian?'en':'ru'}" aria-label="${t.language}" title="${t.language}">${icon('lang')}${russian?'EN':'RU'}</a></div>
+</header>
+<main id="main">
+<section class="hero wrap">
+<div class="pitch">
+<a class="version" href="${repo}/releases/tag/${tag}"><b>${tag}</b>${t.platform} · x64</a>
+<h1>${t.headline}<br><em>${t.accent}</em></h1>
+<p>${t.sub}</p>
+<div class="actions">
+<a class="button primary" href="${msi.url}">${icon('windows')}<span>${t.download}<small>${msi.size} ${unit} · ${t.free}</small></span></a>
+<a class="button" href="${exe.url}">${icon('download')}<span>${t.standalone}<small>${exe.size} ${unit} · x64</small></span></a>
+</div>
+<div class="meta"><a href="${repo}/releases/tag/${tag}">${t.release}</a><span>·</span><a href="#verify">${t.check}</a></div>
+</div>
+<div class="demo" role="group" aria-label="${t.demo}">
+<div class="desk" aria-hidden="true">
+<div class="monitor"><i></i></div><div class="stand"></div>
+<div class="notebook"><div class="lid"><i></i></div><div class="base"></div></div>
+</div>
+<div class="remote">
+<div class="volume">${icon('sun')}<input id="light" type="range" min="0" max="100" value="80" aria-label="${t.light}" aria-describedby="help">
+<output for="light" aria-live="off">80%</output></div>
+<button id="lid" aria-expanded="true" aria-label="${t.close}" data-open="${t.open}" data-close="${t.close}" aria-controls="light">${icon('hinge')}<span>${t.close}</span></button>
+</div>
+<div class="hint" id="help"><span>${t.demo}</span> <span>${t.demoHelp}</span></div>
+</div>
+</section>
+<ul class="benefits wrap">${t.benefits.map((s,i)=>`<li>${icon(['offline','privacy','lang','service'][i])}${s}</li>`).join('')}</ul>
+<section id="features" class="wrap block">
+<div class="kicker">${t.kicker}</div><h2>${t.intro}</h2>
+<div class="explore">
+<div class="choices">
+${t.panels.map(([key,name,detail],idx)=>`<button type="button" data-view="${key}" aria-pressed="${idx===0}" aria-controls="view-${key}">${icon(key)}<span class="full"><strong>${name}</strong>${detail}</span><span class="compact">${t.compact[idx]}</span></button>`).join('\n')}
+<p class="caption" aria-live="polite">${t.panels[0][2]}</p>
+<a class="more" href="${guide}">${t.guide}${icon('right')}</a>
+</div>
+<div class="preview">
+${t.panels.map(([key,,,alt],idx)=>`<a href="images/${key}.png" id="view-${key}" ${idx?'hidden':''}><img src="images/${key}.png" width="802" height="697" alt="${alt}" loading="lazy"></a>`).join('\n')}
+</div>
+</div>
+</section>
+<section id="compatibility"><div class="wrap block columns">
+<div><h2>${t.compatHeading}</h2><p>${t.requirements}</p>
+<ol>${t.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>
+<div class="report"><h3>${t.tested}</h3>
+<strong>CSW168F · ${t.panel}</strong><p>${t.testPanel}</p>
+<strong>MS27GQ2K-i1 · HDMI</strong><p>${t.testDisplay}</p>
+<a class="more" href="${repo}/issues/new?template=compatibility.yml">${t.feedback}${icon('right')}</a>
+<small>${t.privacy}</small></div>
+</div></section>
+<section class="wrap block columns" id="faq">
+<div><h2>${t.faq}</h2><a class="more" href="${repo}/issues/new/choose">${t.issue}${icon('right')}</a></div>
+<div class="questions">
+${t.questions.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('\n')}
+<details id="verify"><summary>${t.verify}</summary><p>${t.verifyText}</p>
+${[msi,exe].map(a=>`<b>${a.name}</b><code>${a.sha}</code>`).join('')}
+<p><a href="${sums.url}">${t.hashes}</a> · <a href="${repo}/blob/main/SECURITY.md#${russian?'проверка-файлов':'checking-downloads'}">${t.instructions}</a></p></details>
+</div>
+</section>
+</main>
+<footer class="wrap">${brand}<span>© 2026 ${russian?'Антон Цуканов':'Anton Tsukanov'} (Mentagra)</span>
+<a href="${repo}/blob/main/${russian?'README.ru.md#о-проекте':'README.md#project'}">${t.terms}</a>
+<a href="${repo}">GitHub</a><a href="#top" aria-label="${t.top}">${icon('up')}</a></footer>
+</body></html>`)
+}
+save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}</loc></url><url><loc>${base}ru/</loc></url></urlset>`)
