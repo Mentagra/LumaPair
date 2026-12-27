@@ -1,0 +1,245 @@
+S001	Włącz synchronizację i reguły
+S002	Włącz lub wstrzymaj synchronizację i wszystkie reguły
+S003	Ekrany
+S004	Tryby
+S005	Zdarzenia
+S006	Opcje
+S007	Pomoc
+S008	Pauza na…
+S009	Wstrzymaj sterowanie i wznów je automatycznie po wybranym czasie
+S010	Wyszukiwanie ekranów…
+S011	Jasność źródła
+S012	Wspólna jasność w trybie ręcznym
+S013	Źródło jasności
+S014	Wróć do źródła
+S015	Wybierz ekran, za którym mają podążać pozostałe, lub sterowanie ręczne
+S016	Ponownie wykryj ekrany i odczytaj ich jasność
+S017	Odśwież
+S018	Moje ekrany
+S019	Wyłączanie monitorów
+S020	Wybierz ekrany
+S021	Limity jasności
+S022	Gdy działa kilka reguł, obowiązuje najniższy limit.
+S023	Aplikacja
+S024	Zarządzanie energią
+S025	Zamknij aplikację
+S026	O programie
+S027	O autorze LumaPair
+S028	LumaPair zakończy pracę. Sprawdź podłączenie ekranów i ponownie uruchom aplikację.
+S029	Otwórz LumaPair
+S030	Włącz
+S031	Szybkie tryby
+S032	Odśwież ekrany
+S033	Zakończ
+S034	Wstrzymaj
+S035	Wznów teraz   ·
+S036	Wznów
+S037	Oczekiwanie na MonitorOff
+S038	Wyłączanie
+S039	Brak źródła
+S040	Nie udało się zapisać ustawień w profilu Windows.
+S041	System Windows nie zezwolił na zmianę autostartu.
+S042	Nie udało się uruchomić LumaPair. Sprawdź dostęp do profilu Windows.
+S043	Nie udało się zaktualizować listy monitorów do wybudzenia
+S044	Nie udało się zapisać listy monitorów do wybudzenia
+S045	System Windows odrzucił żądanie blokady uśpienia
+S046	Oczekiwanie na sesję lokalną
+S047	MonitorOff już steruje jasnością. LumaPair nie wysyła poleceń.
+S048	Synchronizacja i reguły są wstrzymane.
+S049	Wybierz monitory w kolumnie „Wyłącz”.
+S050	Działa reguła wyłączania
+S051	Oczekiwanie na włączenie ekranu
+S052	Źródło niedostępne. Wybierz inny ekran lub tryb ręczny.
+S053	Jasność ograniczona do
+S054	Zaznacz ekrany do synchronizacji lub skonfiguruj wyłączanie.
+S055	Synchronizacja włączona
+S056	Błąd dostępu do ekranów. Kliknij „Odśwież”.
+S057	Ekran odłączono lub zmieniono połączenie
+S058	Nie można rozróżnić ekranów. Wybierz tryb „Rozszerz”
+S059	Jasność niedostępna. Sprawdź DDC/CI w menu monitora
+S060	Ekran nie potwierdził nowej jasności
+S061	Monitor jest wyłączony lub w trybie czuwania
+S062	Monitor
+S063	Kompozytowe
+S064	Komponentowe
+S065	Wirtualny
+S066	Wbudowany
+S067	Nieznane
+S068	Wbudowany ekran
+S069	System Windows nie podaje jasności ekranu
+S070	Ekran
+S071	Jasność musi wynosić od 0 do 100 %
+S072	Sterownik nie obsługuje regulacji jasności przez WMI
+S073	Brak uprawnień do zmiany jasności wbudowanego ekranu
+S074	Błąd WMI przy zmianie jasności (
+S075	Błąd komunikacji ze sterownikiem (0x
+S076	Nie udało się odczytać jasności po zmianie
+S077	Brak dostępu do monitora
+S078	Monitor odrzucił zmianę jasności
+S079	Nieznany tryb zasilania
+S080	Sterowanie zasilaniem jest dostępne tylko dla monitorów zewnętrznych
+S081	Monitor nie potwierdził obsługi sterowania zasilaniem
+S082	Monitor odrzucił polecenie sterowania zasilaniem
+S083	Monitor nie odpowiedział na czas
+S084	Nie udało się połączyć z monitorem
+S085	Monitor nie potwierdził polecenia wyłączenia
+S086	Oczekiwanie na potwierdzenie włączenia monitora
+S087	Obsługa skrótów klawiszowych została zakończona.
+S088	Nie udało się utworzyć okna obsługi skrótów systemowych.
+S089	Skrót
+S090	jest już zajęty. Skróty systemowe LumaPair są wyłączone.
+S091	System Windows nie zarejestrował skrótu
+S092	(kod
+S093	Nie udało się włączyć skrótów systemowych (kod
+S094	Skróty systemowe są teraz niedostępne.
+S095	System Windows nie potwierdził zwolnienia wszystkich skrótów.
+S096	Odświeżanie listy ekranów…
+S097	Oczekiwanie
+S098	Włączono
+S099	Pauza
+S100	Jasnością steruje MonitorOff
+S101	Najpierw włącz przełącznik w prawym górnym rogu
+S102	Zaznacz wybrane ekrany w kolumnie „Synchr.”
+S103	Suwak lub kółko myszy włącza tryb ręczny
+S104	Po zamknięciu pokrywy
+S105	Domyślnie na zasilaniu sieciowym i bateryjnym.
+S106	Po zablokowaniu systemu Windows
+S107	Do odblokowania komputera.
+S108	Czas bezczynności
+S109	min
+S110	Przy bezczynności
+S111	Do poruszenia myszą lub naciśnięcia klawisza.
+S112	Limit na baterii
+S113	Przy zasilaniu z baterii
+S114	Nie przekraczaj wybranego poziomu.
+S115	Początek okresu
+S116	Koniec okresu
+S117	Limit według harmonogramu
+S118	Według harmonogramu
+S119	Czas lokalny
+S120	Uruchamiaj wraz z systemem Windows
+S121	Po zalogowaniu aplikacja pozostanie w obszarze powiadomień.
+S122	System Windows ograniczył dostęp do autostartu.
+S123	Po zamknięciu ukrywaj w obszarze powiadomień
+S124	Aby otworzyć okno, kliknij ikonę obok zegara.
+S125	Wyłączaj także przy zasilaniu z baterii
+S126	Dotyczy zamknięcia pokrywy. Uśpienie przez system Windows ma pierwszeństwo.
+S127	Nie usypiaj po zamknięciu pokrywy na zasilaczu
+S128	Wymaga włączonej reguły pokrywy. W systemie Windows wybierz „Nic nie rób”.
+S129	Całkowicie wyłączaj monitor
+S130	Jeśli monitor sam się wybudza, użyj D6 = 5 zamiast D6 = 4. Do włączenia może być potrzebny przycisk zasilania monitora.
+S131	Ustaw różne godziny początku i końca. Harmonogram jest teraz nieaktywny.
+S132	Gdy przestaną działać wszystkie reguły wyłączania, LumaPair ponownie włączy wybrane monitory.
+S133	Najpierw na karcie „Ekrany” zaznacz wybrane monitory w kolumnie „Wyłącz”.
+S134	Liczba zewnętrznych monitorów do wyłączenia —
+S135	. Wbudowany ekran pozostaje włączony.
+S136	Wbudowany ekran laptopa
+S137	·   Wbudowany
+S138	Ręcznie suwakiem
+S139	Wybrany ekran jest niedostępny
+S140	Nie znaleziono ekranów. Sprawdź kabel i kliknij „Odśwież”.
+S141	Urządzenie
+S142	Poziom
+S143	Korekta
+S144	Synchr.
+S145	Wyłącz
+S146	Źródło
+S147	Korekta w punktach procentowych —
+S148	Synchronizuj jasność —
+S149	Zezwól na wyłączanie przy zdarzeniach —
+S150	Wspólna jasność
+S151	Suwak jest nieaktywny podczas pauzy. Kliknij „Wznów”, aby znów sterować ekranami.
+S152	Wybierz ekrany w kolumnie „Synchr.”.
+S153	Suwak zmienia jasność zaznaczonych ekranów. Korekta +5 zmienia 40 % na 45 %.
+S154	Przy zerowej korekcie ekrany powtarzają jasność źródła. Suwak włącza tryb ręczny.
+S155	Wersja
+S156	Napisz do autora w aplikacji pocztowej
+S157	Nie udało się otworzyć aplikacji pocztowej. Skopiuj adres przyciskiem obok.
+S158	Kopiuj adres
+S159	Kopiuj adres e-mail
+S160	Adres skopiowany
+S161	Schowek jest zajęty. Spróbuj ponownie.
+S162	Autor
+S163	E-mail
+S164	Zamknij
+S165	LumaPair  ·  Pomoc
+S166	MonitorOff już działa
+S167	MonitorOff steruje tymi ekranami. LumaPair czeka na zatrzymanie usługi. Aby przejść na LumaPair, zatrzymaj MonitorOff w „Usługach” systemu Windows. LumaPair nie zmienia innych programów.
+S168	Synchronizacja jasności
+S169	Wybierz źródło i włącz synchronizację dla wybranych ekranów. Włącz główny przełącznik w prawym górnym rogu. W trybie ręcznym użyj wspólnego suwaka.
+S170	Własne nazwy i powrót do źródła
+S171	Kliknij nazwę monitora, aby zmienić ją w LumaPair. Wyczyść pole, aby przywrócić nazwę fabryczną. Po ręcznej regulacji przycisk „Wróć do źródła” ponownie połączy ekrany z poprzednim źródłem. Jego bieżąca jasność pozostanie bez zmian.
+S172	Pauza na określony czas
+S173	Kliknij „Pauza na…” u dołu okna lub w menu ikony obok zegara. Sterowanie wznowi się automatycznie. Aby wrócić wcześniej, kliknij „Wznów”. Górny przełącznik wstrzymuje sterowanie bezterminowo.
+S174	Skróty w tle
+S175	Na karcie „Tryby” włącz skróty systemowe. Ctrl+Alt+Page Up i Ctrl+Alt+Page Down zmieniają jasność, a Ctrl+Alt+1–4 wybierają tryb. Podczas pauzy skróty są zwalniane.
+S176	Tryby i korekty
+S177	Korekta zmienia jasność danego ekranu o wybraną liczbę punktów procentowych. Następnie stosowany jest najniższy aktywny limit. Minutnik i tryb bezczynności czasowo ograniczają jasność bez przesuwania suwaka.
+S178	Szybkie działania
+S179	W oknie naciśnij Alt+1–4, aby wybrać tryb, lub Ctrl+1–4, aby zmienić kartę. Klawisze „+” i „−” lub kółko myszy nad suwakiem zmieniają jasność o ustawiony krok. F5 odświeża listę ekranów.
+S180	Wyłączanie przy zdarzeniach
+S181	Na karcie „Ekrany” zezwól na wyłączanie wybranych monitorów. Na karcie „Zdarzenia” wybierz warunki. Najpierw przetestuj blokowanie i odblokowanie na jednym monitorze. Przycisk zasilania powinien być w zasięgu ręki.
+S182	Gdy ekran nie odpowiada
+S183	Włącz DDC/CI w menu monitora. Sprawdź bezpośrednie połączenie bez stacji dokującej i tryb „Rozszerz”. Niektóre modele blokują regulację jasności przy włączonym HDR. Po zmianie portu sprawdź wybór monitorów.
+S184	Pokrywa laptopa
+S185	Uśpienie przez system ma pierwszeństwo. LumaPair działa po zalogowaniu do Windows i nie zmienia planu zasilania. Jeśli ekran się nie wybudzi, włącz monitor przyciskiem zasilania.
+S186	Rozumiem
+S187	Noc
+S188	Czytanie
+S189	Praca
+S190	Dzień
+S191	godz.
+S192	Zastosuj tryb «
+S193	Jasność trybu «
+S194	Regulacja jasności
+S195	Limit jasności minutnika
+S196	Czas minutnika
+S197	na
+S198	Minutnik jasności
+S199	Limit jasności przy bezczynności
+S200	Czas do przyciemnienia
+S201	po
+S202	Krok zmiany jasności
+S203	Krok regulacji
+S204	Dla klawiszy „+”, „−” i kółka myszy nad suwakiem.
+S205	Gdy obowiązuje kilka limitów, stosowany jest najniższy.
+S206	do
+S207	Gdy jasnością steruje MonitorOff, tryby i uruchamianie minutnika są niedostępne.
+S208	Włącz LumaPair, aby stosować tryby i uruchamiać minutnik.
+S209	Na karcie „Ekrany” zaznacz wybrane ekrany w kolumnie „Synchr.”.
+S210	Ustaw jasność pod przyciskiem. Kliknij tryb lub naciśnij Alt+1–4, aby go zastosować.
+S211	Anuluj
+S212	Uruchom
+S213	Pozostało
+S214	s
+S215	Tymczasowo ogranicz jasność.
+S216	Skróty systemowe
+S217	Skróty są wolne, gdy sterowanie ekranami jest niedostępne.
+S218	Ctrl+Alt+PgUp / PgDn — jasność. Ctrl+Alt+1–4 — tryby.
+S219	1 godzina
+S220	2 godziny
+S221	Pauza do ręcznego wznowienia
+S222	Pauza do
+S223	Wstrzymaj sterowanie na wybrany czas
+S224	Wznów sterowanie teraz
+S225	Ponownie śledź jasność ekranu «
+S226	Zmień nazwę w LumaPair ·
+S227	Zmień nazwę ekranu «
+S228	Nazwa ekranu
+S229	Nazwa ekranu w LumaPair
+S230	Maksymalnie 32 znaki. Pozostaw puste pole, aby przywrócić pierwotną nazwę. Zmiana dotyczy tylko LumaPair.
+S231	Anuluj
+S232	Zapisz
+S233	Język interfejsu
+S234	Jak w Windows
+S235	W niektórych układach klawiatury skróty mogą kolidować z AltGr.
+S236	Zmniejsz jasność o jeden krok
+S237	Zwiększ jasność o jeden krok
+S238	Anton Tsukanov
+S239	Usługa systemu Windows
+S240	Przesłano ustawienia. Agent uruchamia się przy logowaniu.
+S241	Usługa jest niedostępna. Aplikacja stosuje reguły.
+S242	Zamknij starszą wersję LumaPair w obszarze powiadomień, a następnie ponownie otwórz nową wersję, aby dokończyć aktualizację.
+S243	Nie udało się dokończyć aktualizacji.
+S244	Łączenie…
+S245	Monitor sam się wybudza.

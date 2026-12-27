@@ -1,0 +1,245 @@
+S001	Enable sync and rules
+S002	Enable or pause sync and all rules
+S003	Screens
+S004	Presets
+S005	Events
+S006	Settings
+S007	Help
+S008	Pause for…
+S009	Pause control and resume automatically after the selected time
+S010	Looking for screens…
+S011	Source brightness
+S012	Shared brightness in manual mode
+S013	Brightness source
+S014	Restore source
+S015	Select a screen to follow, or choose manual control
+S016	Detect screens and read their brightness again
+S017	Refresh
+S018	My screens
+S019	Turn off monitors
+S020	Select screens
+S021	Brightness limits
+S022	When several rules apply, the lowest limit wins.
+S023	Application
+S024	Power management
+S025	Quit LumaPair
+S026	About
+S027	About the author of LumaPair
+S028	LumaPair will close. Check your display connections and start the app again.
+S029	Open LumaPair
+S030	Enable
+S031	Quick presets
+S032	Refresh screens
+S033	Quit
+S034	Pause
+S035	Resume now   ·
+S036	Resume
+S037	Waiting for MonitorOff
+S038	Monitors off
+S039	No source
+S040	Could not save settings to your Windows profile.
+S041	Windows blocked the change to startup settings.
+S042	Could not start LumaPair. Check access to your Windows profile.
+S043	Could not update the list of monitors to wake
+S044	Could not save the list of monitors to wake
+S045	Windows declined the request to stay awake
+S046	Waiting for a local session
+S047	MonitorOff is controlling brightness. LumaPair is waiting.
+S048	Sync and rules are paused.
+S049	Select monitors in the Off column.
+S050	A power-off rule is active
+S051	Waiting for the screen to wake
+S052	Source unavailable. Select another screen or switch to manual control.
+S053	Brightness capped at
+S054	Select screens to sync or set up power-off rules.
+S055	Sync is on
+S056	Could not access screens. Click Refresh.
+S057	Screen disconnected or connection changed
+S058	Ambiguous connection. Switch to extended desktop mode
+S059	Brightness unavailable. Check DDC/CI in the monitor menu
+S060	The screen did not confirm the new brightness
+S061	Monitor is off or in standby
+S062	Monitor
+S063	Composite
+S064	Component
+S065	Virtual
+S066	Internal
+S067	Unknown
+S068	Built-in display
+S069	Windows did not report screen brightness
+S070	Screen
+S071	Brightness must be between 0 and 100 %
+S072	The driver does not support brightness control via WMI
+S073	Permission denied when adjusting the built-in display
+S074	WMI error while adjusting brightness (
+S075	Driver communication error (0x
+S076	Could not read brightness after the change
+S077	Cannot access the monitor
+S078	The monitor rejected the brightness change
+S079	Unknown power mode
+S080	Power control is only available for external monitors
+S081	The monitor did not confirm power control support
+S082	The monitor rejected the power command
+S083	Monitor timed out
+S084	Could not reach the monitor
+S085	The monitor did not confirm power-off
+S086	Waiting for the monitor to confirm power-on
+S087	Keyboard shortcut handling has stopped.
+S088	Could not create a window for global shortcuts.
+S089	Shortcut
+S090	is in use. LumaPair global shortcuts are off.
+S091	Windows could not register
+S092	(code
+S093	Could not enable global shortcuts (code
+S094	Global shortcuts are currently unavailable.
+S095	Windows did not confirm that all shortcuts were released.
+S096	Refreshing screens…
+S097	Waiting
+S098	On
+S099	Paused
+S100	MonitorOff is controlling brightness
+S101	Turn on the switch at the top right first
+S102	Select screens in the Sync column
+S103	Drag the slider or scroll over it to switch to manual control
+S104	When the lid closes
+S105	On AC and battery power by default.
+S106	When Windows locks
+S107	Until you unlock the computer.
+S108	Idle time
+S109	min
+S110	When idle
+S111	Until you move the mouse or press a key.
+S112	Battery limit
+S113	On battery power
+S114	Keep brightness at or below this level.
+S115	Start time
+S116	End time
+S117	Scheduled limit
+S118	On a schedule
+S119	Local time
+S120	Start with Windows
+S121	Start in the system tray when you sign in.
+S122	Windows restricted access to startup settings.
+S123	Close to the system tray
+S124	Click the icon next to the clock to reopen the window.
+S125	Turn off monitors on battery too
+S126	Extends the lid rule. Windows sleep settings take priority.
+S127	Stay awake with the lid closed when plugged in
+S128	Requires the lid rule. Set the lid action to “Do nothing” in Windows.
+S129	Fully power off monitors
+S130	If a monitor wakes up by itself, use D6 = 5 instead of D6 = 4. You may need its power button to turn it back on.
+S131	Choose different start and end times to activate the schedule.
+S132	LumaPair will wake the selected monitors when all power-off rules end.
+S133	First select monitors in the Off column on the Screens tab.
+S134	External monitors selected for power-off —
+S135	. The built-in display stays on.
+S136	Built-in laptop display
+S137	·   Internal
+S138	Manual slider
+S139	Selected screen unavailable
+S140	No screens found. Check the cable and click Refresh.
+S141	Device
+S142	Level
+S143	Offset
+S144	Sync
+S145	Off
+S146	Source
+S147	Offset in percentage points —
+S148	Sync brightness —
+S149	Allow power-off rules —
+S150	Shared brightness
+S151	The slider is disabled while paused. Click Resume to control your screens again.
+S152	Select screens in the Sync column.
+S153	The slider adjusts selected screens. An offset of +5 turns 40 % into 45 %.
+S154	With zero offset, screens match the source. Move the slider to switch to manual control.
+S155	Version
+S156	Email the author
+S157	Could not open your email app. Use the button next to the address to copy it.
+S158	Copy address
+S159	Copy email address
+S160	Address copied
+S161	Clipboard busy. Try again.
+S162	Author
+S163	Email
+S164	Close
+S165	LumaPair  ·  Help
+S166	MonitorOff is running
+S167	MonitorOff controls these screens. LumaPair waits for the service to stop. To switch to LumaPair, stop MonitorOff in Windows Services. LumaPair leaves other apps unchanged.
+S168	Brightness sync
+S169	Choose a source and enable sync for the screens you want to follow it. Turn on the switch at the top right. In manual mode, use the shared slider.
+S170	Custom names and restoring the source
+S171	Click a screen name to rename it in LumaPair. Clear the field to restore its original name. After a manual adjustment, click Restore source to follow your previous source at its current brightness.
+S172	Timed pause
+S173	Click Pause for… at the bottom of the window or in the tray menu. Control resumes automatically. Click Resume to return early. The top switch pauses indefinitely.
+S174	Global shortcuts
+S175	Turn on global shortcuts in Presets. Use Ctrl+Alt+Page Up or Page Down for brightness and Ctrl+Alt+1–4 for presets. LumaPair releases these shortcuts while paused.
+S176	Presets and offsets
+S177	Offsets adjust individual screens by a number of percentage points. The lowest active limit applies after the offset. The timer and idle dimming temporarily cap brightness without moving the slider.
+S178	Quick actions
+S179	In the window, press Alt+1–4 for presets or Ctrl+1–4 to switch tabs. Use + and − or scroll over the slider to adjust brightness by one step. Press F5 to refresh screens.
+S180	Power-off rules
+S181	Select monitors in the Off column on Screens. Choose triggers in Events. Test locking and unlocking with one monitor first, keeping its power button within reach.
+S182	If a screen does not respond
+S183	Enable DDC/CI in the monitor menu. Try a direct cable without a dock and extend your desktop. Some models lock brightness in HDR. Check your screen selections after changing ports.
+S184	Laptop lid
+S185	Windows sleep settings take priority. LumaPair runs after sign-in and leaves the power plan unchanged. If a monitor stays off, use its power button.
+S186	Got it
+S187	Night
+S188	Reading
+S189	Work
+S190	Day
+S191	h
+S192	Apply preset «
+S193	Brightness for preset «
+S194	Brightness controls
+S195	Timer brightness limit
+S196	Timer duration
+S197	for
+S198	Brightness timer
+S199	Idle brightness limit
+S200	Time before dimming
+S201	after
+S202	Brightness increment
+S203	Step size
+S204	For + and − keys and scrolling over the slider.
+S205	When several limits apply, the lowest one wins.
+S206	to
+S207	Presets and the timer are unavailable while MonitorOff controls brightness.
+S208	Turn on LumaPair to apply presets and start the timer.
+S209	Select screens in the Sync column on the Screens tab.
+S210	Set the brightness below each preset. Click a preset or press Alt+1–4 to apply it.
+S211	Cancel
+S212	Start
+S213	Time left
+S214	s
+S215	Temporarily limit brightness.
+S216	Enable global shortcuts
+S217	Shortcuts are released while screen control is unavailable.
+S218	Ctrl+Alt+PgUp / PgDn for brightness. Ctrl+Alt+1–4 for presets.
+S219	1 hour
+S220	2 hours
+S221	Paused until you resume
+S222	Paused until
+S223	Pause control for the selected time
+S224	Resume control now
+S225	Follow screen «
+S226	Rename in LumaPair ·
+S227	Rename screen «
+S228	Screen name
+S229	Screen name in LumaPair
+S230	Up to 32 characters. Clear the field to restore the original name. This only changes the name in LumaPair.
+S231	Discard
+S232	Save
+S233	Interface language
+S234	Use Windows language
+S235	On some keyboard layouts these shortcuts may conflict with AltGr.
+S236	Decrease brightness by one step
+S237	Increase brightness by one step
+S238	Anton Tsukanov
+S239	Windows service
+S240	Settings sent. The agent starts at sign-in.
+S241	Service unavailable. The app applies the rules.
+S242	Close the old LumaPair from the tray, then reopen the new version to finish the update.
+S243	Could not finish the update.
+S244	Connecting…
+S245	The monitor wakes by itself.

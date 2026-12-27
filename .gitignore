@@ -1,0 +1,23 @@
+# Local build output and editor state
+/dist/
+/outputs/
+/.vs/
+/.idea/
+*.user
+*.suo
+*.log
+*.exe
+*.msi
+*.pdb
+*.cab
+*.zip
+Thumbs.db
+Desktop.ini
+
+# Signing keys and local configuration
+*.pfx
+*.p12
+*.key
+*.pem
+.env
+.env.*

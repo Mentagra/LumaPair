@@ -1,0 +1,245 @@
+S001	Activar la sincronización y las reglas
+S002	Activar o pausar la sincronización y todas las reglas
+S003	Pantallas
+S004	Modos
+S005	Eventos
+S006	Ajustes
+S007	Ayuda
+S008	Pausar…
+S009	Pausar el control y reanudarlo automáticamente tras el tiempo elegido
+S010	Buscando pantallas…
+S011	Brillo de la fuente
+S012	Brillo común en modo manual
+S013	Fuente del brillo
+S014	Volver a la fuente
+S015	Elige la pantalla que seguirán las demás o el control manual
+S016	Volver a detectar las pantallas y leer su brillo
+S017	Actualizar
+S018	Mis pantallas
+S019	Apagado de monitores
+S020	Elegir pantallas
+S021	Límites de brillo
+S022	Si coinciden varias reglas, se aplica el límite más bajo.
+S023	Aplicación
+S024	Gestión de energía
+S025	Salir de la aplicación
+S026	Acerca de
+S027	Sobre el autor de LumaPair
+S028	LumaPair se cerrará. Comprueba la conexión de las pantallas y vuelve a abrir la aplicación.
+S029	Abrir LumaPair
+S030	Activar
+S031	Modos rápidos
+S032	Actualizar pantallas
+S033	Salir
+S034	Pausar
+S035	Reanudar ahora   ·
+S036	Reanudar
+S037	Esperando a MonitorOff
+S038	Apagado
+S039	Sin fuente
+S040	No se pudieron guardar los ajustes en el perfil de Windows.
+S041	Windows no permitió cambiar el inicio automático.
+S042	No se pudo iniciar LumaPair. Comprueba el acceso a tu perfil de Windows.
+S043	No se pudo actualizar la lista de monitores que se deben encender
+S044	No se pudo guardar la lista de monitores que se deben encender
+S045	Windows rechazó la solicitud de evitar la suspensión
+S046	Esperando una sesión local
+S047	MonitorOff ya controla el brillo. LumaPair no envía órdenes.
+S048	Sincronización y reglas en pausa.
+S049	Selecciona monitores en la columna «Apagar».
+S050	Regla de apagado activa
+S051	Esperando a que se encienda la pantalla
+S052	Fuente no disponible. Elige otra pantalla o el modo manual.
+S053	Brillo limitado al
+S054	Selecciona las pantallas que quieres sincronizar o configura el apagado.
+S055	Sincronización activa
+S056	No se pudo acceder a las pantallas. Pulsa «Actualizar».
+S057	La pantalla se desconectó o cambió la conexión
+S058	Conexión ambigua. Activa el modo de pantalla extendida
+S059	Brillo no disponible. Comprueba DDC/CI en el menú del monitor
+S060	La pantalla no confirmó el nuevo brillo
+S061	Monitor apagado o en espera
+S062	Monitor
+S063	Compuesto
+S064	Por componentes
+S065	Virtual
+S066	Integrada
+S067	Desconocido
+S068	Pantalla integrada
+S069	Windows no indica el brillo de la pantalla
+S070	Pantalla
+S071	El brillo debe estar entre el 0 y el 100 %
+S072	El controlador no permite ajustar el brillo mediante WMI
+S073	Sin permiso para cambiar el brillo de la pantalla integrada
+S074	Error de WMI al cambiar el brillo (
+S075	Error de comunicación con el controlador (0x
+S076	No se pudo leer el brillo tras el cambio
+S077	Sin acceso al monitor
+S078	El monitor rechazó el cambio de brillo
+S079	Modo de energía desconocido
+S080	Solo se puede controlar la alimentación de monitores externos
+S081	El monitor no confirmó que admita el control de energía
+S082	El monitor rechazó la orden de alimentación
+S083	El monitor no respondió a tiempo
+S084	No se pudo establecer conexión con el monitor
+S085	El monitor no confirmó la orden de apagado
+S086	Esperando confirmación de encendido del monitor
+S087	Se ha detenido la gestión de atajos de teclado.
+S088	No se pudo crear la ventana para los atajos globales.
+S089	El atajo
+S090	ya está en uso. Los atajos globales de LumaPair se han desactivado.
+S091	Windows no pudo registrar
+S092	(código
+S093	No se pudieron activar los atajos globales (código
+S094	Los atajos globales no están disponibles en este momento.
+S095	Windows no confirmó la liberación de todos los atajos.
+S096	Actualizando la lista de pantallas…
+S097	En espera
+S098	Activo
+S099	En pausa
+S100	MonitorOff controla el brillo
+S101	Activa primero el interruptor de la esquina superior derecha
+S102	Selecciona las pantallas en la columna «Sincr.»
+S103	El deslizador o la rueda del ratón activan el modo manual
+S104	Al cerrar la tapa
+S105	De forma predeterminada, con corriente o batería.
+S106	Al bloquear Windows
+S107	Hasta que desbloquees el equipo.
+S108	Tiempo de inactividad
+S109	min
+S110	Por inactividad
+S111	Hasta que muevas el ratón o pulses una tecla.
+S112	Límite con batería
+S113	Con batería
+S114	No superar el nivel elegido.
+S115	Hora de inicio
+S116	Hora de fin
+S117	Límite por horario
+S118	Por horario
+S119	Hora local
+S120	Iniciar con Windows
+S121	Al iniciar sesión, la aplicación quedará en la bandeja del sistema.
+S122	Windows ha restringido el acceso al inicio automático.
+S123	Minimizar en la bandeja al cerrar
+S124	Para abrir la ventana, haz clic en el icono junto al reloj.
+S125	Apagar también con batería
+S126	Amplía la regla de la tapa. La suspensión de Windows tiene prioridad.
+S127	Evitar la suspensión con tapa cerrada y adaptador conectado
+S128	Requiere que la regla de la tapa esté activa. En Windows, selecciona «No hacer nada».
+S129	Apagado completo del monitor
+S130	Si el monitor se enciende solo, usa D6 = 5 en lugar de D6 = 4. Para encenderlo quizá tengas que pulsar su botón de encendido.
+S131	Elige horas distintas de inicio y fin. El horario está inactivo.
+S132	Cuando dejen de aplicarse todas las reglas de apagado, LumaPair volverá a encender los monitores seleccionados.
+S133	Primero selecciona los monitores en la columna «Apagar» de la pestaña «Pantallas».
+S134	Monitores externos seleccionados para apagar —
+S135	. La pantalla integrada no se apaga.
+S136	Pantalla integrada del portátil
+S137	·   Integrada
+S138	Manual con deslizador
+S139	Pantalla seleccionada no disponible
+S140	No se detectaron pantallas. Comprueba el cable y pulsa «Actualizar».
+S141	Dispositivo
+S142	Nivel
+S143	Ajuste
+S144	Sincr.
+S145	Apagar
+S146	Fuente
+S147	Ajuste en puntos porcentuales —
+S148	Sincronizar el brillo —
+S149	Permitir el apagado por eventos —
+S150	Brillo común
+S151	El deslizador está desactivado durante la pausa. Pulsa «Reanudar» para volver a controlar las pantallas.
+S152	Elige en «Sincr.» las pantallas que quieras ajustar.
+S153	El deslizador ajusta el brillo de las pantallas seleccionadas. Con un ajuste de +5, el 40 % pasa al 45 %.
+S154	Con un ajuste de cero, las pantallas siguen el brillo de la fuente. Mover el deslizador activa el modo manual.
+S155	Versión
+S156	Escribir al autor con la aplicación de correo
+S157	No se pudo abrir el correo. Copia la dirección con el botón de al lado.
+S158	Copiar dirección
+S159	Copiar dirección de correo electrónico
+S160	Dirección copiada
+S161	El portapapeles está ocupado. Inténtalo de nuevo.
+S162	Autor
+S163	Correo
+S164	Cerrar
+S165	LumaPair  ·  Ayuda
+S166	MonitorOff ya está en ejecución
+S167	MonitorOff controla estas pantallas. LumaPair espera a que se detenga el servicio. Para usar LumaPair, detén MonitorOff en «Servicios» de Windows. LumaPair no modifica otros programas.
+S168	Sincronización del brillo
+S169	Elige una fuente y activa la sincronización en las pantallas que quieras. Activa el interruptor principal arriba a la derecha. En modo manual, usa el deslizador común.
+S170	Nombres y vuelta a la fuente
+S171	Haz clic en el nombre del monitor para cambiarlo en LumaPair. Borra el texto para recuperar el nombre original. Tras un ajuste manual, «Volver a la fuente» vuelve a sincronizar las pantallas con el brillo actual de la fuente anterior.
+S172	Pausa temporal
+S173	Pulsa «Pausar…» al pie de la ventana o en el menú de la bandeja del sistema. El control se reanudará automáticamente. Para volver antes, pulsa «Reanudar». El interruptor superior permite pausar sin límite de tiempo.
+S174	Atajos globales
+S175	Activa los atajos globales en «Modos». Ctrl+Alt+Page Up y Page Down ajustan el brillo. Ctrl+Alt+1–4 elige un modo. Durante la pausa, los atajos quedan libres.
+S176	Modos y ajustes
+S177	El ajuste suma o resta puntos porcentuales al brillo de cada pantalla. Luego se aplica el límite más bajo. El temporizador y la inactividad limitan el brillo temporalmente sin mover el deslizador.
+S178	Acciones rápidas
+S179	En la ventana, pulsa Alt+1–4 para elegir un modo y Ctrl+1–4 para cambiar de pestaña. Usa «+», «−» o la rueda del ratón sobre el deslizador para ajustar el brillo según el paso elegido. F5 actualiza la lista de pantallas.
+S180	Apagado por eventos
+S181	En «Pantallas», permite el apagado de los monitores que quieras. En «Eventos», elige las condiciones. Prueba primero el bloqueo y el desbloqueo con un solo monitor y ten a mano el botón de encendido.
+S182	Si la pantalla no responde
+S183	Activa DDC/CI en el menú del monitor. Prueba una conexión directa sin base de conexión y usa el modo de pantalla extendida. Algunos modelos bloquean el ajuste de brillo con HDR. Si cambias de puerto, comprueba las pantallas seleccionadas.
+S184	Tapa del portátil
+S185	La suspensión de Windows tiene prioridad. LumaPair funciona tras iniciar sesión y no cambia el plan de energía. Si el monitor no se reactiva, usa su botón de encendido.
+S186	Entendido
+S187	Noche
+S188	Lectura
+S189	Trabajo
+S190	Día
+S191	h
+S192	Aplicar el modo «
+S193	Brillo del modo «
+S194	Control del brillo
+S195	Límite de brillo del temporizador
+S196	Duración del temporizador
+S197	durante
+S198	Temporizador de brillo
+S199	Límite de brillo por inactividad
+S200	Tiempo hasta reducir el brillo
+S201	tras
+S202	Paso de brillo
+S203	Paso de ajuste
+S204	Para las teclas «+» y «−» y la rueda del ratón sobre el deslizador.
+S205	Si coinciden varios límites, se aplica el más bajo.
+S206	hasta
+S207	Mientras MonitorOff controla el brillo, no se pueden aplicar modos ni iniciar el temporizador.
+S208	Activa LumaPair para aplicar modos e iniciar el temporizador.
+S209	Selecciona las pantallas en la columna «Sincr.» de la pestaña «Pantallas».
+S210	Elige el brillo bajo cada botón. Pulsa el modo o usa Alt+1–4 para aplicarlo.
+S211	Cancelar
+S212	Iniciar
+S213	Tiempo restante
+S214	s
+S215	Limitar el brillo temporalmente.
+S216	Atajos de teclado globales
+S217	Los atajos quedan libres mientras el control de pantallas no esté disponible.
+S218	Ctrl+Alt+PgUp / PgDn — brillo. Ctrl+Alt+1–4 — modos.
+S219	1 hora
+S220	2 horas
+S221	En pausa hasta que reanudes el control
+S222	En pausa hasta las
+S223	Pausar el control durante el tiempo elegido
+S224	Reanudar el control ahora
+S225	Volver a seguir la pantalla «
+S226	Cambiar nombre en LumaPair ·
+S227	Cambiar el nombre de la pantalla «
+S228	Nombre de pantalla
+S229	Nombre de pantalla en LumaPair
+S230	Hasta 32 caracteres. Deja el campo vacío para recuperar el nombre original. Solo cambia en LumaPair.
+S231	Cancelar
+S232	Guardar
+S233	Idioma de la interfaz
+S234	Como en Windows
+S235	En algunos teclados estos atajos pueden interferir con AltGr.
+S236	Bajar el brillo un paso
+S237	Subir el brillo un paso
+S238	Anton Tsukanov
+S239	Servicio de Windows
+S240	Ajustes enviados. El agente se inicia al iniciar sesión.
+S241	Servicio no disponible. La aplicación aplica las reglas.
+S242	Cierra la versión anterior de LumaPair desde la bandeja del sistema y vuelve a abrir la nueva versión para completar la actualización.
+S243	No se pudo completar la actualización.
+S244	Conectando…
+S245	El monitor se enciende solo.

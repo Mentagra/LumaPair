@@ -1,0 +1,245 @@
+S001	Eşitlemeyi ve kuralları etkinleştir
+S002	Eşitlemeyi ve tüm kuralları etkinleştir veya duraklat
+S003	Ekranlar
+S004	Modlar
+S005	Olaylar
+S006	Ayarlar
+S007	Yardım
+S008	Duraklat…
+S009	Denetimi duraklat ve seçilen süre dolunca otomatik olarak sürdür
+S010	Ekranlar aranıyor…
+S011	Kaynak parlaklığı
+S012	Elle ayarlanan ortak parlaklık
+S013	Parlaklık kaynağı
+S014	Kaynağa dön
+S015	Diğer ekranların izleyeceği ekranı seçin veya parlaklığı elle ayarlayın
+S016	Ekranları ve parlaklıklarını yeniden algıla
+S017	Yenile
+S018	Ekranlarım
+S019	Monitörleri kapatma
+S020	Ekran seç
+S021	Parlaklık sınırları
+S022	Aynı anda birden fazla kural geçerliyse en düşük sınır uygulanır.
+S023	Uygulama
+S024	Güç yönetimi
+S025	Uygulamadan çık
+S026	Hakkında
+S027	LumaPair geliştiricisi hakkında
+S028	LumaPair kapanacak. Ekran bağlantılarını kontrol edip uygulamayı yeniden başlatın.
+S029	LumaPair’i aç
+S030	Etkinleştir
+S031	Hızlı modlar
+S032	Ekranları yenile
+S033	Çıkış
+S034	Duraklat
+S035	Şimdi sürdür   ·
+S036	Sürdür
+S037	MonitorOff bekleniyor
+S038	Kapatma
+S039	Kaynak yok
+S040	Ayarlar Windows profiline kaydedilemedi.
+S041	Windows otomatik başlatma ayarının değiştirilmesine izin vermedi.
+S042	LumaPair başlatılamadı. Windows profiline erişiminizi kontrol edin.
+S043	Uyandırılacak monitörlerin listesi güncellenemedi
+S044	Uyandırılacak monitörlerin listesi kaydedilemedi
+S045	Windows uyku modunu önleme isteğini reddetti
+S046	Yerel oturum bekleniyor
+S047	Parlaklığı zaten MonitorOff yönetiyor. LumaPair komut göndermiyor.
+S048	Eşitleme ve kurallar duraklatıldı.
+S049	“Kapat” sütunundan monitörleri seçin.
+S050	Kapatma kuralı etkin
+S051	Ekranın açılması bekleniyor
+S052	Kaynak kullanılamıyor. Başka bir ekran seçin veya elle ayarlayın.
+S053	Etkin parlaklık sınırı
+S054	Eşitlenecek ekranları seçin veya kapatma kurallarını ayarlayın.
+S055	Eşitleme etkin
+S056	Ekranlara erişilemedi. “Yenile” düğmesine tıklayın.
+S057	Ekranın bağlantısı kesildi veya değişti
+S058	Ekranlar ayırt edilemiyor. Windows’ta “Genişlet” modunu seçin
+S059	Parlaklık ayarlanamıyor. Monitör menüsünden DDC/CI ayarını kontrol edin
+S060	Ekran yeni parlaklığı onaylamadı
+S061	Monitör kapalı veya bekleme modunda
+S062	Monitör
+S063	Kompozit
+S064	Bileşen
+S065	Sanal
+S066	Dahili
+S067	Bilinmiyor
+S068	Dahili ekran
+S069	Windows ekran parlaklığını bildirmiyor
+S070	Ekran
+S071	Parlaklık %0 ile %100 arasında olmalıdır
+S072	Sürücü WMI üzerinden parlaklık ayarını desteklemiyor
+S073	Dahili ekranın parlaklığını değiştirme izni yok
+S074	Parlaklığı değiştirirken WMI hatası oluştu (
+S075	Sürücüyle iletişim hatası (0x
+S076	Değişiklikten sonra parlaklık okunamadı
+S077	Monitöre erişilemiyor
+S078	Monitör parlaklık değişikliğini reddetti
+S079	Bilinmeyen güç modu
+S080	Güç yönetimi yalnızca harici monitörlerde kullanılabilir
+S081	Monitör güç yönetimi desteğini doğrulamadı
+S082	Monitör güç komutunu reddetti
+S083	Monitör zamanında yanıt vermedi
+S084	Monitörle iletişim kurulamadı
+S085	Monitör kapatma komutunu onaylamadı
+S086	Monitörün açıldığını onaylaması bekleniyor
+S087	Klavye kısayollarının işlenmesi sona erdi.
+S088	Sistem genelindeki kısayollar için pencere oluşturulamadı.
+S089	Kısayol
+S090	zaten kullanımda. LumaPair’in sistem genelindeki kısayolları devre dışı.
+S091	Windows’un kaydedemediği kısayol
+S092	(kod
+S093	Sistem genelindeki kısayollar etkinleştirilemedi (kod
+S094	Sistem genelindeki kısayollar şu anda kullanılamıyor.
+S095	Windows tüm kısayolların serbest bırakıldığını doğrulamadı.
+S096	Ekran listesi yenileniyor…
+S097	Bekliyor
+S098	Etkin
+S099	Duraklatıldı
+S100	Parlaklığı MonitorOff yönetiyor
+S101	Önce sağ üstteki anahtarı açın
+S102	“Eşitle” sütunundan istediğiniz ekranları seçin
+S103	Kaydırıcı veya fare tekerleği elle ayarlama moduna geçirir
+S104	Kapak kapatıldığında
+S105	Varsayılan olarak hem prizde hem de pilde.
+S106	Windows kilitlendiğinde
+S107	Bilgisayarın kilidi açılana kadar.
+S108	Boşta kalma süresi
+S109	dk
+S110	Boştayken
+S111	Fareyi hareket ettirene veya bir tuşa basana kadar.
+S112	Pilde parlaklık sınırı
+S113	Pille çalışırken
+S114	Seçilen seviyeyi aşma.
+S115	Başlangıç saati
+S116	Bitiş saati
+S117	Zamanlanmış parlaklık sınırı
+S118	Zamanlamaya göre
+S119	Yerel saat
+S120	Windows ile başlat
+S121	Oturum açtığınızda uygulama bildirim alanında çalışır.
+S122	Windows otomatik başlatma ayarına erişimi kısıtladı.
+S123	Kapatınca bildirim alanına küçült
+S124	Pencereyi açmak için saatin yanındaki simgeye tıklayın.
+S125	Pille çalışırken de kapat
+S126	Kapak kuralına eklenir. Windows’un uyku ayarları önceliklidir.
+S127	Prize takılıyken kapak kapalı olsa da uyuma
+S128	Kapak kuralı açık olmalıdır. Windows’ta “Hiçbir şey yapma” seçeneğini belirleyin.
+S129	Monitörü tamamen kapat
+S130	Monitör kendiliğinden uyanıyorsa D6 = 4 yerine D6 = 5 kullanın. Açmak için monitörün güç düğmesine basmanız gerekebilir.
+S131	Başlangıç ve bitiş saatlerini farklı seçin. Zamanlama şu anda devre dışı.
+S132	Tüm kapatma koşulları sona erince LumaPair seçilen monitörleri yeniden açar.
+S133	Önce “Ekranlar” sekmesindeki “Kapat” sütunundan istediğiniz monitörleri seçin.
+S134	Kapatılacak harici monitör sayısı —
+S135	. Dahili ekran kapanmaz.
+S136	Dizüstü bilgisayarın dahili ekranı
+S137	·   Dahili
+S138	Kaydırıcıyla elle ayarla
+S139	Seçilen ekran kullanılamıyor
+S140	Ekran bulunamadı. Kabloyu kontrol edip “Yenile” düğmesine tıklayın.
+S141	Cihaz
+S142	Seviye
+S143	Fark
+S144	Eşitle
+S145	Kapat
+S146	Kaynak
+S147	Yüzde puanı cinsinden fark —
+S148	Parlaklığı eşitle —
+S149	Olaylara göre kapatmaya izin ver —
+S150	Ortak parlaklık
+S151	Duraklatıldığında kaydırıcı devre dışıdır. Ekranları yeniden yönetmek için “Sürdür” düğmesine tıklayın.
+S152	“Eşitle” sütunundan ekranları seçin.
+S153	Kaydırıcı seçilen ekranların parlaklığını değiştirir. +5 puanlık fark, %40’ı %45’e çıkarır.
+S154	Fark sıfırsa ekranlar kaynağın parlaklığını izler. Kaydırıcı elle ayarlama moduna geçirir.
+S155	Sürüm
+S156	E-posta uygulamasından geliştiriciye yaz
+S157	E-posta uygulaması açılamadı. Adresi yanındaki düğmeyle kopyalayabilirsiniz.
+S158	Adresi kopyala
+S159	E-posta adresini kopyala
+S160	Adres kopyalandı
+S161	Pano kullanımda. Yeniden deneyin.
+S162	Geliştirici
+S163	E-posta
+S164	Kapat
+S165	LumaPair  ·  Yardım
+S166	MonitorOff zaten çalışıyor
+S167	Bu ekranları MonitorOff yönetiyor. LumaPair hizmetin durmasını bekliyor. LumaPair’e geçmek için Windows’ta “Hizmetler” bölümünden MonitorOff’u durdurun. LumaPair başka programları değiştirmez.
+S168	Parlaklığı eşitleme
+S169	Kaynağı seçin ve istediğiniz ekranlarda eşitlemeyi etkinleştirin. Sağ üstteki anahtarı açın. Elle ayarlamak için ortak kaydırıcıyı kullanın.
+S170	Özel adlar ve kaynağa dönüş
+S171	LumaPair’de bir monitöre ad vermek için adına tıklayın. Fabrika adını geri getirmek için alanı temizleyin. Elle ayarladıktan sonra “Kaynağa dön” düğmesi ekranları önceki kaynağa yeniden bağlar. Kaynağın geçerli parlaklığı korunur.
+S172	Süreli duraklatma
+S173	Pencerenin altındaki veya bildirim alanı menüsündeki “Duraklat…” seçeneğine tıklayın. Denetim otomatik olarak sürer. Daha erken dönmek için “Sürdür” düğmesine tıklayın. Üstteki anahtar denetimi süresiz duraklatır.
+S174	Arka planda klavye kısayolları
+S175	“Modlar” sekmesinde sistem genelindeki kısayolları açın. Ctrl+Alt+Page Up ve Ctrl+Alt+Page Down parlaklığı değiştirir, Ctrl+Alt+1–4 ise modu seçer. Duraklatma sırasında kısayollar serbest bırakılır.
+S176	Modlar ve parlaklık farkları
+S177	Fark, tek bir ekranın parlaklığını seçilen yüzde puanı kadar değiştirir. Ardından en düşük etkin sınır uygulanır. Zamanlayıcı ve boşta kalma modu, kaydırıcıyı oynatmadan parlaklığı geçici olarak sınırlar.
+S178	Hızlı işlemler
+S179	Pencerede Alt+1–4 ile mod seçin, Ctrl+1–4 ile sekmeler arasında geçiş yapın. “+” ve “−” tuşları veya kaydırıcı üzerindeki fare tekerleği parlaklığı belirlenen adım kadar değiştirir. F5 ekran listesini yeniler.
+S180	Olaylara göre kapatma
+S181	“Ekranlar” sekmesinde istediğiniz monitörlerin kapatılmasına izin verin. “Olaylar” sekmesinde koşulları seçin. Önce tek bir monitörde kilitlemeyi ve görüntünün geri gelmesini deneyin. Güç düğmesini erişebileceğiniz bir yerde tutun.
+S182	Ekran yanıt vermiyorsa
+S183	Monitör menüsünden DDC/CI özelliğini açın. Bağlantı istasyonu olmadan doğrudan bağlantıyı ve “Genişlet” modunu deneyin. Bazı modeller HDR açıkken parlaklık ayarını engeller. Bağlantı noktasını değiştirdikten sonra monitör seçimini kontrol edin.
+S184	Dizüstü bilgisayar kapağı
+S185	Sistemin uyku ayarları önceliklidir. LumaPair Windows’ta oturum açtıktan sonra çalışır ve güç planını değiştirmez. Ekran uyanmazsa monitörü güç düğmesiyle açın.
+S186	Anladım
+S187	Gece
+S188	Okuma
+S189	Çalışma
+S190	Gündüz
+S191	sa
+S192	Modu uygula «
+S193	Mod parlaklığı «
+S194	Parlaklık denetimi
+S195	Zamanlayıcı parlaklık sınırı
+S196	Zamanlayıcı süresi
+S197	Süre
+S198	Parlaklık zamanlayıcısı
+S199	Boştayken parlaklık sınırı
+S200	Karartmadan önce bekleme süresi
+S201	Bekleme
+S202	Parlaklık adımı
+S203	Ayar adımı
+S204	“+” ve “−” tuşları ile kaydırıcı üzerindeki fare tekerleği için.
+S205	Birden fazla sınır etkinse en düşük olan uygulanır.
+S206	Sınır
+S207	MonitorOff parlaklığı yönetirken modlar kullanılamaz ve zamanlayıcı başlatılamaz.
+S208	Modları kullanmak ve zamanlayıcıyı başlatmak için LumaPair’i etkinleştirin.
+S209	“Ekranlar” sekmesindeki “Eşitle” sütunundan istediğiniz ekranları seçin.
+S210	Parlaklığı düğmenin altından seçin. Uygulamak için moda tıklayın veya Alt+1–4 tuşlarına basın.
+S211	İptal et
+S212	Başlat
+S213	Kalan
+S214	sn
+S215	Parlaklığı geçici olarak sınırla.
+S216	Sistem genelinde klavye kısayolları
+S217	Ekran denetimi kullanılamadığında kısayollar serbest kalır.
+S218	Ctrl+Alt+PgUp / PgDn — parlaklık. Ctrl+Alt+1–4 — modlar.
+S219	1 saat
+S220	2 saat
+S221	Elle sürdürülene kadar duraklatıldı
+S222	Duraklatma bitişi
+S223	Denetimi seçilen süre boyunca duraklat
+S224	Denetimi şimdi sürdür
+S225	Parlaklık kaynağına dön «
+S226	LumaPair’de yeniden adlandır ·
+S227	Ekranı yeniden adlandır «
+S228	Ekran adı
+S229	LumaPair’deki ekran adı
+S230	En fazla 32 karakter. İlk adı geri getirmek için alanı boş bırakın. Ad yalnızca LumaPair’de değişir.
+S231	İptal
+S232	Kaydet
+S233	Arayüz dili
+S234	Windows ile aynı
+S235	Bazı klavye düzenlerinde bu kısayollar AltGr ile çakışabilir.
+S236	Parlaklığı bir adım azalt
+S237	Parlaklığı bir adım artır
+S238	Anton Tsukanov
+S239	Windows hizmeti
+S240	Ayarlar gönderildi. Aracı oturum açıldığında başlar.
+S241	Hizmet kullanılamıyor. Kuralları uygulama yürütüyor.
+S242	Sistem tepsisinden eski LumaPair sürümünü kapatın ve güncellemeyi tamamlamak için yeni sürümü yeniden açın.
+S243	Güncelleme tamamlanamadı.
+S244	Bağlanıyor…
+S245	Monitör kendiliğinden açılıyor.

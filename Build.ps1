@@ -1,0 +1,94 @@
+﻿param([switch]$NoMsi, [string]$OutDir = (Join-Path $PSScriptRoot 'dist'), [switch]$TestNativeKeys)
+$ErrorActionPreference = 'Stop'
+$framework = Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319'
+$csc = Join-Path $framework 'csc.exe'
+$work = Join-Path $env:LOCALAPPDATA 'LumaPair-Build'
+$null = New-Item -ItemType Directory -Force -Path $work, $OutDir
+$OutDir = (Resolve-Path -LiteralPath $OutDir).Path
+$icon = Join-Path $work 'LumaPair.ico'
+$dialogIcon = Join-Path $work 'Setup.ico'
+$gen = Join-Path $work 'Icon.exe'
+$ui = Join-Path $work 'Main.xaml.gz'
+$tests = Join-Path $work 'Tests.exe'
+$exe = Join-Path $OutDir 'LumaPair.exe'
+$msi = Join-Path $OutDir 'LumaPair-1.2.1-x64.msi'
+$code = @(
+    'src\App\Model.cs'
+    'src\App\LegacyUpgrade.cs'
+    'src\Service\Policy.cs'
+    'src\Service\PolicyPipe.cs'
+    'src\Service\LumaService.cs'
+    'src\App\Localization.cs'
+    'src\Automation\Sensors.cs'
+    'src\Hardware\Displays.cs'
+    'src\Hardware\Transport.cs'
+    'src\Automation\Engine.cs'
+    'src\UI\Interface.cs'
+    'src\UI\Modes.cs'
+    'src\UI\QuickActions.cs'
+    'src\UI\Hotkeys.cs'
+    'src\App\Program.cs'
+) | ForEach-Object { Join-Path $PSScriptRoot $_ }
+$testCode = 'RuleTests.cs','PolicyTests.cs','LegacyUpgradeTests.cs','ControllerTests.cs','DisplaysTests.cs','HotkeyTests.cs','LanguageTests.cs','ModeShortcutTests.cs','Tests.cs' |
+    ForEach-Object { Join-Path $PSScriptRoot ('tests\' + $_) }
+$common = @('/nologo','/codepage:65001','/platform:x64','/optimize+','/warnaserror+','/debug-','/r:System.Management.dll','/r:System.ServiceProcess.dll','/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Xaml.dll')
+$common += 'WindowsBase','PresentationCore','PresentationFramework' | ForEach-Object { '/r:'+(Join-Path $framework ('WPF\'+$_.ToString()+'.dll')) }
+& $csc /nologo /optimize+ /r:System.Drawing.dll "/out:$gen" (Join-Path $PSScriptRoot 'assets\Icon.cs')
+if ($LASTEXITCODE) {throw 'Icon compiler failed'}
+& $gen $icon $dialogIcon
+if ($LASTEXITCODE) {throw 'Icon failed'}
+$gzip = [IO.Compression.GzipStream]::new([IO.File]::Create($ui),[IO.Compression.CompressionMode]::Compress)
+try {
+    $bytes = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot 'src\UI\Main.xaml'))
+    $gzip.Write($bytes,0,$bytes.Length)
+} finally { $gzip.Dispose() }
+$common += @("/win32icon:$icon",("/win32manifest:"+(Join-Path $PSScriptRoot 'src\App\app.manifest')),"/resource:$ui,ui")
+# Validate the complete catalog before embedding its compact UTF-8 payload.
+$encoding = [Text.UTF8Encoding]::new($false,$true)
+$catalogs = Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'locales') -Filter '*.txt' -File
+$reference = [IO.File]::ReadAllLines((Join-Path $PSScriptRoot 'locales\en.txt'),$encoding)
+$keys = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+foreach ($line in $reference) {
+    if (!$keys.Add($line.Substring(5))) { throw "Duplicate English string $line" }
+}
+foreach ($file in $code) {
+    $source = [IO.File]::ReadAllText($file,$encoding)
+    foreach ($match in [regex]::Matches($source,'L\.Text\("([^"]+)"\)')) {
+        if (!$keys.Contains($match.Groups[1].Value)) { throw "Missing UI text in $file at $($match.Index)" }
+    }
+}
+$layout = [xml][IO.File]::ReadAllText((Join-Path $PSScriptRoot 'src\UI\Main.xaml'),$encoding)
+foreach ($a in $layout.SelectNodes('//@Content|//@Text|//@ToolTip|//@AutomationProperties.Name')) {
+    if ($a.Value -cmatch '^[A-Za-z]' -and !$keys.Contains($a.Value)) { throw "Missing XAML text $($a.Value)" }
+}
+foreach ($file in $catalogs) {
+    $entries = [IO.File]::ReadAllLines($file.FullName,$encoding)
+    if ($entries.Length -ne $reference.Length) { throw "Incomplete locale $($file.Name)" }
+    for ($i = 0; $i -lt $entries.Length; $i++) {
+        $id = "S{0:D3}" -f ($i+1)
+        if ($entries[$i] -cnotmatch "^$id\t([^\t{}]+)$" -or $Matches[1].Trim() -cne $Matches[1]) {
+            throw "Invalid translation $id in $($file.Name)"
+        }
+        $entries[$i] = $Matches[1]
+    }
+    $output = Join-Path $work ($file.BaseName + '.gz')
+    $gzip = [IO.Compression.GzipStream]::new([IO.File]::Create($output),[IO.Compression.CompressionMode]::Compress)
+    try {
+        $bytes = $encoding.GetBytes([string]::Join("`n",$entries))
+        $gzip.Write($bytes,0,$bytes.Length)
+    } finally { $gzip.Dispose() }
+    $common += "/resource:$output,locale.$($file.BaseName)"
+}
+& $csc $common /target:exe /main:LumaPair.Tests "/out:$tests" $code $testCode
+if ($LASTEXITCODE) {throw 'Test compilation failed'}
+if ($TestNativeKeys) { & $tests $work --native-keys }
+else { & $tests $work }
+if ($LASTEXITCODE) {throw 'Tests failed'}
+& $csc $common /target:winexe /main:LumaPair.Program "/out:$exe" $code
+if ($LASTEXITCODE) {throw 'Release compilation failed'}
+if (!$NoMsi) {
+    & (Join-Path $PSScriptRoot 'Installer\Build-Msi.ps1') -Exe $exe -Icon $icon -DialogIcon $dialogIcon -Output $msi
+    & (Join-Path $PSScriptRoot 'tests\InstallerTests.ps1') -Msi $msi
+}
+Get-Item -LiteralPath $exe,$icon,$ui | Select-Object Name,Length
+Get-FileHash -LiteralPath $exe -Algorithm SHA256

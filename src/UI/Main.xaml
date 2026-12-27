@@ -1,0 +1,324 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LumaPair" Width="818" Height="736" MinWidth="662" MinHeight="450"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14"
+        Background="#F5F6FB" Foreground="#20243C" Language="en"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+ <Window.Resources>
+  <SolidColorBrush x:Key="Ink" Color="#22253F"/>
+  <SolidColorBrush x:Key="Dim" Color="#606880"/>
+  <SolidColorBrush x:Key="Accent" Color="#5A48C9"/>
+  <Style x:Key="Sub" TargetType="TextBlock">
+   <Setter Property="Foreground" Value="{StaticResource Dim}"/><Setter Property="FontSize" Value="13"/>
+   <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,4,0,0"/>
+  </Style>
+  <Style x:Key="Title" TargetType="TextBlock">
+   <Setter Property="FontSize" Value="21"/><Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style x:Key="Card" TargetType="Border">
+   <Setter Property="CornerRadius" Value="15"/><Setter Property="Background" Value="White"/>
+   <Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="#E2E5F0"/>
+  </Style>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="White"/><Setter Property="Foreground" Value="{StaticResource Accent}"/>
+   <Setter Property="BorderBrush" Value="#DBDCEE"/><Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="14,7"/>
+   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="13"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="Bg" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9" Padding="{TemplateBinding Padding}">
+     <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bg" Property="BorderBrush" Value="#9187E5"/><Setter TargetName="Bg" Property="Background" Value="#EEECFF"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bg" Property="BorderBrush" Value="#5643C3"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bg" Property="Background" Value="#DEDAF8"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="StepButton" TargetType="Button">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="FontSize" Value="21"/>
+   <Setter Property="Width" Value="34"/><Setter Property="Height" Value="34"/>
+   <Setter Property="Foreground" Value="White"/><Setter Property="IsEnabled" Value="False"/>
+   <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="Disc" CornerRadius="17" Background="#24FFFFFF" BorderBrush="#72FFFFFF" BorderThickness="1">
+     <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Disc" Property="Background" Value="#56FFFFFF"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Disc" Property="Background" Value="#A0F97316"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Disc" Property="BorderBrush" Value="#FFBE65"/><Setter TargetName="Disc" Property="BorderThickness" Value="2"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Disc" Property="Opacity" Value="0.38"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="OptionAction" TargetType="Button">
+   <Setter Property="Focusable" Value="False"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="Area" CornerRadius="9" Background="Transparent" Margin="-5,-5,0,-5" Padding="5,5,0,5">
+     <ContentPresenter/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Area" Property="Background" Value="#F6F5FF"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Area" Property="Background" Value="#EEECFF"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Rename" TargetType="Button">
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="HorizontalAlignment" Value="Left"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="Hover" CornerRadius="5" Background="Transparent" Padding="3,1" Margin="-3,-1,2,0">
+     <DockPanel>
+      <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontFamily="Segoe MDL2 Assets"
+                 Margin="6,1,2,0" Text="&#xE70F;" FontSize="12" Foreground="#7468B5"/>
+      <ContentPresenter/>
+     </DockPanel>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Hover" Property="Background" Value="#F0EDFF"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Hover" Property="Background" Value="#E7E3FF"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Tab" TargetType="RadioButton">
+   <Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Foreground" Value="#636881"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Margin" Value="0,0,3,0"/><Setter Property="Height" Value="38"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+    <Border x:Name="Box" Background="Transparent" CornerRadius="10" Padding="9,0">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <TextBlock x:Name="TabIcon" FontFamily="Segoe MDL2 Assets" FontSize="16" Text="{TemplateBinding Tag}" VerticalAlignment="Center" Margin="0,1,8,0"/>
+      <ContentPresenter/>
+     </StackPanel>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="Tag" Value="{x:Null}"><Setter TargetName="TabIcon" Property="Visibility" Value="Collapsed"/></Trigger>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Background" Value="#F2F3FB"/></Trigger>
+     <Trigger Property="IsChecked" Value="True"><Setter TargetName="Box" Property="Background" Value="#FFF0DC"/><Setter Property="Foreground" Value="#A43D08"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#7F69CE"/><Setter TargetName="Box" Property="BorderThickness" Value="1"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Switch" TargetType="CheckBox">
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="VerticalAlignment" Value="Center"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+    <Grid Width="52" Height="36" Background="Transparent">
+     <Border x:Name="Track" Width="44" Height="24" CornerRadius="12" Background="#A7ADBF"/>
+     <Border x:Name="Dot" Width="18" Height="18" HorizontalAlignment="Left" Margin="7,0" Background="White" CornerRadius="10"/>
+    </Grid>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsChecked" Value="True"><Setter TargetName="Track" Property="Background" Value="#6150D4"/><Setter TargetName="Dot" Property="HorizontalAlignment" Value="Right"/></Trigger>
+     <MultiTrigger><MultiTrigger.Conditions><Condition Property="IsChecked" Value="True"/><Condition Property="Tag" Value="Master"/></MultiTrigger.Conditions><Setter TargetName="Track" Property="Background" Value="#DD5A13"/></MultiTrigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Track" Property="BorderBrush" Value="#27214E"/><Setter TargetName="Track" Property="BorderThickness" Value="2"/></Trigger>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Track" Property="Opacity" Value=".80"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".35"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ComboBox">
+   <Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="FontSize" Value="14"/>
+   <Setter Property="Height" Value="35"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="MaxDropDownHeight" Value="275"/><Setter Property="VerticalAlignment" Value="Center"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
+    <Grid>
+     <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+      <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
+       <Border x:Name="Bg" Background="#FBFBFE" BorderBrush="#D9DBE9" BorderThickness="1" CornerRadius="8">
+        <TextBlock Text="&#xE70D;" HorizontalAlignment="Right" VerticalAlignment="Center" FontFamily="Segoe MDL2 Assets" Foreground="#626983" Margin="0,0,11,0" FontSize="11"/>
+       </Border>
+       <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bg" Property="BorderBrush" Value="#887CE2"/></Trigger>
+        <Trigger Property="IsChecked" Value="True"><Setter TargetName="Bg" Property="BorderBrush" Value="#6554CB"/></Trigger>
+       </ControlTemplate.Triggers></ControlTemplate></ToggleButton.Template>
+     </ToggleButton>
+     <ContentPresenter IsHitTestVisible="False" Margin="12,0,30,0" Content="{TemplateBinding SelectionBoxItem}" VerticalAlignment="Center"/>
+     <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
+      <Border Background="White" BorderThickness="1" BorderBrush="#CCCFE4" Padding="3" CornerRadius="7" MinWidth="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+       <ScrollViewer VerticalScrollBarVisibility="Auto" CanContentScroll="True"><ItemsPresenter/></ScrollViewer>
+      </Border>
+     </Popup>
+    </Grid>
+    <ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".45"/></Trigger></ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+   <Setter Property="ItemContainerStyle"><Setter.Value><Style TargetType="ComboBoxItem"><Setter Property="Padding" Value="9,6"/></Style></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Bar" TargetType="RepeatButton">
+    <Setter Property="Focusable" Value="False"/><Setter Property="IsTabStop" Value="False"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RepeatButton">
+     <Grid Background="Transparent"><Border Height="6" Background="{TemplateBinding Background}" CornerRadius="3"/></Grid>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Brightness" TargetType="Slider">
+   <Setter Property="Height" Value="32"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="IsMoveToPointEnabled" Value="True"/><Setter Property="IsSnapToTickEnabled" Value="True"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider">
+    <Grid Background="Transparent">
+     <Border Height="6" CornerRadius="3" Background="#4CFFFFFF" Margin="8,0"/>
+     <Track x:Name="PART_Track">
+      <Track.DecreaseRepeatButton><RepeatButton Command="Slider.DecreaseLarge" Style="{StaticResource Bar}" Background="#FFB249"/></Track.DecreaseRepeatButton>
+      <Track.IncreaseRepeatButton><RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource Bar}" Background="Transparent"/></Track.IncreaseRepeatButton>
+      <Track.Thumb><Thumb Width="22" Height="22" Cursor="Hand">
+       <Thumb.Template><ControlTemplate TargetType="Thumb"><Grid><Ellipse Fill="White"/><Ellipse Margin="5" Fill="#FF972E"/></Grid></ControlTemplate></Thumb.Template>
+      </Thumb></Track.Thumb>
+     </Track>
+    </Grid>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
+
+ <DockPanel x:Name="Root" Background="#F6F6FB">
+  <Border DockPanel.Dock="Top" Background="White" BorderBrush="#E4E6EF" BorderThickness="0,0,0,1" Padding="20,13,17,13">
+   <DockPanel>
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,15,0">
+     <Image x:Name="Mark" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+     <TextBlock x:Name="Brand" FlowDirection="LeftToRight" Margin="8,0,2,1" FontWeight="Bold" FontSize="19" VerticalAlignment="Center">Luma<Run Foreground="#D45211">Pair</Run></TextBlock>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+     <TextBlock x:Name="OnLabel" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" Margin="0,0,7,0"/>
+     <CheckBox x:Name="Enabled" Tag="Master" Style="{StaticResource Switch}" AutomationProperties.Name="Enable sync and rules" ToolTip="Enable or pause sync and all rules"/>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" x:Name="Tabs">
+     <RadioButton x:Name="ScreensTab" Content="Screens" Tag="&#xE7F4;" IsChecked="True" Style="{StaticResource Tab}"/>
+     <RadioButton x:Name="ModesTab" Content="Presets" Tag="&#xE706;" Style="{StaticResource Tab}"/>
+     <RadioButton x:Name="EventsTab" Content="Events" Tag="&#xE945;" Style="{StaticResource Tab}"/>
+     <RadioButton x:Name="AppTab" Content="Settings" Tag="&#xE713;" Style="{StaticResource Tab}"/>
+    </StackPanel>
+   </DockPanel>
+  </Border>
+  <Border DockPanel.Dock="Bottom" Background="White" BorderThickness="0,1,0,0" BorderBrush="#E3E5F0" Padding="25,8">
+   <DockPanel>
+    <Ellipse x:Name="StatusDot" Width="9" Height="9" Fill="#9DA5B7" Margin="0,0,10,0"/>
+    <Button x:Name="Help" DockPanel.Dock="Right" Content="Help" FontWeight="Normal" Padding="12,4" MinHeight="34" Margin="10,0,0,0"/>
+    <Button x:Name="Pause" DockPanel.Dock="Right" Content="Pause for…" Padding="13,4" MinHeight="34" Margin="8,0,0,0"
+            ToolTip="Pause control and resume automatically after the selected time">
+     <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Style.Triggers>
+       <Trigger Property="Tag" Value="Resume">
+        <Setter Property="Background" Value="#FFF0DC"/><Setter Property="Foreground" Value="#9C380A"/><Setter Property="BorderBrush" Value="#EEB273"/>
+       </Trigger>
+       <Trigger Property="Tag" Value="Menu">
+        <Setter Property="ContentTemplate"><Setter.Value><DataTemplate>
+         <StackPanel Orientation="Horizontal">
+          <TextBlock Text="{Binding}"/>
+          <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE70E;" FontSize="10" Margin="9,1,0,0" VerticalAlignment="Center"/>
+         </StackPanel>
+        </DataTemplate></Setter.Value></Setter>
+       </Trigger>
+      </Style.Triggers>
+     </Style></Button.Style>
+    </Button>
+    <TextBlock x:Name="Status" Text="Looking for screens…" VerticalAlignment="Center" Foreground="#555D77" TextWrapping="Wrap" FontSize="13"/>
+   </DockPanel>
+  </Border>
+  <ScrollViewer x:Name="Page" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Padding="0">
+   <Grid Margin="25,20,25,15" MaxWidth="1010">
+    <StackPanel x:Name="Screens">
+     <Border Style="{StaticResource Card}" ClipToBounds="True">
+      <StackPanel>
+       <Border x:Name="Scene" CornerRadius="15,15,0,0" Height="166">
+        <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,.5">
+         <GradientStop Color="#392E8F" Offset="0"/><GradientStop Color="#6350C2" Offset=".47"/><GradientStop Color="#C17DB2" Offset=".79"/><GradientStop Color="#FFAC63" Offset="1"/>
+        </LinearGradientBrush></Border.Background>
+        <Grid>
+         <Viewbox Stretch="Fill" HorizontalAlignment="Right" Width="347" IsHitTestVisible="False">
+          <Canvas Width="380" Height="182" ClipToBounds="True">
+           <Ellipse Fill="#14FFF7E5" Width="231" Height="231" Canvas.Left="140" Canvas.Top="-24"/>
+           <Ellipse Fill="#24FFF7E5" Width="172" Height="172" Canvas.Left="169" Canvas.Top="6"/>
+           <Ellipse Width="116" Height="116" Canvas.Left="197" Canvas.Top="34" Stroke="#FFD17C" StrokeThickness="4" Fill="#FFF0BA"/>
+           <Ellipse Width="99" Height="99" Canvas.Left="205.5" Canvas.Top="42.5">
+            <Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint=".3,1"><GradientStop Color="#FFB72C"/><GradientStop Color="#FF8025" Offset=".57"/><GradientStop Color="#FF6927" Offset="1"/></LinearGradientBrush></Ellipse.Fill>
+           </Ellipse>
+           <Path Stroke="#FFF0BA" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M205 92H305 M255 42V115 M219 56L285 122 M291 56L223 124"/>
+           <Ellipse Fill="#FFF0BA" Width="10" Height="10" Canvas.Left="250" Canvas.Top="87"/>
+           <Path Fill="#B18ED4" Data="M78 182 Q142 79 198 98 C263 122 292 59 380 64 L380 182Z"/>
+           <Path Fill="#EF8872CF" Data="M40 182 C112 116 130 72 197 113 S315 113 380 89 L380 182Z"/>
+           <Path Fill="#7566CD" Data="M35 182 C118 122 148 153 225 128 S326 86 380 118 L380 182Z"/>
+           <Path Fill="#5749B6" Data="M0 182 C107 163 118 116 224 148 S316 141 380 121 L380 182Z"/>
+           <Path Fill="#3B348A" Data="M121 182 C201 152 239 178 294 156 Q337 139 380 153 L380 182Z"/>
+           <Path Stroke="#FFF6DC" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M127 47h10 M132 42v10 M337 39h7 M340.5 35.5v7 M295 20h5 M297.5 17.5v5"/>
+           <Ellipse Fill="White" Width="3" Height="3" Canvas.Left="168" Canvas.Top="69"/><Ellipse Fill="#B0FFFFFF" Width="3" Height="3" Canvas.Left="189" Canvas.Top="30"/>
+          </Canvas>
+         </Viewbox>
+         <StackPanel Margin="26,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left">
+          <TextBlock x:Name="HeroTitle" Text="Source brightness" Foreground="#F5F1FF" FontSize="16" FontWeight="SemiBold"/>
+          <TextBlock x:Name="Value" FontSize="46" Text="—" Foreground="White" FontWeight="SemiBold" Margin="0,0,0,5"/>
+          <StackPanel Orientation="Horizontal">
+           <Button x:Name="Decrease" Style="{StaticResource StepButton}" AutomationProperties.Name="Decrease brightness by one step">
+            <Path Data="M0 7 H14" Width="14" Height="14" Stroke="White" StrokeThickness="1.8"/>
+           </Button>
+          <Slider x:Name="Level" HorizontalAlignment="Left" Minimum="0" Maximum="100" Width="254" Margin="9,0" VerticalAlignment="Center" Style="{StaticResource Brightness}" IsEnabled="False" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="Shared brightness in manual mode" ToolTip="Looking for screens…"/>
+           <Button x:Name="Increase" Style="{StaticResource StepButton}" AutomationProperties.Name="Increase brightness by one step">
+            <Path Data="M0 7 H14 M7 0 V14" Width="14" Height="14" Stroke="White" StrokeThickness="1.8"/>
+           </Button>
+          </StackPanel>
+         </StackPanel>
+        </Grid>
+       </Border>
+       <Grid x:Name="QuickPresets" Margin="20,12,20,0"/>
+       <DockPanel Margin="22,10,20,12">
+        <TextBlock Text="Brightness source" VerticalAlignment="Center" FontWeight="SemiBold" Width="183" TextWrapping="Wrap"/>
+        <Button DockPanel.Dock="Right" x:Name="ReturnSource" Visibility="Collapsed"
+                Padding="10,6" Margin="9,0,0,0" Content="Restore source"/>
+        <ComboBox x:Name="Source" AutomationProperties.Name="Brightness source" ToolTip="Select a screen to follow, or choose manual control"/>
+       </DockPanel>
+      </StackPanel>
+     </Border>
+     <DockPanel Margin="1,16,1,10">
+      <Button x:Name="Refresh" DockPanel.Dock="Right" ToolTip="Detect screens and read their brightness again"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,1,7,0" Text="&#xE72C;"/><TextBlock Text="Refresh"/></StackPanel></Button>
+      <TextBlock x:Name="Count" Text="My screens" Style="{StaticResource Title}"/>
+     </DockPanel>
+     <Border Style="{StaticResource Card}"><StackPanel x:Name="MonitorRows"/></Border>
+     <TextBlock x:Name="ScreenTip" Style="{StaticResource Sub}" Margin="3,12,0,0"/>
+    </StackPanel>
+    <StackPanel x:Name="Modes" Visibility="Collapsed"/>
+    <StackPanel x:Name="Events" Visibility="Collapsed">
+     <DockPanel>
+      <Button x:Name="SelectMonitors" Content="Select screens" DockPanel.Dock="Right" Padding="11,5" MinHeight="33" Margin="12,0,0,0"/>
+      <TextBlock Text="Turn off monitors" Style="{StaticResource Title}" TextWrapping="Wrap"/>
+     </DockPanel>
+     <TextBlock x:Name="EventTip" Style="{StaticResource Sub}" Margin="0,4,0,13"/>
+     <Border Style="{StaticResource Card}"><StackPanel x:Name="OffRules"/></Border>
+     <TextBlock Text="Brightness limits" Style="{StaticResource Title}" Margin="0,21,0,0"/>
+     <TextBlock Style="{StaticResource Sub}" Margin="0,4,0,12" Text="When several rules apply, the lowest limit wins."/>
+     <Border Style="{StaticResource Card}"><StackPanel x:Name="Caps"/></Border>
+     <TextBlock Style="{StaticResource Sub}" x:Name="NightNote" Margin="2,10,0,0"/>
+    </StackPanel>
+    <StackPanel x:Name="App" Visibility="Collapsed">
+     <DockPanel Margin="0,0,0,9">
+      <ComboBox x:Name="LanguageChoice" DockPanel.Dock="Right" Width="225" MaxDropDownHeight="350"
+                AutomationProperties.Name="Interface language" ToolTip="Interface language"/>
+      <TextBlock Text="Interface language" DockPanel.Dock="Right" Margin="8,0,10,0" VerticalAlignment="Center"
+                 FontSize="13" Foreground="{StaticResource Dim}"/>
+      <TextBlock Text="Application" Style="{StaticResource Title}" VerticalAlignment="Center"/>
+     </DockPanel>
+     <Border Style="{StaticResource Card}"><StackPanel x:Name="StartupRules"/></Border>
+     <TextBlock Text="Power management" Style="{StaticResource Title}" Margin="0,20,0,12"/>
+     <Border Style="{StaticResource Card}"><StackPanel x:Name="PowerRules"/></Border>
+     <DockPanel Margin="2,20,2,0">
+      <Button DockPanel.Dock="Right" x:Name="Exit" Content="Quit LumaPair"/>
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+       <TextBlock x:Name="Version" FlowDirection="LeftToRight" FontSize="13" Foreground="{StaticResource Dim}" VerticalAlignment="Center"/>
+       <TextBlock Text="·" Margin="10,0,4,0" Foreground="#80859B" VerticalAlignment="Center"/>
+       <Button x:Name="About" Content="About" Foreground="{StaticResource Dim}" FontWeight="Normal"
+               ToolTip="About the author of LumaPair" Padding="6,5">
+        <Button.Template>
+         <ControlTemplate TargetType="Button">
+          <Border x:Name="LinkBody" CornerRadius="6" Background="Transparent" Padding="{TemplateBinding Padding}">
+           <ContentPresenter/>
+          </Border>
+          <ControlTemplate.Triggers>
+           <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{StaticResource Accent}"/><Setter TargetName="LinkBody" Property="Background" Value="#EBE8FF"/></Trigger>
+           <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Foreground" Value="{StaticResource Accent}"/><Setter TargetName="LinkBody" Property="Background" Value="#EBE8FF"/></Trigger>
+          </ControlTemplate.Triggers>
+         </ControlTemplate>
+        </Button.Template>
+       </Button>
+      </StackPanel>
+     </DockPanel>
+    </StackPanel>
+   </Grid>
+  </ScrollViewer>
+ </DockPanel>
+</Window>

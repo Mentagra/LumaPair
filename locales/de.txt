@@ -1,0 +1,245 @@
+S001	Synchronisierung und Regeln aktivieren
+S002	Synchronisierung und alle Regeln aktivieren oder pausieren
+S003	Displays
+S004	Modi
+S005	Regeln
+S006	Optionen
+S007	Hilfe
+S008	Pause für…
+S009	Steuerung pausieren und nach der gewählten Zeit automatisch fortsetzen
+S010	Displays werden gesucht…
+S011	Helligkeit der Quelle
+S012	Gemeinsame Helligkeit im manuellen Modus
+S013	Helligkeitsquelle
+S014	Zurück zur Quelle
+S015	Ein Display als Quelle wählen oder die Helligkeit manuell regeln
+S016	Displays und ihre Helligkeit neu ermitteln
+S017	Aktualisieren
+S018	Meine Displays
+S019	Monitore ausschalten
+S020	Displays wählen
+S021	Helligkeitsgrenzen
+S022	Gelten mehrere Regeln zugleich, hat der niedrigste Grenzwert Vorrang.
+S023	App
+S024	Energieverwaltung
+S025	App beenden
+S026	Über LumaPair
+S027	Über den Autor von LumaPair
+S028	LumaPair wird beendet. Prüfen Sie die Displayverbindungen und starten Sie die App erneut.
+S029	LumaPair öffnen
+S030	Aktivieren
+S031	Schnellwahl
+S032	Displays aktualisieren
+S033	Beenden
+S034	Pausieren
+S035	Jetzt fortsetzen   ·
+S036	Fortsetzen
+S037	Warten auf MonitorOff
+S038	Monitore aus
+S039	Keine Quelle
+S040	Die Einstellungen konnten nicht im Windows-Profil gespeichert werden.
+S041	Windows hat die Änderung des Autostarts verweigert.
+S042	LumaPair konnte nicht gestartet werden. Prüfen Sie den Zugriff auf Ihr Windows-Profil.
+S043	Die Liste der einzuschaltenden Monitore konnte nicht aktualisiert werden
+S044	Die Liste der einzuschaltenden Monitore konnte nicht gespeichert werden
+S045	Windows hat die Anforderung abgelehnt, den Energiesparmodus zu verhindern
+S046	Warten auf lokale Anmeldung
+S047	MonitorOff regelt bereits die Helligkeit. LumaPair sendet keine Befehle.
+S048	Synchronisierung und Regeln sind pausiert.
+S049	Wählen Sie in der Spalte „Aus“ die Monitore aus.
+S050	Eine Ausschaltregel ist aktiv
+S051	Warten auf das Einschalten des Displays
+S052	Quelle nicht verfügbar. Wählen Sie ein anderes Display oder den manuellen Modus.
+S053	Helligkeit begrenzt auf
+S054	Wählen Sie Displays für die Synchronisierung oder richten Sie das Ausschalten ein.
+S055	Synchronisierung aktiv
+S056	Zugriff auf Displays fehlgeschlagen. Klicken Sie auf „Aktualisieren“.
+S057	Display getrennt oder Anschluss geändert
+S058	Zuordnung unklar. Wählen Sie in Windows „Erweitern“
+S059	Helligkeit nicht verfügbar. Prüfen Sie DDC/CI im Monitormenü
+S060	Das Display hat die neue Helligkeit nicht bestätigt
+S061	Monitor ausgeschaltet oder im Standby
+S062	Monitor
+S063	Composite
+S064	Komponente
+S065	Virtuell
+S066	Intern
+S067	Unbekannt
+S068	Integriertes Display
+S069	Windows meldet keine Displayhelligkeit
+S070	Display
+S071	Die Helligkeit muss zwischen 0 und 100 % liegen
+S072	Der Treiber unterstützt keine Helligkeitsregelung über WMI
+S073	Keine Berechtigung zum Ändern der Helligkeit des integrierten Displays
+S074	WMI-Fehler beim Ändern der Helligkeit (
+S075	Fehler bei der Kommunikation mit dem Treiber (0x
+S076	Helligkeit nach der Änderung nicht lesbar
+S077	Kein Zugriff auf den Monitor
+S078	Der Monitor hat die Helligkeitsänderung abgelehnt
+S079	Unbekannter Energiemodus
+S080	Nur externe Monitore lassen sich ein- und ausschalten
+S081	Der Monitor hat die Unterstützung der Energiesteuerung nicht bestätigt
+S082	Der Monitor hat den Schaltbefehl abgelehnt
+S083	Zeitüberschreitung bei der Monitorantwort
+S084	Verbindung zum Monitor fehlgeschlagen
+S085	Der Monitor hat den Ausschaltbefehl nicht bestätigt
+S086	Warten auf die Einschaltbestätigung des Monitors
+S087	Die Verarbeitung der Tastenkürzel wurde beendet.
+S088	Das Fenster für systemweite Tastenkürzel konnte nicht erstellt werden.
+S089	Das Tastenkürzel
+S090	ist bereits belegt. Die systemweiten Tastenkürzel von LumaPair sind deaktiviert.
+S091	Registrierung durch Windows fehlgeschlagen für
+S092	(Code
+S093	Systemweite Tastenkürzel konnten nicht aktiviert werden (Code
+S094	Systemweite Tastenkürzel sind derzeit nicht verfügbar.
+S095	Windows hat die Freigabe aller Tastenkürzel nicht bestätigt.
+S096	Displayliste wird aktualisiert…
+S097	Warten
+S098	Aktiv
+S099	Pausiert
+S100	MonitorOff regelt die Helligkeit
+S101	Aktivieren Sie zuerst den Schalter oben rechts
+S102	Wählen Sie die gewünschten Displays in der Spalte „Sync“
+S103	Schieberegler und Mausrad aktivieren den manuellen Modus
+S104	Beim Zuklappen
+S105	Standardmäßig bei Netz- und Akkubetrieb.
+S106	Beim Sperren von Windows
+S107	Bis der PC entsperrt wird.
+S108	Dauer der Inaktivität
+S109	Min.
+S110	Bei Inaktivität
+S111	Bis Sie die Maus bewegen oder eine Taste drücken.
+S112	Grenzwert im Akkubetrieb
+S113	Im Akkubetrieb
+S114	Den gewählten Wert nicht überschreiten.
+S115	Beginn
+S116	Ende
+S117	Grenzwert nach Zeitplan
+S118	Nach Zeitplan
+S119	Ortszeit
+S120	Mit Windows starten
+S121	Bei der Anmeldung. Die App bleibt im Infobereich.
+S122	Windows hat den Zugriff auf den Autostart eingeschränkt.
+S123	Beim Schließen in den Infobereich minimieren
+S124	Ein Klick auf das Symbol neben der Uhr öffnet das Fenster.
+S125	Auch im Akkubetrieb ausschalten
+S126	Ergänzt die Regel fürs Zuklappen. Der Energiesparmodus von Windows hat Vorrang.
+S127	Zugeklappt am Netz wach bleiben
+S128	Nur mit aktiver Regel fürs Zuklappen. Wählen Sie in Windows „Nichts unternehmen“.
+S129	Monitor vollständig ausschalten
+S130	Schaltet sich der Monitor von selbst ein, wählen Sie D6 = 5 statt D6 = 4. Zum Einschalten müssen Sie eventuell die Ein/Aus-Taste drücken.
+S131	Wählen Sie unterschiedliche Start- und Endzeiten. Der Zeitplan ist derzeit inaktiv.
+S132	Sobald keine Ausschaltregel mehr greift, schaltet LumaPair die gewählten Monitore wieder ein.
+S133	Wählen Sie zuerst unter „Displays“ in der Spalte „Aus“ die gewünschten Monitore.
+S134	Zum Ausschalten ausgewählte externe Monitore —
+S135	. Das integrierte Display bleibt an.
+S136	Integriertes Laptopdisplay
+S137	·   Intern
+S138	Manuell per Schieberegler
+S139	Gewähltes Display nicht verfügbar
+S140	Keine Displays gefunden. Prüfen Sie das Kabel und klicken Sie auf „Aktualisieren“.
+S141	Gerät
+S142	Wert
+S143	Versatz
+S144	Sync
+S145	Aus
+S146	Quelle
+S147	Versatz in Prozentpunkten —
+S148	Helligkeit synchronisieren —
+S149	Ausschalten durch Regeln zulassen —
+S150	Gemeinsame Helligkeit
+S151	In der Pause ist der Regler gesperrt. Klicken Sie auf „Fortsetzen“, um die Displays wieder zu steuern.
+S152	Wählen Sie die Displays in der Spalte „Sync“ aus.
+S153	Der Regler steuert die gewählten Displays. Ein Versatz von +5 macht aus 40 % genau 45 %.
+S154	Ohne Versatz folgen die Displays der Helligkeit der Quelle. Der Regler aktiviert den manuellen Modus.
+S155	Version
+S156	Dem Autor im E-Mail-Programm schreiben
+S157	Das E-Mail-Programm konnte nicht geöffnet werden. Kopieren Sie die Adresse mit der Schaltfläche daneben.
+S158	Adresse kopieren
+S159	E-Mail-Adresse kopieren
+S160	Adresse kopiert
+S161	Die Zwischenablage ist belegt. Versuchen Sie es erneut.
+S162	Autor
+S163	E-Mail
+S164	Schließen
+S165	LumaPair  ·  Hilfe
+S166	MonitorOff läuft bereits
+S167	MonitorOff steuert diese Displays. LumaPair wartet, bis der Dienst beendet ist. Um zu LumaPair zu wechseln, beenden Sie MonitorOff in den Windows-Diensten. LumaPair ändert keine anderen Programme.
+S168	Helligkeit synchronisieren
+S169	Wählen Sie die Quelle und aktivieren Sie „Sync“ für die gewünschten Displays. Schalten Sie den Hauptschalter oben rechts ein. Im manuellen Modus verwenden Sie den gemeinsamen Regler.
+S170	Eigene Namen und Rückkehr zur Quelle
+S171	Klicken Sie auf den Monitornamen, um ihn in LumaPair zu ändern. Leeren Sie das Feld, um den ursprünglichen Namen wiederherzustellen. Nach manuellen Änderungen verbindet „Zurück zur Quelle“ die Displays wieder mit der bisherigen Quelle. Deren aktuelle Helligkeit bleibt erhalten.
+S172	Pause mit Zeitlimit
+S173	Klicken Sie unten im Fenster oder im Infobereich auf „Pause für…“. Die Steuerung wird automatisch fortgesetzt. Mit „Fortsetzen“ beenden Sie die Pause früher. Der obere Schalter pausiert die Steuerung auf unbestimmte Zeit.
+S174	Tastenkürzel im Infobereich
+S175	Aktivieren Sie unter „Modi“ die systemweiten Tastenkürzel. Ctrl+Alt+Page Up und Ctrl+Alt+Page Down ändern die Helligkeit, Ctrl+Alt+1–4 wählen einen Modus. Während der Pause werden die Kürzel freigegeben.
+S176	Modi und Versatz
+S177	Der Versatz verändert die Helligkeit eines Displays um die gewählten Prozentpunkte. Danach gilt der niedrigste aktive Grenzwert. Timer und Inaktivitätsregel begrenzen die Helligkeit vorübergehend, ohne den Regler zu verschieben.
+S178	Schnellaktionen
+S179	Im Fenster wählen Sie mit Alt+1–4 einen Modus und mit Ctrl+1–4 eine Registerkarte. Mit „+“, „−“ oder dem Mausrad über dem Regler ändern Sie die Helligkeit um die eingestellte Schrittweite. F5 aktualisiert die Displayliste.
+S180	Ausschalten nach Regeln
+S181	Erlauben Sie unter „Displays“ das Ausschalten der gewünschten Monitore. Wählen Sie unter „Regeln“ die Bedingungen. Testen Sie Sperren und Entsperren zuerst mit einem Monitor. Die Ein/Aus-Taste sollte erreichbar sein.
+S182	Wenn ein Display nicht reagiert
+S183	Aktivieren Sie DDC/CI im Monitormenü. Testen Sie eine direkte Verbindung ohne Dockingstation und den Modus „Erweitern“. Manche Modelle sperren die Helligkeitsregelung bei HDR. Prüfen Sie nach einem Anschlusswechsel die Monitorauswahl.
+S184	Laptopdeckel
+S185	Der Energiesparmodus von Windows hat Vorrang. LumaPair läuft nach der Anmeldung und ändert den Energiesparplan nicht. Bleibt der Monitor dunkel, drücken Sie die Ein/Aus-Taste.
+S186	Verstanden
+S187	Nacht
+S188	Lesen
+S189	Arbeit
+S190	Tag
+S191	Std.
+S192	Modus anwenden «
+S193	Helligkeit für «
+S194	Helligkeitsregelung
+S195	Helligkeitsgrenze für den Timer
+S196	Timerdauer
+S197	für
+S198	Helligkeitstimer
+S199	Grenzwert bei Inaktivität
+S200	Zeit bis zum Dimmen
+S201	nach
+S202	Schrittweite der Helligkeitsregelung
+S203	Schrittweite
+S204	Für „+“, „−“ und das Mausrad über dem Regler.
+S205	Bei mehreren aktiven Grenzen gilt der niedrigste Wert.
+S206	bis
+S207	Solange MonitorOff die Helligkeit regelt, sind Modi und Timerstart gesperrt.
+S208	Aktivieren Sie LumaPair, um Modi anzuwenden und den Timer zu starten.
+S209	Wählen Sie unter „Displays“ die gewünschten Displays in der Spalte „Sync“.
+S210	Legen Sie die Helligkeit unter der Schaltfläche fest. Klicken Sie auf den Modus oder drücken Sie Alt+1–4.
+S211	Abbrechen
+S212	Starten
+S213	Verbleibend
+S214	Sek.
+S215	Helligkeit vorübergehend begrenzen.
+S216	Systemweite Tastenkürzel
+S217	Die Kürzel bleiben frei, solange die Displaysteuerung nicht verfügbar ist.
+S218	Ctrl+Alt+PgUp / PgDn — Helligkeit. Ctrl+Alt+1–4 — Modi.
+S219	1 Stunde
+S220	2 Stunden
+S221	Pausiert bis zur manuellen Fortsetzung
+S222	Pause bis
+S223	Steuerung für die gewählte Dauer pausieren
+S224	Steuerung jetzt fortsetzen
+S225	Wieder dem Display folgen «
+S226	In LumaPair umbenennen ·
+S227	Display umbenennen «
+S228	Displayname
+S229	Displayname in LumaPair
+S230	Bis zu 32 Zeichen. Ein leeres Feld stellt den ursprünglichen Namen wieder her. Die Änderung gilt nur in LumaPair.
+S231	Abbrechen
+S232	Speichern
+S233	Sprache der Oberfläche
+S234	Wie in Windows
+S235	Je nach Tastaturlayout können Konflikte mit AltGr auftreten.
+S236	Helligkeit um einen Schritt verringern
+S237	Helligkeit um einen Schritt erhöhen
+S238	Anton Tsukanov
+S239	Windows-Dienst
+S240	Einstellungen übermittelt. Der Agent startet bei der Anmeldung.
+S241	Dienst nicht verfügbar. Die App wendet die Regeln an.
+S242	Beenden Sie die alte Version von LumaPair im Infobereich. Öffnen Sie dann die neue Version erneut, um das Update abzuschließen.
+S243	Das Update konnte nicht abgeschlossen werden.
+S244	Verbindung wird hergestellt…
+S245	Der Monitor geht von selbst an.

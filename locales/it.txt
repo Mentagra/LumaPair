@@ -1,0 +1,245 @@
+S001	Attiva sincronizzazione e regole
+S002	Attiva o sospendi la sincronizzazione e tutte le regole
+S003	Schermi
+S004	Modalità
+S005	Eventi
+S006	Opzioni
+S007	Guida
+S008	Pausa per…
+S009	Sospendi il controllo e riattivalo automaticamente dopo il tempo scelto
+S010	Ricerca schermi…
+S011	Luminosità della fonte
+S012	Luminosità comune in modalità manuale
+S013	Fonte di luminosità
+S014	Torna alla fonte
+S015	Scegli lo schermo da seguire o il controllo manuale
+S016	Rileva di nuovo gli schermi e leggine la luminosità
+S017	Aggiorna
+S018	I miei schermi
+S019	Spegnimento dei monitor
+S020	Scegli schermi
+S021	Limiti di luminosità
+S022	Se sono attive più regole, si applica il limite più basso.
+S023	Applicazione
+S024	Gestione alimentazione
+S025	Esci dall’app
+S026	Informazioni
+S027	Informazioni sull’autore di LumaPair
+S028	LumaPair verrà chiuso. Controlla il collegamento degli schermi e riapri l’app.
+S029	Apri LumaPair
+S030	Attiva
+S031	Modalità rapide
+S032	Aggiorna schermi
+S033	Esci
+S034	Sospendi
+S035	Riprendi ora   ·
+S036	Riprendi
+S037	In attesa di MonitorOff
+S038	Spegnimento
+S039	Nessuna fonte
+S040	Impossibile salvare le impostazioni nel profilo Windows.
+S041	Windows non ha consentito di modificare l’avvio automatico.
+S042	Impossibile avviare LumaPair. Verifica l’accesso al profilo Windows.
+S043	Impossibile aggiornare l’elenco dei monitor da riaccendere
+S044	Impossibile salvare l’elenco dei monitor da riaccendere
+S045	Windows ha rifiutato la richiesta di impedire la sospensione
+S046	In attesa di una sessione locale
+S047	MonitorOff controlla già la luminosità. LumaPair non invia comandi.
+S048	Sincronizzazione e regole in pausa.
+S049	Seleziona i monitor nella colonna «Spegni».
+S050	Regola di spegnimento attiva
+S051	In attesa dell’accensione dello schermo
+S052	Fonte non disponibile. Scegli un altro schermo o la modalità manuale.
+S053	Luminosità limitata al
+S054	Scegli gli schermi da sincronizzare o imposta lo spegnimento.
+S055	Sincronizzazione attiva
+S056	Impossibile accedere agli schermi. Fai clic su «Aggiorna».
+S057	Schermo scollegato o collegamento modificato
+S058	Collegamento ambiguo. Attiva la modalità schermo esteso
+S059	Luminosità non disponibile. Verifica DDC/CI nel menu del monitor
+S060	Lo schermo non ha confermato la nuova luminosità
+S061	Monitor spento o in standby
+S062	Monitor
+S063	Composito
+S064	Component
+S065	Virtuale
+S066	Integrato
+S067	Sconosciuto
+S068	Schermo integrato
+S069	Windows non comunica la luminosità dello schermo
+S070	Schermo
+S071	La luminosità deve essere compresa tra 0 e 100 %
+S072	Il driver non consente di regolare la luminosità tramite WMI
+S073	Permessi insufficienti per regolare la luminosità dello schermo integrato
+S074	Errore WMI durante la modifica della luminosità (
+S075	Errore di comunicazione con il driver (0x
+S076	Impossibile leggere la luminosità dopo la modifica
+S077	Impossibile accedere al monitor
+S078	Il monitor ha rifiutato la modifica della luminosità
+S079	Modalità di alimentazione sconosciuta
+S080	Il controllo dell’alimentazione è disponibile solo sui monitor esterni
+S081	Il monitor non ha confermato il supporto per il controllo dell’alimentazione
+S082	Il monitor ha rifiutato il comando di alimentazione
+S083	Il monitor non ha risposto in tempo
+S084	Impossibile comunicare con il monitor
+S085	Il monitor non ha confermato il comando di spegnimento
+S086	In attesa della conferma di accensione del monitor
+S087	La gestione delle scorciatoie è terminata.
+S088	Impossibile creare la finestra per le scorciatoie globali.
+S089	La scorciatoia
+S090	è già in uso. Le scorciatoie globali di LumaPair sono disattivate.
+S091	Windows non ha registrato
+S092	(codice
+S093	Impossibile attivare le scorciatoie globali (codice
+S094	Le scorciatoie globali non sono al momento disponibili.
+S095	Windows non ha confermato il rilascio di tutte le scorciatoie.
+S096	Aggiornamento dell’elenco schermi…
+S097	In attesa
+S098	Attivo
+S099	In pausa
+S100	MonitorOff controlla la luminosità
+S101	Attiva prima l’interruttore in alto a destra
+S102	Seleziona gli schermi nella colonna «Sincr.»
+S103	Il cursore o la rotellina del mouse attivano la modalità manuale
+S104	Alla chiusura del coperchio
+S105	Di norma, sia a corrente sia a batteria.
+S106	Al blocco di Windows
+S107	Fino allo sblocco del PC.
+S108	Tempo di inattività
+S109	min
+S110	In caso di inattività
+S111	Finché non muovi il mouse o premi un tasto.
+S112	Limite a batteria
+S113	A batteria
+S114	Non superare il livello scelto.
+S115	Ora di inizio
+S116	Ora di fine
+S117	Limite programmato
+S118	In base all’orario
+S119	Ora locale
+S120	Avvia con Windows
+S121	All’accesso, l’app resta nell’area di notifica.
+S122	Windows ha limitato l’accesso all’avvio automatico.
+S123	Riduci nell’area di notifica alla chiusura
+S124	Per aprire la finestra, fai clic sull’icona accanto all’orologio.
+S125	Spegni anche a batteria
+S126	Estende la regola del coperchio. La sospensione di Windows ha la precedenza.
+S127	Evita la sospensione a coperchio chiuso con alimentatore
+S128	Attiva la regola del coperchio. In Windows scegli «Non intervenire».
+S129	Spegnimento completo del monitor
+S130	Se il monitor si riaccende da solo, usa D6 = 5 al posto di D6 = 4. Potrebbe servire il pulsante di accensione per riattivarlo.
+S131	Scegli orari di inizio e fine diversi. La programmazione è inattiva.
+S132	LumaPair riaccenderà i monitor selezionati quando non sarà più attiva alcuna regola di spegnimento.
+S133	Prima seleziona i monitor nella colonna «Spegni» della scheda «Schermi».
+S134	Monitor esterni da spegnere —
+S135	. Lo schermo integrato resta acceso.
+S136	Schermo integrato del portatile
+S137	·   Integrato
+S138	Cursore manuale
+S139	Schermo selezionato non disponibile
+S140	Nessuno schermo rilevato. Controlla il cavo e fai clic su «Aggiorna».
+S141	Dispositivo
+S142	Livello
+S143	Scarto
+S144	Sincr.
+S145	Spegni
+S146	Fonte
+S147	Scarto in punti percentuali —
+S148	Sincronizza luminosità —
+S149	Consenti lo spegnimento in base agli eventi —
+S150	Luminosità comune
+S151	Il cursore è disattivato durante la pausa. Fai clic su «Riprendi» per controllare gli schermi.
+S152	In «Sincr.» scegli gli schermi da regolare.
+S153	Il cursore regola la luminosità degli schermi selezionati. Con uno scarto di +5, il 40 % diventa 45 %.
+S154	Con uno scarto pari a zero, gli schermi seguono la luminosità della fonte. Sposta il cursore per passare alla modalità manuale.
+S155	Versione
+S156	Scrivi all’autore con l’app di posta
+S157	Impossibile aprire l’app di posta. Copia l’indirizzo con il pulsante accanto.
+S158	Copia indirizzo
+S159	Copia indirizzo e-mail
+S160	Indirizzo copiato
+S161	Gli Appunti sono occupati. Riprova.
+S162	Autore
+S163	E-mail
+S164	Chiudi
+S165	LumaPair  ·  Guida
+S166	MonitorOff è già in esecuzione
+S167	MonitorOff controlla questi schermi. LumaPair attende che il servizio si arresti. Per usare LumaPair, arresta MonitorOff in «Servizi» di Windows. LumaPair non modifica altri programmi.
+S168	Sincronizzazione della luminosità
+S169	Scegli la fonte e attiva la sincronizzazione sugli schermi desiderati. Attiva l’interruttore principale in alto a destra. In modalità manuale usa il cursore comune.
+S170	Nomi personalizzati e ritorno alla fonte
+S171	Fai clic sul nome del monitor per cambiarlo in LumaPair. Cancella il testo per ripristinare il nome originale. Dopo una regolazione manuale, «Torna alla fonte» sincronizza gli schermi con la luminosità attuale della fonte precedente.
+S172	Pausa temporanea
+S173	Fai clic su «Pausa per…» in fondo alla finestra o nel menu dell’icona accanto all’orologio. Il controllo riprenderà automaticamente. Per tornare prima, scegli «Riprendi». L’interruttore in alto sospende il controllo a tempo indeterminato.
+S174	Scorciatoie globali
+S175	Attiva le scorciatoie globali in «Modalità». Ctrl+Alt+Page Up e Page Down regolano la luminosità. Usa Ctrl+Alt+1–4 per scegliere la modalità. Durante la pausa le scorciatoie restano libere.
+S176	Modalità e scarti
+S177	Lo scarto aggiunge o sottrae punti percentuali alla luminosità di uno schermo. Si applica poi il limite più basso. Il timer e l’inattività limitano temporaneamente la luminosità senza spostare il cursore.
+S178	Azioni rapide
+S179	Nella finestra, usa Alt+1–4 per scegliere la modalità e Ctrl+1–4 per cambiare scheda. Con «+», «−» o la rotellina sul cursore regoli la luminosità di un passo. F5 aggiorna l’elenco degli schermi.
+S180	Spegnimento in base agli eventi
+S181	In «Schermi», consenti lo spegnimento dei monitor desiderati. Scegli le condizioni in «Eventi». Prova prima a bloccare e sbloccare il PC con un solo monitor, tenendo a portata di mano il pulsante di accensione.
+S182	Se lo schermo non risponde
+S183	Attiva DDC/CI nel menu del monitor. Prova un collegamento diretto senza dock e usa la modalità schermo esteso. Alcuni modelli bloccano la regolazione della luminosità in HDR. Se cambi porta, controlla gli schermi selezionati.
+S184	Coperchio del portatile
+S185	La sospensione di Windows ha la precedenza. LumaPair funziona dopo l’accesso e non modifica il piano di alimentazione. Se il monitor non si riattiva, usa il pulsante di accensione.
+S186	OK
+S187	Notte
+S188	Lettura
+S189	Lavoro
+S190	Giorno
+S191	h
+S192	Applica la modalità «
+S193	Luminosità della modalità «
+S194	Controllo luminosità
+S195	Limite di luminosità del timer
+S196	Durata del timer
+S197	per
+S198	Timer luminosità
+S199	Limite di luminosità durante l’inattività
+S200	Tempo prima della riduzione di luminosità
+S201	dopo
+S202	Passo della luminosità
+S203	Passo di regolazione
+S204	Per i tasti «+» e «−» e la rotellina del mouse sul cursore.
+S205	Se sono attivi più limiti, si applica il più basso.
+S206	fino a
+S207	Finché MonitorOff controlla la luminosità, non puoi applicare modalità né avviare il timer.
+S208	Attiva LumaPair per applicare le modalità e avviare il timer.
+S209	Seleziona gli schermi nella colonna «Sincr.» della scheda «Schermi».
+S210	Imposta la luminosità sotto ogni pulsante. Per applicarla, fai clic sulla modalità o usa Alt+1–4.
+S211	Annulla
+S212	Avvia
+S213	Tempo rimasto
+S214	s
+S215	Limita temporaneamente la luminosità.
+S216	Scorciatoie da tastiera globali
+S217	Le scorciatoie restano libere quando il controllo degli schermi non è disponibile.
+S218	Ctrl+Alt+PgUp / PgDn — luminosità. Ctrl+Alt+1–4 — modalità.
+S219	1 ora
+S220	2 ore
+S221	In pausa fino alla ripresa manuale
+S222	In pausa fino alle
+S223	Sospendi il controllo per il tempo scelto
+S224	Riprendi il controllo ora
+S225	Torna a seguire lo schermo «
+S226	Rinomina in LumaPair ·
+S227	Rinomina lo schermo «
+S228	Nome dello schermo
+S229	Nome dello schermo in LumaPair
+S230	Massimo 32 caratteri. Lascia il campo vuoto per ripristinare il nome originale. Il nome cambia solo in LumaPair.
+S231	Annulla
+S232	Salva
+S233	Lingua dell’interfaccia
+S234	Come in Windows
+S235	Con alcune tastiere queste scorciatoie possono interferire con AltGr.
+S236	Riduci la luminosità di un passo
+S237	Aumenta la luminosità di un passo
+S238	Anton Tsukanov
+S239	Servizio Windows
+S240	Impostazioni inviate. L’agente si avvia all’accesso.
+S241	Servizio non disponibile. L’app applica le regole.
+S242	Chiudi la versione precedente di LumaPair dall’area di notifica e riapri la nuova versione per completare l’aggiornamento.
+S243	Impossibile completare l’aggiornamento.
+S244	Connessione in corso…
+S245	Il monitor si riaccende da solo.

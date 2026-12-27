@@ -1,0 +1,101 @@
+name: Windows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Publish from main (e.g. v1.2.1). Leave empty to build only.'
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and test the app and installer
+        shell: powershell
+        run: .\Build.ps1
+      - name: Generate SHA-256 checksums
+        shell: powershell
+        working-directory: dist
+        run: |
+          $exe = Get-Item -LiteralPath LumaPair.exe
+          $v = $exe.VersionInfo
+          $version = '{0}.{1}.{2}' -f $v.FileMajorPart, $v.FileMinorPart, $v.FileBuildPart
+          $msi = Get-Item -LiteralPath "LumaPair-$version-x64.msi"
+          if ($v.ProductName -cne 'LumaPair' -or $v.FileVersion -cne "$version.0" -or !$msi.Length) {
+            throw 'The executable and installer must match the same LumaPair version.'
+          }
+          $msi, $exe | ForEach-Object {
+            '{0}  {1}' -f (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash, $_.Name
+          } | Set-Content -LiteralPath SHA256SUMS.txt -Encoding Ascii
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: LumaPair-x64
+          if-no-files-found: error
+          path: |
+            dist/LumaPair-*-x64.msi
+            dist/LumaPair.exe
+            dist/SHA256SUMS.txt
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release_tag != ''
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 10
+    concurrency: publish-lumapair
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: LumaPair-x64
+          path: dist
+      - name: Check version, hashes and Git references, then create the release
+        shell: powershell
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          $tag = $env:RELEASE_TAG
+          $version = [Reflection.AssemblyName]::GetAssemblyName((Get-Item LumaPair.exe).FullName).Version
+          if ($env:GITHUB_REF -cne 'refs/heads/main' -or $tag -cne "v$($version.ToString(3))") {
+            throw 'Select main and enter the exact app version prefixed with v.'
+          }
+          $msi = "LumaPair-$($version.ToString(3))-x64.msi"
+          $expected = foreach ($name in $msi, 'LumaPair.exe') {
+            '{0}  {1}' -f (Get-FileHash -LiteralPath $name -Algorithm SHA256).Hash, $name
+          }
+          if (Compare-Object $expected (Get-Content -LiteralPath SHA256SUMS.txt) -CaseSensitive) {
+            throw 'The downloaded assets differ from the build manifest.'
+          }
+
+          $repo = "repos/$env:GITHUB_REPOSITORY"
+          $releases = gh api --paginate "$repo/releases?per_page=100" --jq '.[].tag_name'
+          if ($LASTEXITCODE -or $releases -ccontains $tag) { throw 'Cannot verify releases or release already exists.' }
+          $tags = gh api --paginate "$repo/tags?per_page=100" --jq '.[] | [.name, .commit.sha] | @tsv'
+          if ($LASTEXITCODE) { throw 'Cannot verify tags.' }
+          foreach ($entry in $tags) {
+            $name, $commit = $entry -split "\t"
+            if ($name -ceq $tag -and $commit -cne $env:GITHUB_SHA) { throw 'Tag points to another commit.' }
+          }
+          $main = gh api "$repo/git/ref/heads/main" --jq '.object.sha'
+          if ($LASTEXITCODE -or $main -cne $env:GITHUB_SHA) { throw 'Cannot verify main or main has advanced.' }
+          $title = "LumaPair $tag"
+          if ($tag -ceq 'v1.2.1') { $title += ' - First public release' }
+          gh release create $tag $msi LumaPair.exe SHA256SUMS.txt --target $env:GITHUB_SHA --title $title --notes-file ../docs/release.md
+          if ($LASTEXITCODE) { throw 'GitHub could not publish the release.' }
