@@ -5,7 +5,7 @@ S004	Modalità
 S005	Eventi
 S006	Opzioni
 S007	Guida
-S008	Pausa per…
+S008	Pausa temporanea
 S009	Sospendi il controllo e riattivalo automaticamente dopo il tempo scelto
 S010	Ricerca schermi…
 S011	Luminosità della fonte
@@ -170,7 +170,7 @@ S169	Scegli la fonte e attiva la sincronizzazione sugli schermi desiderati. Atti
 S170	Nomi personalizzati e ritorno alla fonte
 S171	Fai clic sul nome del monitor per cambiarlo in LumaPair. Cancella il testo per ripristinare il nome originale. Dopo una regolazione manuale, «Torna alla fonte» sincronizza gli schermi con la luminosità attuale della fonte precedente.
 S172	Pausa temporanea
-S173	Fai clic su «Pausa per…» in fondo alla finestra o nel menu dell’icona accanto all’orologio. Il controllo riprenderà automaticamente. Per tornare prima, scegli «Riprendi». L’interruttore in alto sospende il controllo a tempo indeterminato.
+S173	Fai clic su «Pausa temporanea» in fondo alla finestra o nel menu dell’icona accanto all’orologio. Il controllo riprenderà automaticamente. Per tornare prima, scegli «Riprendi». L’interruttore in alto sospende il controllo a tempo indeterminato.
 S174	Scorciatoie globali
 S175	Attiva le scorciatoie globali in «Modalità». Ctrl+Alt+Page Up e Page Down regolano la luminosità. Usa Ctrl+Alt+1–4 per scegliere la modalità. Durante la pausa le scorciatoie restano libere.
 S176	Modalità e scarti

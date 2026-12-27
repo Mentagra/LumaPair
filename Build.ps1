@@ -11,7 +11,7 @@ $gen = Join-Path $work 'Icon.exe'
 $ui = Join-Path $work 'Main.xaml.gz'
 $tests = Join-Path $work 'Tests.exe'
 $exe = Join-Path $OutDir 'LumaPair.exe'
-$msi = Join-Path $OutDir 'LumaPair-1.2.1-x64.msi'
+$msi = Join-Path $OutDir 'LumaPair-1.2.2-x64.msi'
 $code = @(
     'src\App\Model.cs'
     'src\App\LegacyUpgrade.cs'

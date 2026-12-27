@@ -8,10 +8,10 @@ Keep sensitive reports out of public issues. For ordinary display problems, use 
 
 ## Checking downloads
 
-Get the MSI, EXE and `SHA256SUMS.txt` from the [same release](https://github.com/Mentagra/LumaPair/releases/latest). The files in 1.2.1 do not have an Authenticode publisher signature. In the folder containing the download, run the appropriate command in PowerShell and compare the hash with the matching file name in the manifest.
+Get the MSI, EXE and `SHA256SUMS.txt` from the [same release](https://github.com/Mentagra/LumaPair/releases/tag/v1.2.2). The files in 1.2.2 do not have an Authenticode publisher signature. In the folder containing the download, run the appropriate command in PowerShell and compare the hash with the matching file name in the manifest.
 
 ```powershell
-Get-FileHash .\LumaPair-1.2.1-x64.msi -Algorithm SHA256
+Get-FileHash .\LumaPair-1.2.2-x64.msi -Algorithm SHA256
 Get-FileHash .\LumaPair.exe -Algorithm SHA256
 ```
 
@@ -25,6 +25,6 @@ If the hash differs, stop and download again. A matching hash checks file integr
 
 ## Проверка файлов
 
-Скачайте MSI или EXE и файл `SHA256SUMS.txt` из [одного выпуска](https://github.com/Mentagra/LumaPair/releases/latest). В версии 1.2.1 у файлов нет цифровой подписи издателя. Откройте PowerShell в папке загрузки, выполните подходящую команду выше и сравните результат со строкой нужного файла в списке.
+Скачайте MSI или EXE и файл `SHA256SUMS.txt` из [одного выпуска](https://github.com/Mentagra/LumaPair/releases/tag/v1.2.2). В версии 1.2.2 у файлов нет цифровой подписи издателя. Откройте PowerShell в папке загрузки, выполните подходящую команду выше и сравните результат со строкой нужного файла в списке.
 
 При несовпадении скачайте файл заново. Совпадение подтверждает целостность относительно списка. Само по себе оно не подтверждает личность издателя.

@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Media;
 
 namespace LumaPair
 {
@@ -138,6 +139,74 @@ namespace LumaPair
             ui.Show("Screens");
         }
 
+        // ContentPresenter creates the visible caption inside its visual tree.
+        // Checking Button.Content alone misses an empty or clipped template.
+        static IEnumerable<TextBlock> ButtonText(DependencyObject parent)
+        {
+            for (int i=0; i<VisualTreeHelper.GetChildrenCount(parent); ++i) {
+                var child = VisualTreeHelper.GetChild(parent,i);
+                if (child is TextBlock) yield return (TextBlock)child;
+                else foreach (var text in ButtonText(child)) yield return text;
+            }
+        }
+
+        static Rect FooterText(Button button, FrameworkElement root, string expected, string context)
+        {
+            var label = ButtonText(button).SingleOrDefault(t=>t.Text==expected);
+            Expect(label!=null && label.ActualWidth>0 && label.ActualHeight>0 &&
+                label.Foreground!=null && label.Foreground.Opacity>0,context+" visible text "+expected);
+            // Compare with the unconstrained single-line size, using the same font and script.
+            var natural = new TextBlock {
+                Text=expected, FontFamily=label.FontFamily, FontSize=label.FontSize,
+                FontWeight=label.FontWeight, FontStyle=label.FontStyle, Language=label.Language,
+                FlowDirection=label.FlowDirection, UseLayoutRounding=label.UseLayoutRounding
+            };
+            TextOptions.SetTextFormattingMode(natural,TextOptions.GetTextFormattingMode(label));
+            natural.Measure(new Size(Double.PositiveInfinity,Double.PositiveInfinity));
+            Expect(natural.DesiredSize.Width<=label.ActualWidth+1 &&
+                natural.DesiredSize.Height<=label.ActualHeight+1,context+" full caption "+expected);
+            // IsVisible is false for the entire offscreen window. Inspect each template layer instead.
+            var box = new Rect(label.RenderSize);
+            UIElement node = label;
+            for (;;) {
+                var area = new Rect(node.RenderSize);
+                var clip = VisualTreeHelper.GetClip(node);
+                if (clip!=null) area.Intersect(clip.Bounds);
+                if (!area.IsEmpty) area.Inflate(1,1);
+                Expect(node.Visibility==Visibility.Visible && node.Opacity>0 && area.Contains(box),
+                    context+" unclipped "+expected+" in "+node.GetType().Name);
+                if (node==root) return box;
+                var parent = (UIElement)VisualTreeHelper.GetParent(node);
+                box = node.TransformToAncestor(parent).TransformBounds(box);
+                node = parent;
+            }
+        }
+
+        static void LocalizedFooter(Interface ui, string folder, string tag, bool paused)
+        {
+            var root = ui.Get<DockPanel>("Root");
+            var pause = ui.Get<Button>("Pause");
+            var help = ui.Get<Button>("Help");
+            string caption = paused ? L.Text("Resume") : L.Text("Set pause duration");
+            if (!paused && tag=="ru") Expect(caption=="Пауза на время","Russian pause caption");
+            foreach (int width in new[]{646,802,1216}) {
+                int height = width==646 ? 460 : 697;
+                root.Measure(new Size(width,height));
+                root.Arrange(new Rect(0,0,width,height));
+                root.UpdateLayout();
+                string context = tag+" "+width+" "+(paused ? "resume" : "pause");
+                Rect label = FooterText(pause,root,caption,context);
+                Rect info = FooterText(help,root,L.Text("Help"),context);
+                Expect(pause.IsEnabled && help.IsEnabled && !label.IntersectsWith(info) &&
+                    ButtonText(pause).Count()==(paused ? 1 : 2),context+" distinct footer actions");
+                if (!paused) {
+                    Rect icon = FooterText(pause,root,"\uE70E",context);
+                    Expect(!icon.IntersectsWith(label) && !icon.IntersectsWith(info),context+" separate menu icon");
+                }
+                if (tag=="ru") Image(root,folder,"ru-footer-"+(paused ? "resume-" : "pause-")+width,width,height);
+            }
+        }
+
         static void LocalizedWindow(string folder, View view, string tag)
         {
             L.Select(tag);
@@ -161,6 +230,7 @@ namespace LumaPair
             LocalizedService(folder,tag,view);
             LocalizedHelp(ui,folder,tag);
             LocalizedStandby(ui,c,view,folder,tag);
+            LocalizedFooter(ui,folder,tag,false);
             var picker = ui.Get<ComboBox>("LanguageChoice");
             Expect(picker.Items.Count==L.Codes.Length+1 && picker.SelectedIndex==0 &&
                 (string)picker.Text==L.Text("Use Windows language"),tag+" default picker");
@@ -204,7 +274,9 @@ namespace LumaPair
                 editor.UpdateLayout();
                 Image(editor,folder,"en-rename",w,h);
             }
+            ui.Show("Screens");
             ui.PauseFor(30);
+            LocalizedFooter(ui,folder,tag,true);
             long deadline = c.PauseEnd;
             c.TimerEnd = DateTime.UtcNow.AddHours(1).Ticks;
             long timer = c.TimerEnd;

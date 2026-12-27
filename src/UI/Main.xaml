@@ -190,8 +190,8 @@
   <Border DockPanel.Dock="Bottom" Background="White" BorderThickness="0,1,0,0" BorderBrush="#E3E5F0" Padding="25,8">
    <DockPanel>
     <Ellipse x:Name="StatusDot" Width="9" Height="9" Fill="#9DA5B7" Margin="0,0,10,0"/>
-    <Button x:Name="Help" DockPanel.Dock="Right" Content="Help" FontWeight="Normal" Padding="12,4" MinHeight="34" Margin="10,0,0,0"/>
-    <Button x:Name="Pause" DockPanel.Dock="Right" Content="Pause for…" Padding="13,4" MinHeight="34" Margin="8,0,0,0"
+    <Button x:Name="Help" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Help" FontWeight="Normal" Padding="12,4" MinHeight="34" Margin="10,0,0,0"/>
+    <Button x:Name="Pause" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Set pause duration" Padding="13,4" MinHeight="34" Margin="8,0,0,0"
             ToolTip="Pause control and resume automatically after the selected time">
      <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
       <Style.Triggers>

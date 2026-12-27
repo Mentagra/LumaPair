@@ -5,7 +5,7 @@ S004	Modos
 S005	Eventos
 S006	Ajustes
 S007	Ajuda
-S008	Pausar por…
+S008	Pausa temporária
 S009	Pausar o controle e retomá-lo automaticamente após o tempo escolhido
 S010	Buscando telas…
 S011	Brilho da fonte
@@ -170,7 +170,7 @@ S169	Escolha uma fonte e ative a sincronização nas telas desejadas. Ative a ch
 S170	Nomes personalizados e retorno à fonte
 S171	Clique no nome do monitor para alterá-lo no LumaPair. Apague o texto para restaurar o nome original. Após um ajuste manual, “Voltar à fonte” sincroniza as telas com o brilho atual da fonte anterior.
 S172	Pausa temporária
-S173	Clique em “Pausar por…” na parte inferior da janela ou no menu do ícone perto do relógio. O controle será retomado automaticamente. Para voltar antes, clique em “Retomar”. A chave superior pausa o controle por tempo indeterminado.
+S173	Clique em “Pausa temporária” na parte inferior da janela ou no menu do ícone perto do relógio. O controle será retomado automaticamente. Para voltar antes, clique em “Retomar”. A chave superior pausa o controle por tempo indeterminado.
 S174	Atalhos globais
 S175	Ative os atalhos globais na aba “Modos”. Ctrl+Alt+Page Up e Page Down ajustam o brilho. Use Ctrl+Alt+1–4 para escolher um modo. Durante a pausa, os atalhos ficam livres.
 S176	Modos e ajustes
