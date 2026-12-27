@@ -40,6 +40,10 @@ jobs:
       - run: |
           node site/build.mjs "$RUNNER_TEMP/release.json" _site
           node site/test.mjs "$RUNNER_TEMP/release.json" _site
+      - name: Create a public IndexNow proof scoped to the Pages subdirectory
+        run: |
+          openssl rand -hex 16 | tr -d '\n' > _site/indexnow.txt
+          grep -Eq '^[0-9a-f]{32}$' _site/indexnow.txt
       - name: Fingerprint the exact files being deployed
         id: files
         working-directory: _site
