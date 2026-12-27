@@ -1,29 +1,23 @@
-**Sync the brightness of your Windows displays with your laptop keys or a single slider.** LumaPair 1.2.1 is the first public release. It works offline and follows your Windows display language.
+### LumaPair 1.2.2 · Timed pause
 
-### Download for Windows 10 or 11 x64
+**[Windows installer](https://github.com/Mentagra/LumaPair/releases/download/v1.2.2/LumaPair-1.2.2-x64.msi)** · [Portable EXE](https://github.com/Mentagra/LumaPair/releases/download/v1.2.2/LumaPair.exe) · [SHA-256](https://github.com/Mentagra/LumaPair/releases/download/v1.2.2/SHA256SUMS.txt)
 
-- **[Installer (.msi)](https://github.com/Mentagra/LumaPair/releases/download/v1.2.1/LumaPair-1.2.1-x64.msi)** — installs for all users. Choose whether to run the optional Windows service.
-- **[Portable app (.exe)](https://github.com/Mentagra/LumaPair/releases/download/v1.2.1/LumaPair.exe)** — run directly without installing a service.
+- **Set pause duration** now has the same label in the window, tray menu and Help in all 16 languages.
+- Buttons fit their labels and long status messages wrap. Timers and display settings work as before.
 
-You need .NET Framework 4.8. If you already have LumaPair, quit it from the tray before upgrading. Leave the old installation in place to keep your settings. The downloads are unsigned. [Check the SHA-256 hashes](https://github.com/Mentagra/LumaPair/blob/v1.2.1/SECURITY.md#checking-downloads).
+**Upgrading from 1.2.1 with the Windows service?** Choose **Quit** in the tray, leave 1.2.1 installed and run the new MSI. Choose **Yes** to keep the service. Open LumaPair from Start after setup. Your settings carry over.
 
-### First steps
-
-Enable DDC/CI on your external monitor and choose a brightness source. Use offsets to balance different panels, save presets or enable shortcuts. Closing the laptop lid puts selected monitors in standby by default. Windows power settings take priority. If a monitor wakes repeatedly, try **Settings → Fully power off monitors**. Some displays need their power button to wake after full power-off.
-
-[User guide](https://github.com/Mentagra/LumaPair/blob/v1.2.1/docs/guide.en.md) · [Release history](https://github.com/Mentagra/LumaPair/blob/v1.2.1/CHANGELOG.md)
+Windows 10 or 11 x64 with .NET Framework 4.8. The files are unsigned. [Verify downloads](https://github.com/Mentagra/LumaPair/blob/v1.2.2/SECURITY.md#checking-downloads) · [User guide](https://github.com/Mentagra/LumaPair/blob/v1.2.2/docs/guide.en.md)
 
 ---
 
-### Первый публичный выпуск
+### LumaPair 1.2.2 · Пауза на время
 
-**Управляйте яркостью нескольких экранов клавишами ноутбука или одним ползунком.** LumaPair работает без интернета и выбирает язык Windows. Поддерживаются Windows 10 и 11 x64 с .NET Framework 4.8.
+**[Установщик для Windows](https://github.com/Mentagra/LumaPair/releases/download/v1.2.2/LumaPair-1.2.2-x64.msi)** · [Отдельный EXE](https://github.com/Mentagra/LumaPair/releases/download/v1.2.2/LumaPair.exe) · [SHA-256](https://github.com/Mentagra/LumaPair/releases/download/v1.2.2/SHA256SUMS.txt)
 
-- **[Установщик MSI](https://github.com/Mentagra/LumaPair/releases/download/v1.2.1/LumaPair-1.2.1-x64.msi)** устанавливает приложение для всех пользователей. Во время установки можно включить службу Windows.
-- **[Отдельный EXE](https://github.com/Mentagra/LumaPair/releases/download/v1.2.1/LumaPair.exe)** запускается без установки и без службы.
+- Команда **Пауза на время** теперь называется одинаково в окне, меню трея и справке на каждом из 16 языков.
+- Ширина кнопок подстраивается под надписи, а длинные сообщения о состоянии переносятся на следующую строку. Таймеры и настройки экранов работают как прежде.
 
-Для обновления выйдите из LumaPair через трей и запустите новый MSI поверх старой версии. Настройки сохранятся. У файлов нет цифровой подписи издателя. [Как проверить SHA-256](https://github.com/Mentagra/LumaPair/blob/v1.2.1/SECURITY.md#проверка-файлов).
+**Если в версии 1.2.1 установлена служба Windows**, выберите **Выйти** в трее и запустите новый MSI поверх установленной версии. Чтобы сохранить службу, выберите **Да**. После установки откройте LumaPair через меню «Пуск». Настройки сохранятся.
 
-Включите DDC/CI в меню монитора и выберите источник яркости. Для разных экранов можно настроить поправки, сохранить режимы и включить горячие клавиши. При закрытии крышки выбранные мониторы по умолчанию переходят в ожидание. Настройки питания Windows имеют приоритет. Если экран сам включается снова, попробуйте **Настройки → Полное выключение монитора**. На некоторых моделях для пробуждения потребуется кнопка питания.
-
-[Руководство](https://github.com/Mentagra/LumaPair/blob/v1.2.1/docs/guide.ru.md) · [История версий](https://github.com/Mentagra/LumaPair/blob/v1.2.1/CHANGELOG.md)
+Windows 10 или 11 x64 с .NET Framework 4.8. У файлов нет цифровой подписи издателя. [Проверка файлов](https://github.com/Mentagra/LumaPair/blob/v1.2.2/SECURITY.md#проверка-файлов) · [Руководство](https://github.com/Mentagra/LumaPair/blob/v1.2.2/docs/guide.ru.md)

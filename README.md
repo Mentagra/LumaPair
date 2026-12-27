@@ -2,14 +2,14 @@
 
 **English** · [Русский](README.ru.md)  |  [User guide](docs/guide.en.md) · [Changelog](CHANGELOG.md) · [Build instructions](docs/development.md)
 
-[![v1.2.1](docs/images/version.svg)](https://github.com/Mentagra/LumaPair/releases/tag/v1.2.1)
+[![v1.2.2](docs/images/version.svg)](https://github.com/Mentagra/LumaPair/releases/tag/v1.2.2)
 [![Windows CI](https://github.com/Mentagra/LumaPair/actions/workflows/windows.yml/badge.svg)](https://github.com/Mentagra/LumaPair/actions/workflows/windows.yml)
 ![Windows 10 and 11 x64](docs/images/windows.svg)
 
 **Adjust all your displays with your laptop’s brightness keys or a single slider.** LumaPair keeps brightness in sync, applies a separate offset to each monitor and turns off selected screens when you close the lid.
 
-[![Download Windows installer](docs/images/msi-en.svg)](https://github.com/Mentagra/LumaPair/releases/download/v1.2.1/LumaPair-1.2.1-x64.msi)
-[![Download portable EXE](docs/images/exe-en.svg)](https://github.com/Mentagra/LumaPair/releases/download/v1.2.1/LumaPair.exe)
+[![Download Windows installer](docs/images/msi-en.svg)](https://github.com/Mentagra/LumaPair/releases/download/v1.2.2/LumaPair-1.2.2-x64.msi)
+[![Download portable EXE](docs/images/exe-en.svg)](https://github.com/Mentagra/LumaPair/releases/download/v1.2.2/LumaPair.exe)
 
 Requires .NET Framework 4.8. Optional Windows service. Works offline with no telemetry.
 
@@ -21,7 +21,7 @@ Requires .NET Framework 4.8. Optional Windows service. Works offline with no tel
 
 1. Enable **DDC/CI** in your monitor’s on-screen menu. Start with a direct HDMI or DisplayPort connection. Some adapters and docks block monitor commands.
 2. **Upgrading?** Right-click the tray icon and choose **Quit**. Leave the old version installed so LumaPair can migrate your settings.
-3. Open **LumaPair-1.2.1-x64.msi** and select **Next**. Choose whether to install the Windows service. Both choices install the app for all users and require administrator approval. You can also run **LumaPair.exe** directly without installing a service.
+3. Open **LumaPair-1.2.2-x64.msi** and select **Next**. Choose whether to install the Windows service. Both choices install the app for all users and require administrator approval. You can also run **LumaPair.exe** directly without installing a service.
 4. After installation, open LumaPair from Start. On **Screens**, select a brightness source. Turn off **Sync** for screens you want to control separately. Moving the slider switches to manual mode.
 
 **Install LumaPair as a Windows service?**
@@ -45,7 +45,7 @@ The builds are unsigned. Check each download against the SHA-256 manifest from t
 | --- | --- |
 | Two identical monitors | Click the [pencil next to the display name](docs/images/en/rename.png) and call them “Left” and “Right”. |
 | Switch back to the laptop after manual adjustment | Choose [Restore source](docs/images/en/return.png) to follow the source’s current level. |
-| Temporarily control screens independently | Choose **Pause for…** in the window or tray. Sync resumes automatically after 5–120 minutes. |
+| Temporarily control screens independently | Choose **Set pause duration** in the window or tray. Sync resumes automatically after 5–120 minutes. |
 | Adjust brightness without leaving another app | Enable **Global shortcuts** under Presets. **Ctrl+Alt+PgUp/PgDn** changes the level, **Ctrl+Alt+1–4** selects a preset. |
 | A second screen looks dimmer | Set its offset to **+7**. At 40% on the source, the other display will receive 47%. |
 | Reading in the evening | Save a level under **Reading**. Press **Alt+2** in the app or pick it from the tray menu. |

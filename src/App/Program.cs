@@ -10,8 +10,8 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyCompany("LumaPair")]
 [assembly: AssemblyProduct("LumaPair")]
 [assembly: AssemblyDescription("Brightness sync and monitor control")]
-[assembly: AssemblyVersion("1.2.1.0")]
-[assembly: AssemblyFileVersion("1.2.1.0")]
+[assembly: AssemblyVersion("1.2.2.0")]
+[assembly: AssemblyFileVersion("1.2.2.0")]
 [assembly: System.Runtime.InteropServices.DefaultDllImportSearchPaths(System.Runtime.InteropServices.DllImportSearchPath.System32)]
 
 namespace LumaPair
@@ -122,7 +122,7 @@ namespace LumaPair
             menu.Items.Add(L.Text("Open LumaPair"),null,delegate { Open(); });
             var toggle = new Forms.ToolStripMenuItem(L.Text("Enable"),null,delegate { ui.Toggle(); });
             menu.Items.Add(toggle);
-            var pause = new Forms.ToolStripMenuItem(L.Text("Pause for…"));
+            var pause = new Forms.ToolStripMenuItem(L.Text("Set pause duration"));
             foreach (int n in Interface.PauseMinutes) {
                 int minutes = n;
                 pause.DropDownItems.Add(Interface.Duration(n),null,delegate { ui.PauseFor(minutes); });

@@ -2,6 +2,16 @@
 
 [English](README.md) · [Русский](README.ru.md) · [Releases](https://github.com/Mentagra/LumaPair/releases)
 
+## [1.2.2](https://github.com/Mentagra/LumaPair/releases/tag/v1.2.2) · Timed pause · Пауза на время
+
+- Choose **Set pause duration** in the main window or tray menu. Help uses the same wording. The labels match across all 16 interface languages.
+- Buttons at the bottom of the window now fit their labels. Long status messages wrap onto another line.
+- Pause durations, timer behavior and display settings stay the same.
+
+- Команда **Пауза на время** в окне, меню трея и справке теперь называется одинаково на каждом из 16 языков интерфейса.
+- Ширина кнопок внизу окна подстраивается под надписи. Длинные сообщения о состоянии переносятся на следующую строку.
+- Длительность паузы, работа таймера и настройки экранов не изменились.
+
 ## [1.2.1](https://github.com/Mentagra/LumaPair/releases/tag/v1.2.1) · First public release · Первый публичный выпуск
 
 The public Git history starts with 1.2.1. The notes below also cover earlier development versions. This release includes the changes from the 1.2.0 test build and a fix for displays that wake repeatedly while the lid is closed.

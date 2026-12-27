@@ -1,4 +1,4 @@
-# LumaPair 1.2.1 user guide
+# LumaPair 1.2.2 user guide
 
 [Guide in Russian](guide.ru.md) · [Project overview](../README.md) · [Project overview in Russian](../README.ru.md)
 
@@ -8,12 +8,12 @@ LumaPair lets you adjust several displays from your laptop keyboard, an external
 
 You need **Windows 10 or 11 x64** and **.NET Framework 4.8**. The MSI installs LumaPair in `Program Files` for all users. Each Windows account keeps its own settings. Both installation modes require administrator approval.
 
-Download the files from the [1.2.1 release page](https://github.com/Mentagra/LumaPair/releases/tag/v1.2.1). The package has no publisher signature. Compare the SHA-256 hashes with `SHA256SUMS.txt` from the same release.
+Download the files from the [1.2.2 release page](https://github.com/Mentagra/LumaPair/releases/tag/v1.2.2). The package has no publisher signature. Compare the SHA-256 hashes with `SHA256SUMS.txt` from the same release.
 
 1. **If you are updating**, sign in with the account that installed the old version. Right-click the LumaPair icon near the clock and choose **Quit**. Leave the old version installed. This lets LumaPair migrate your profile, including display choices, presets and pause settings.
-2. Open `LumaPair-1.2.1-x64.msi` and select **Next**.
+2. Open `LumaPair-1.2.2-x64.msi` and select **Next**.
 3. At **Install LumaPair as a Windows service?**, choose **Yes** or **No**. Approve the Windows User Account Control (UAC) prompt.
-4. Select **Finish** and open LumaPair from the Start menu. Check **Settings → About** for version **1.2.1**. If prompted to close a previous copy, quit it from the tray and open the new one again.
+4. Select **Finish** and open LumaPair from the Start menu. Check **Settings → About** for version **1.2.2**. If prompted to close a previous copy, quit it from the tray and open the new one again.
 
 With a Russian regional format in Windows, the installer uses **Далее**, **Да**, **Нет** and **Готово**. Other regions use English.
 
@@ -130,7 +130,7 @@ You can adjust power options under **Settings → Power management**.
 
 ## Pause display control
 
-- **For a timed pause**, select **Pause for…** at the bottom of the window or in the tray menu. Choose 5, 15 or 30 minutes, 1 hour or 2 hours. The status bar shows when control will resume in local time. To resume early, select **Resume** in the window or **Resume now** in the tray.
+- **For a timed pause**, select **Set pause duration** at the bottom of the window or in the tray menu. Choose 5, 15 or 30 minutes, 1 hour or 2 hours. The status bar shows when control will resume in local time. To resume early, select **Resume** in the window or **Resume now** in the tray.
 - **For an indefinite pause**, turn off the top-right switch or choose **Pause** in the tray. Turn the switch back on or click **Resume** to restart control.
 
 A pause stops sync and rules. You can edit settings while paused, but you cannot move the slider, apply a preset or start a timer. LumaPair remembers when the pause ends. If you restart the app before then, the original deadline still applies. If it has passed, control resumes on launch. A pause without a deadline lasts until you resume manually.

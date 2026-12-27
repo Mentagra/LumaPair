@@ -5,7 +5,7 @@ S004	Tryby
 S005	Zdarzenia
 S006	Opcje
 S007	Pomoc
-S008	Pauza na…
+S008	Ustaw czas pauzy
 S009	Wstrzymaj sterowanie i wznów je automatycznie po wybranym czasie
 S010	Wyszukiwanie ekranów…
 S011	Jasność źródła
@@ -170,7 +170,7 @@ S169	Wybierz źródło i włącz synchronizację dla wybranych ekranów. Włącz
 S170	Własne nazwy i powrót do źródła
 S171	Kliknij nazwę monitora, aby zmienić ją w LumaPair. Wyczyść pole, aby przywrócić nazwę fabryczną. Po ręcznej regulacji przycisk „Wróć do źródła” ponownie połączy ekrany z poprzednim źródłem. Jego bieżąca jasność pozostanie bez zmian.
 S172	Pauza na określony czas
-S173	Kliknij „Pauza na…” u dołu okna lub w menu ikony obok zegara. Sterowanie wznowi się automatycznie. Aby wrócić wcześniej, kliknij „Wznów”. Górny przełącznik wstrzymuje sterowanie bezterminowo.
+S173	Kliknij „Ustaw czas pauzy” u dołu okna lub w menu ikony obok zegara. Sterowanie wznowi się automatycznie. Aby wrócić wcześniej, kliknij „Wznów”. Górny przełącznik wstrzymuje sterowanie bezterminowo.
 S174	Skróty w tle
 S175	Na karcie „Tryby” włącz skróty systemowe. Ctrl+Alt+Page Up i Ctrl+Alt+Page Down zmieniają jasność, a Ctrl+Alt+1–4 wybierają tryb. Podczas pauzy skróty są zwalniane.
 S176	Tryby i korekty

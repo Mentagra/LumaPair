@@ -5,7 +5,7 @@ S004	Modes
 S005	Règles
 S006	Réglages
 S007	Aide
-S008	Pause de…
+S008	Pause temporaire
 S009	Suspendre le contrôle et le reprendre automatiquement après le délai choisi
 S010	Recherche des écrans…
 S011	Luminosité de la source
@@ -170,7 +170,7 @@ S169	Choisissez une source et activez la synchronisation pour les écrans souhai
 S170	Noms personnalisés et retour à la source
 S171	Cliquez sur le nom d’un écran pour le renommer dans LumaPair. Effacez le texte pour rétablir le nom d’origine. Après un réglage manuel, « Revenir à la source » synchronise les écrans avec la luminosité actuelle de la source précédente.
 S172	Pause temporaire
-S173	Cliquez sur « Pause de… » en bas de la fenêtre ou dans le menu de l’icône près de l’horloge. Le contrôle reprendra automatiquement. Pour reprendre plus tôt, cliquez sur « Reprendre ». L’interrupteur du haut suspend le contrôle sans limite de durée.
+S173	Cliquez sur « Pause temporaire » en bas de la fenêtre ou dans le menu de l’icône près de l’horloge. Le contrôle reprendra automatiquement. Pour reprendre plus tôt, cliquez sur « Reprendre ». L’interrupteur du haut suspend le contrôle sans limite de durée.
 S174	Raccourcis globaux
 S175	Activez les raccourcis globaux dans « Modes ». Ctrl+Alt+Page Up et Page Down règlent la luminosité. Ctrl+Alt+1–4 permet de choisir un mode. La pause libère ces raccourcis.
 S176	Modes et écarts

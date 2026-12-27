@@ -5,7 +5,7 @@ S004	Modlar
 S005	Olaylar
 S006	Ayarlar
 S007	Yardım
-S008	Duraklat…
+S008	Süreli duraklatma
 S009	Denetimi duraklat ve seçilen süre dolunca otomatik olarak sürdür
 S010	Ekranlar aranıyor…
 S011	Kaynak parlaklığı
@@ -170,7 +170,7 @@ S169	Kaynağı seçin ve istediğiniz ekranlarda eşitlemeyi etkinleştirin. Sa�
 S170	Özel adlar ve kaynağa dönüş
 S171	LumaPair’de bir monitöre ad vermek için adına tıklayın. Fabrika adını geri getirmek için alanı temizleyin. Elle ayarladıktan sonra “Kaynağa dön” düğmesi ekranları önceki kaynağa yeniden bağlar. Kaynağın geçerli parlaklığı korunur.
 S172	Süreli duraklatma
-S173	Pencerenin altındaki veya bildirim alanı menüsündeki “Duraklat…” seçeneğine tıklayın. Denetim otomatik olarak sürer. Daha erken dönmek için “Sürdür” düğmesine tıklayın. Üstteki anahtar denetimi süresiz duraklatır.
+S173	Pencerenin altındaki veya bildirim alanı menüsündeki “Süreli duraklatma” seçeneğine tıklayın. Denetim otomatik olarak sürer. Daha erken dönmek için “Sürdür” düğmesine tıklayın. Üstteki anahtar denetimi süresiz duraklatır.
 S174	Arka planda klavye kısayolları
 S175	“Modlar” sekmesinde sistem genelindeki kısayolları açın. Ctrl+Alt+Page Up ve Ctrl+Alt+Page Down parlaklığı değiştirir, Ctrl+Alt+1–4 ise modu seçer. Duraklatma sırasında kısayollar serbest bırakılır.
 S176	Modlar ve parlaklık farkları

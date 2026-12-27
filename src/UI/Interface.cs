@@ -644,7 +644,7 @@ namespace LumaPair
                 L.Text("MonitorOff controls these screens. LumaPair waits for the service to stop. To switch to LumaPair, stop MonitorOff in Windows Services. LumaPair leaves other apps unchanged."));
             section(L.Text("Brightness sync"),L.Text("Choose a source and enable sync for the screens you want to follow it. Turn on the switch at the top right. In manual mode, use the shared slider."));
             section(L.Text("Custom names and restoring the source"),L.Text("Click a screen name to rename it in LumaPair. Clear the field to restore its original name. After a manual adjustment, click Restore source to follow your previous source at its current brightness."));
-            section(L.Text("Timed pause"),L.Text("Click Pause for… at the bottom of the window or in the tray menu. Control resumes automatically. Click Resume to return early. The top switch pauses indefinitely."));
+            section(L.Text("Timed pause"),L.Text("Click Set pause duration at the bottom of the window or in the tray menu. Control resumes automatically. Click Resume to return early. The top switch pauses indefinitely."));
             section(L.Text("Global shortcuts"),L.Text("Turn on global shortcuts in Presets. Use Ctrl+Alt+Page Up or Page Down for brightness and Ctrl+Alt+1–4 for presets. LumaPair releases these shortcuts while paused.") + " " +
                 L.Text("On some keyboard layouts these shortcuts may conflict with AltGr."));
             section(L.Text("Presets and offsets"),L.Text("Offsets adjust individual screens by a number of percentage points. The lowest active limit applies after the offset. The timer and idle dimming temporarily cap brightness without moving the slider."));

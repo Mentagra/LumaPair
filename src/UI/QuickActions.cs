@@ -156,7 +156,7 @@ namespace LumaPair
             UpdateKeys();
             var pause = Get<Button>("Pause");
             pause.Tag = c.Enabled ? "Menu" : "Resume";
-            pause.Content = c.Enabled ? L.Text("Pause for…") : L.Text("Resume");
+            pause.Content = c.Enabled ? L.Text("Set pause duration") : L.Text("Resume");
             pause.ToolTip = c.Enabled ? L.Text("Pause control for the selected time") : L.Text("Resume control now");
             pause.Visibility = Conflict ? Visibility.Collapsed : Visibility.Visible;
             var source = PreviousSource();

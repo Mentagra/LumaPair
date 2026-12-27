@@ -5,7 +5,7 @@ S004	Modos
 S005	Eventos
 S006	Ajustes
 S007	Ayuda
-S008	Pausar…
+S008	Pausa temporal
 S009	Pausar el control y reanudarlo automáticamente tras el tiempo elegido
 S010	Buscando pantallas…
 S011	Brillo de la fuente
@@ -170,7 +170,7 @@ S169	Elige una fuente y activa la sincronización en las pantallas que quieras. 
 S170	Nombres y vuelta a la fuente
 S171	Haz clic en el nombre del monitor para cambiarlo en LumaPair. Borra el texto para recuperar el nombre original. Tras un ajuste manual, «Volver a la fuente» vuelve a sincronizar las pantallas con el brillo actual de la fuente anterior.
 S172	Pausa temporal
-S173	Pulsa «Pausar…» al pie de la ventana o en el menú de la bandeja del sistema. El control se reanudará automáticamente. Para volver antes, pulsa «Reanudar». El interruptor superior permite pausar sin límite de tiempo.
+S173	Pulsa «Pausa temporal» al pie de la ventana o en el menú de la bandeja del sistema. El control se reanudará automáticamente. Para volver antes, pulsa «Reanudar». El interruptor superior permite pausar sin límite de tiempo.
 S174	Atajos globales
 S175	Activa los atajos globales en «Modos». Ctrl+Alt+Page Up y Page Down ajustan el brillo. Ctrl+Alt+1–4 elige un modo. Durante la pausa, los atajos quedan libres.
 S176	Modos y ajustes

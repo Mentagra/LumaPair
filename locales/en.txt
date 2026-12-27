@@ -5,7 +5,7 @@ S004	Presets
 S005	Events
 S006	Settings
 S007	Help
-S008	Pause for…
+S008	Set pause duration
 S009	Pause control and resume automatically after the selected time
 S010	Looking for screens…
 S011	Source brightness
@@ -170,7 +170,7 @@ S169	Choose a source and enable sync for the screens you want to follow it. Turn
 S170	Custom names and restoring the source
 S171	Click a screen name to rename it in LumaPair. Clear the field to restore its original name. After a manual adjustment, click Restore source to follow your previous source at its current brightness.
 S172	Timed pause
-S173	Click Pause for… at the bottom of the window or in the tray menu. Control resumes automatically. Click Resume to return early. The top switch pauses indefinitely.
+S173	Click Set pause duration at the bottom of the window or in the tray menu. Control resumes automatically. Click Resume to return early. The top switch pauses indefinitely.
 S174	Global shortcuts
 S175	Turn on global shortcuts in Presets. Use Ctrl+Alt+Page Up or Page Down for brightness and Ctrl+Alt+1–4 for presets. LumaPair releases these shortcuts while paused.
 S176	Presets and offsets

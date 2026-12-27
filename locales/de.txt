@@ -5,7 +5,7 @@ S004	Modi
 S005	Regeln
 S006	Optionen
 S007	Hilfe
-S008	Pause für…
+S008	Pausendauer wählen
 S009	Steuerung pausieren und nach der gewählten Zeit automatisch fortsetzen
 S010	Displays werden gesucht…
 S011	Helligkeit der Quelle
@@ -170,7 +170,7 @@ S169	Wählen Sie die Quelle und aktivieren Sie „Sync“ für die gewünschten 
 S170	Eigene Namen und Rückkehr zur Quelle
 S171	Klicken Sie auf den Monitornamen, um ihn in LumaPair zu ändern. Leeren Sie das Feld, um den ursprünglichen Namen wiederherzustellen. Nach manuellen Änderungen verbindet „Zurück zur Quelle“ die Displays wieder mit der bisherigen Quelle. Deren aktuelle Helligkeit bleibt erhalten.
 S172	Pause mit Zeitlimit
-S173	Klicken Sie unten im Fenster oder im Infobereich auf „Pause für…“. Die Steuerung wird automatisch fortgesetzt. Mit „Fortsetzen“ beenden Sie die Pause früher. Der obere Schalter pausiert die Steuerung auf unbestimmte Zeit.
+S173	Klicken Sie unten im Fenster oder im Infobereich auf „Pausendauer wählen“. Die Steuerung wird automatisch fortgesetzt. Mit „Fortsetzen“ beenden Sie die Pause früher. Der obere Schalter pausiert die Steuerung auf unbestimmte Zeit.
 S174	Tastenkürzel im Infobereich
 S175	Aktivieren Sie unter „Modi“ die systemweiten Tastenkürzel. Ctrl+Alt+Page Up und Ctrl+Alt+Page Down ändern die Helligkeit, Ctrl+Alt+1–4 wählen einen Modus. Während der Pause werden die Kürzel freigegeben.
 S176	Modi und Versatz
