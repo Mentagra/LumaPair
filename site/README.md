@@ -1,0 +1,19 @@
+# LumaPair on GitHub Pages
+
+Run from the repository root using Node.js 22 or later and the GitHub CLI. No npm dependencies. Choose a clean output directory.
+
+```sh
+gh api repos/Mentagra/LumaPair/releases/latest > release.json
+node site/build.mjs release.json _site
+node site/test.mjs release.json _site
+```
+
+Only the files selected by the builder go into the Pages artifact. The default page is English. A Russian browser opens `ru/` unless a visitor has chosen English. No analytics scripts run on the site.
+
+The Pages workflow checks pull requests and deploys from main when the site changes. After a manual Windows release build, Pages reads the current stable release from GitHub. To refresh the site manually, run Pages on main. Never put credentials or local test data in the output directory.
+
+[Onest](https://github.com/googlefonts/onest) is bundled in WOFF2 format under the [SIL Open Font License](font/OFL.txt). The font license applies to the font only.
+
+## Проверка сайта
+
+Запускайте команды выше из корня репозитория. Сборка создаёт английскую и русскую страницы, проверяет файлы последнего стабильного релиза и берёт снимки из `docs/images`. Для повторной публикации без выпуска приложения запустите Pages из ветки main.

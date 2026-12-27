@@ -1,6 +1,6 @@
 ![LumaPair](docs/images/banner.svg)
 
-[English](README.md) · **Русский**  |  [Руководство](docs/guide.ru.md) · [История версий](CHANGELOG.md) · [Сборка](docs/development.md)
+[English](README.md) · **Русский**  |  [Сайт и интерактивное демо](https://mentagra.github.io/LumaPair/ru/) · [Руководство](docs/guide.ru.md) · [История версий](CHANGELOG.md) · [Сборка](docs/development.md)
 
 [![v1.2.2](docs/images/version.svg)](https://github.com/Mentagra/LumaPair/releases/tag/v1.2.2)
 [![Windows CI](https://github.com/Mentagra/LumaPair/actions/workflows/windows.yml/badge.svg)](https://github.com/Mentagra/LumaPair/actions/workflows/windows.yml)
@@ -16,6 +16,10 @@
 [Все версии](https://github.com/Mentagra/LumaPair/releases) · [Контрольные суммы](SECURITY.md#проверка-файлов) · [Проверенные экраны](docs/guide.ru.md#проверенные-экраны) · [Сообщить о проблеме](https://github.com/Mentagra/LumaPair/issues/new/choose)
 
 ![Два экрана с общей яркостью 64 процента. Встроенная панель выбрана источником.](docs/images/screens.png)
+
+[![Демонстрация синхронизации и гашения при закрытии крышки](docs/images/demo.gif)](https://mentagra.github.io/LumaPair/ru/)
+
+[Сайт и интерактивное демо](https://mentagra.github.io/LumaPair/ru/) · [Рассказать о своём мониторе](https://github.com/Mentagra/LumaPair/issues/new?template=compatibility.yml)
 
 ## Первая настройка
 

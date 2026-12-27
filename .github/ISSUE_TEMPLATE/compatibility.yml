@@ -1,0 +1,57 @@
+name: Display compatibility · Совместимость
+description: Share a monitor test, including unsuccessful results. Расскажите о проверке монитора.
+title: "[Display] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Omit serial numbers, device IDs, logs and personal information.
+        Отчёт виден всем. Не добавляйте серийные номера, ID устройств, логи и личные данные.
+  - type: input
+    id: model
+    attributes:
+      label: Display model · Модель монитора
+      placeholder: MS27GQ2K-i1
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: LumaPair and Windows versions · Версии LumaPair и Windows
+      placeholder: LumaPair 1.2.2, Windows 11
+    validations:
+      required: true
+  - type: input
+    id: connection
+    attributes:
+      label: Connection, adapters and docks · Подключение, переходники и док-станции
+      placeholder: HDMI, DisplayPort, USB-C, …
+    validations:
+      required: true
+  - type: dropdown
+    id: brightness
+    attributes:
+      label: Brightness sync · Синхронизация яркости
+      options:
+        - Works · Работает
+        - Partial · Частично
+        - Fails · Не работает
+        - Untested · Не проверялось
+    validations:
+      required: true
+  - type: dropdown
+    id: lid
+    attributes:
+      label: Lid close and reopen · Закрытие и открытие крышки
+      options:
+        - Untested · Не проверялось
+        - Turns off and wakes · Гаснет и включается
+        - Wakes too early · Включается раньше времени
+        - Stays on · Остаётся включённым
+        - Requires power button · Требуется кнопка питания
+        - Other · Другое
+  - type: textarea
+    id: details
+    attributes:
+      label: Notes · Подробности
+      description: Include DDC/CI settings, standby or full power-off and any workarounds. Укажите настройки DDC/CI, режим ожидания или полного выключения и что помогло.
