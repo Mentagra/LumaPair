@@ -26,6 +26,8 @@ jobs:
        github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      checksums: ${{ steps.files.outputs.checksums }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,6 +40,13 @@ jobs:
       - run: |
           node site/build.mjs "$RUNNER_TEMP/release.json" _site
           node site/test.mjs "$RUNNER_TEMP/release.json" _site
+      - name: Fingerprint the exact files being deployed
+        id: files
+        working-directory: _site
+        run: |
+          echo 'checksums<<END' >> "$GITHUB_OUTPUT"
+          find . -type f -print0 | sort -z | xargs -0 sha256sum >> "$GITHUB_OUTPUT"
+          echo 'END' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.event_name != 'pull_request'
         with:
@@ -60,3 +69,41 @@ jobs:
       - name: Publish to Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+  verify:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Fetch the public pages and assets over HTTPS and compare their SHA-256 hashes
+        env:
+          CHECKSUMS: ${{ needs.build.outputs.checksums }}
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures, hashlib, os, time, urllib.request
+
+          base = 'https://mentagra.github.io/LumaPair/'
+          files = os.environ['CHECKSUMS'].splitlines()
+          if not files:
+              raise SystemExit('Missing checksums')
+
+          def verify(line):
+              expected, name = line.split(None, 1)
+              path = name.removeprefix('./').removesuffix('index.html')
+              for attempt in range(5):
+                  try:
+                      suffix = '' if attempt == 0 else f'?check={time.time_ns()}'
+                      with urllib.request.urlopen(base + path + suffix, timeout=12) as response:
+                          actual = hashlib.sha256(response.read()).hexdigest()
+                          if response.status == 200 and actual == expected:
+                              print('HTTP 200, SHA-256 OK', base + path, flush=True)
+                              return
+                          print('Waiting for updated content', name, flush=True)
+                  except OSError as exc:
+                      print(name, exc, flush=True)
+                  time.sleep(5)
+              raise RuntimeError('Public file differs from build: ' + name)
+
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+              list(pool.map(verify, files))
+          PY
