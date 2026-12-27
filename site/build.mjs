@@ -49,6 +49,26 @@ for (const [lang,t] of Object.entries({en,ru})) {
   const unit = russian ? 'КиБ' : 'KiB'
   const guide = `${repo}/blob/main/docs/guide.${lang}.md`
   const cover = `media/cover-${lang}.png`
+  const application = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    '@id': base + '#software',
+    name: 'LumaPair',
+    description: t.description,
+    url: page,
+    mainEntityOfPage: page,
+    operatingSystem: ['Windows 10 x64', 'Windows 11 x64'],
+    applicationCategory: 'UtilitiesApplication',
+    softwareVersion: tag.slice(1),
+    softwareRequirements: '.NET Framework 4.8',
+    author: { '@type': 'Person', name: 'Anton Tsukanov', alternateName: 'Mentagra' },
+    image: base + cover,
+    screenshot: page + 'images/screens.png',
+    downloadUrl: [msi.url, exe.url],
+    releaseNotes: repo + '/releases/tag/' + tag,
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', url: page }
+  }
   copy(cover)
   for (const [key] of t.panels)
     copy(`../docs/images/${russian?'':'en/'}${key}.png`, `${path}images/${key}.png`)
@@ -78,6 +98,7 @@ for (const [lang,t] of Object.entries({en,ru})) {
 <meta property="og:image:height" content="640">
 <meta property="og:image:alt" content="LumaPair · ${t.headline} ${t.accent}">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">${JSON.stringify(application).replaceAll('<','\\u003c')}</script>
 <link rel="icon" href="${p}media/icon.png">
 <script src="${p}locale.js"></script>
 <link rel="preload" href="${p}font/onest.woff2" as="font" type="font/woff2" crossorigin>
