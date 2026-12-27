@@ -2,15 +2,14 @@
 
 [English](README.md) · **Русский**  |  [Руководство](docs/guide.ru.md) · [История версий](CHANGELOG.md) · [Сборка](docs/development.md)
 
-[![Версия](https://img.shields.io/github/v/release/Mentagra/LumaPair?color=5942b5&label=версия)](https://github.com/Mentagra/LumaPair/releases/latest)
+[![v1.2.1](docs/images/version.svg)](https://github.com/Mentagra/LumaPair/releases/tag/v1.2.1)
 [![Windows CI](https://github.com/Mentagra/LumaPair/actions/workflows/windows.yml/badge.svg)](https://github.com/Mentagra/LumaPair/actions/workflows/windows.yml)
-[![Загрузки](https://img.shields.io/github/downloads/Mentagra/LumaPair/total?color=5942b5&label=загрузки)](https://github.com/Mentagra/LumaPair/releases)
-![Windows 10 and 11 x64](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-413488)
+![Windows 10 and 11 x64](docs/images/windows.svg)
 
 **Управляйте яркостью всех экранов клавишами ноутбука или одним ползунком.** LumaPair синхронизирует подсветку, учитывает поправку для каждого монитора и гасит выбранные экраны при закрытии крышки.
 
-[![Скачать установщик MSI](https://img.shields.io/badge/Скачать%20MSI-v1.2.1-e96716?style=for-the-badge&labelColor=392d8a)](https://github.com/Mentagra/LumaPair/releases/download/v1.2.1/LumaPair-1.2.1-x64.msi)
-[![Скачать EXE](https://img.shields.io/badge/Без%20установки-EXE-6851c9?style=for-the-badge&labelColor=392d8a)](https://github.com/Mentagra/LumaPair/releases/download/v1.2.1/LumaPair.exe)
+[![Скачать установщик MSI](docs/images/msi-ru.svg)](https://github.com/Mentagra/LumaPair/releases/download/v1.2.1/LumaPair-1.2.1-x64.msi)
+[![Скачать EXE](docs/images/exe-ru.svg)](https://github.com/Mentagra/LumaPair/releases/download/v1.2.1/LumaPair.exe)
 
 Требуется .NET Framework 4.8. Служба Windows по выбору. Работает без интернета и телеметрии.
 
@@ -68,7 +67,7 @@
 
 ## О проекте
 
-LumaPair выросла из функции синхронизации яркости в MonitorOff. Публичная история начинается с версии 1.2.1. [Ранние версии](CHANGELOG.md) · [Исходный код](src) · [Тесты](tests) · [Безопасность](SECURITY.md#как-сообщить-об-уязвимости).
+LumaPair выросла из функции синхронизации яркости в MonitorOff. Публичная история начинается с версии 1.2.1. [Ранние версии](CHANGELOG.md) · [Исходный код](src) · [Тесты](tests) · [Статистика загрузок](docs/development.md#download-counts--статистика-загрузок) · [Безопасность](SECURITY.md#как-сообщить-об-уязвимости).
 
 Автор **Антон Цуканов (Mentagra)** · [anton.tsu@gmail.com](mailto:anton.tsu@gmail.com).
 

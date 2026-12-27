@@ -65,6 +65,17 @@ Update [release notes](release.md) and the versioned links in both READMEs and g
 
 Обновите [описание выпуска](release.md) и ссылки с номером версии в обоих README и руководствах. В **Actions → Windows → Run workflow** выберите `main`. Пустое поле `release_tag` запускает только сборку и тесты. Для выпуска укажите точную версию с буквой `v` в начале. После проверки тега, текущего коммита и контрольных сумм GitHub опубликует MSI, EXE и список сумм из этой сборки.
 
+## Download counts · Статистика загрузок
+
+The [GitHub release API](https://api.github.com/repos/Mentagra/LumaPair/releases/latest) reports a separate count for each file. Repeat downloads count too. The figures do not measure unique installations.
+
+[API выпусков GitHub](https://api.github.com/repos/Mentagra/LumaPair/releases/latest) показывает число загрузок каждого файла. В эту статистику входят повторные скачивания. По ней нельзя определить количество установок.
+
+~~~powershell
+(Invoke-RestMethod https://api.github.com/repos/Mentagra/LumaPair/releases/latest).assets |
+    Select-Object name, size, download_count
+~~~
+
 ## Hardware check · Проверка на оборудовании
 
 1. Record both levels and check 1:1 synchronization with zero offset. Запишите исходные уровни и проверьте синхронизацию 1:1 при нулевой поправке.

@@ -2,15 +2,14 @@
 
 **English** · [Русский](README.ru.md)  |  [User guide](docs/guide.en.md) · [Changelog](CHANGELOG.md) · [Build instructions](docs/development.md)
 
-[![Latest release](https://img.shields.io/github/v/release/Mentagra/LumaPair?color=5942b5&label=release)](https://github.com/Mentagra/LumaPair/releases/latest)
+[![v1.2.1](docs/images/version.svg)](https://github.com/Mentagra/LumaPair/releases/tag/v1.2.1)
 [![Windows CI](https://github.com/Mentagra/LumaPair/actions/workflows/windows.yml/badge.svg)](https://github.com/Mentagra/LumaPair/actions/workflows/windows.yml)
-[![Downloads](https://img.shields.io/github/downloads/Mentagra/LumaPair/total?color=5942b5&label=downloads)](https://github.com/Mentagra/LumaPair/releases)
-![Windows 10 and 11 x64](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-413488)
+![Windows 10 and 11 x64](docs/images/windows.svg)
 
 **Adjust all your displays with your laptop’s brightness keys or a single slider.** LumaPair keeps brightness in sync, applies a separate offset to each monitor and turns off selected screens when you close the lid.
 
-[![Download Windows installer](https://img.shields.io/badge/Download%20MSI-v1.2.1-e96716?style=for-the-badge&labelColor=392d8a)](https://github.com/Mentagra/LumaPair/releases/download/v1.2.1/LumaPair-1.2.1-x64.msi)
-[![Download portable EXE](https://img.shields.io/badge/Portable-EXE-6851c9?style=for-the-badge&labelColor=392d8a)](https://github.com/Mentagra/LumaPair/releases/download/v1.2.1/LumaPair.exe)
+[![Download Windows installer](docs/images/msi-en.svg)](https://github.com/Mentagra/LumaPair/releases/download/v1.2.1/LumaPair-1.2.1-x64.msi)
+[![Download portable EXE](docs/images/exe-en.svg)](https://github.com/Mentagra/LumaPair/releases/download/v1.2.1/LumaPair.exe)
 
 Requires .NET Framework 4.8. Optional Windows service. Works offline with no telemetry.
 
@@ -68,7 +67,7 @@ Monitor power control requires separate hardware support. Keep the physical powe
 
 ## Project
 
-LumaPair grew out of the brightness sync feature in MonitorOff. The public history starts with version 1.2.1. [Earlier versions](CHANGELOG.md) · [Source](src) · [Tests](tests) · [Security](SECURITY.md).
+LumaPair grew out of the brightness sync feature in MonitorOff. The public history starts with version 1.2.1. [Earlier versions](CHANGELOG.md) · [Source](src) · [Tests](tests) · [Download counts](docs/development.md#download-counts--статистика-загрузок) · [Security](SECURITY.md).
 
 Created by **Anton Tsukanov (Mentagra)** · [anton.tsu@gmail.com](mailto:anton.tsu@gmail.com).
 
