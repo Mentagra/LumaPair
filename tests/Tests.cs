@@ -371,6 +371,14 @@ namespace LumaPair
                 DisplaysTests.Run(Expect);
                 ProbeTests.Run(Expect);
                 MonitorControlTests.Run(Expect);
+                RgbHardwareTests();
+                RgbChartTests();
+                RgbTrialTests();
+                ColorSourcesTests();
+                PhoneSessionTests();
+                PairingQrTests();
+                ColorMatchTests();
+                RgbEditorTests();
                 WorkspaceTests.Run(Expect);
                 ScheduleTests.Run(Expect);
                 SceneTests.Run(Expect);

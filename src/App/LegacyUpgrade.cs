@@ -16,7 +16,7 @@ namespace LumaPair
     // Run in the signed-in user's session only, after the machine transaction commits.
     internal static class LegacyUpgrade
     {
-        internal const string Current = "{B52B7C17-9D3A-4239-B109-312390ED263D}";
+        internal const string Current = "{BEEE4378-2788-45B2-A66D-A51E02EAE531}";
         const string Application = "{EE89C9E8-165B-485F-A717-E77A074B3277}";
         const string OldComponent = "{F63F3FF3-F431-4DDF-8232-61E0CB99699D}";
         const string Settings = @"Software\LumaPair";

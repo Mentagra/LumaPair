@@ -78,7 +78,7 @@ namespace LumaPair
             internal readonly Canvas Map = new Canvas { Height=170, FlowDirection=FlowDirection.LeftToRight };
             internal readonly StackPanel Detail = new StackPanel();
             readonly TextBlock hint=Text("",12,false), banner=Text("",13,false);
-            readonly Button explanation, check, run, monitor;
+            readonly Button explanation, check, run, monitor, rgbButton;
             MonitorEditor editor;
             readonly WrapPanel actions = new WrapPanel();
             readonly StackPanel controls=new StackPanel();
@@ -161,10 +161,13 @@ namespace LumaPair
                 run=ActionButton(L.Text("Run check"),Start);
                 monitor=ActionButton(L.Text("Monitor controls"),EditMonitor);
                 monitor.Margin=new Thickness(0,6,0,0);
+                rgbButton=ActionButton(L.Text("RGB balance"),()=>ui.EditRgb(selected,dialog));
+                rgbButton.Margin=new Thickness(7,6,0,0);
                 var tools=new WrapPanel();
                 run.Margin=new Thickness(0,6,7,0);
                 tools.Children.Add(run);
                 tools.Children.Add(monitor);
+                tools.Children.Add(rgbButton);
                 content.Children.Add(tools);
                 content.Children.Add(actions);
                 root.Children.Add(new Border { Style=(Style)ui.Window.FindResource("Card"),Child=content });
@@ -283,6 +286,8 @@ namespace LumaPair
                     monitor.Visibility=available && !p.BuiltIn ? Visibility.Visible : Visibility.Collapsed;
                     monitor.IsEnabled=available && !busy && ui.RequestControl!=null && c.Enabled &&
                         MonitorCommand.Enabled(v,selected);
+                    rgbButton.Visibility=monitor.Visibility;
+                    rgbButton.IsEnabled=monitor.IsEnabled;
                     if (editor!=null && !monitor.IsEnabled) editor.Invalidate();
                     banner.Text="";
                     if (!available) {

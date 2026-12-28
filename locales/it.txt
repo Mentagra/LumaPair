@@ -363,3 +363,71 @@ S362	Scegli un nome univoco. Massimo 16 voci.
 S363	Disattivato
 S364	Attiva
 S365	Disattiva
+S366	Bilanciamento RGB
+S367	Schermo di riferimento
+S368	Schermo da regolare
+S369	Fai coincidere a occhio i riquadri bianchi e grigi. Cambierà solo lo schermo da regolare.
+S370	Prima del confronto, attiva SDR e disattiva la luce notturna su entrambi gli schermi.
+S371	Scegli un altro schermo in modalità desktop esteso.
+S372	Controlli RGB non disponibili. Verifica DDC/CI e la modalità colore personalizzata nel menu del monitor.
+S373	Rosso
+S374	Verde
+S375	Blu
+S376	Neutro
+S377	Caldo
+S378	Freddo
+S379	Più caldo
+S380	Più freddo
+S381	Più verde
+S382	Più magenta
+S383	Bilanciamento salvato
+S384	RGB originale
+S385	Anteprima di 20 secondi
+S386	Mantieni modifiche
+S387	Ripristina
+S388	Ripristino…
+S389	Ripristino tra
+S390	Bilanciamento RGB salvato per questo monitor.
+S391	Anteprima terminata. Valori precedenti ripristinati.
+S392	Controlla il monitor. Impossibile confermare i valori RGB precedenti.
+S393	Le impostazioni del monitor sono cambiate. Aggiorna i dati e riprova.
+S394	Un’anteprima è stata interrotta. Controlla i valori o ripristina le impostazioni RGB precedenti.
+S395	RGB precedente
+S396	Scegli un profilo o regola i canali. Controlla l’anteprima prima di salvare.
+S397	Regolazione fine
+S398	Confronta colori
+S399	Anteprima non disponibile. Attiva LumaPair e riattiva entrambi gli schermi.
+S400	Questi valori vengono salvati su questo PC e si applicano solo manualmente.
+S401	Lascia lo schermo acceso fino al termine dell’anteprima.
+S402	Anteprima non applicata. Scegli una modalità RGB personalizzata nel menu del monitor e premi Aggiorna.
+S403	Il bilanciamento RGB modifica le impostazioni del monitor. Regola i colori a occhio o usa un colorimetro per risultati più precisi.
+S404	Fotocamera del telefono
+S405	Contagocce
+S406	Profili ICC
+S407	Crea codice QR
+S408	Termina sessione
+S409	Usa solo reti Wi-Fi affidabili. La connessione HTTP locale non è crittografata. Vengono inviati solo sei valori RGB.
+S410	Apri il link del codice QR e fotografa insieme i due quadrati grigi. Fai clic su una cornice per tornare qui. La sessione dura 10 minuti.
+S411	Connessione locale assente. Controlla il Wi-Fi e avvia una nuova sessione.
+S412	Differenza di colore
+S413	Prima
+S414	Dopo
+S415	Controlla i valori RGB suggeriti su questo PC prima di avviare l’anteprima.
+S416	Anteprima di 45 secondi
+S417	Fotografa di nuovo gli stessi campioni adesso.
+S418	Nessun miglioramento evidente. Ripristino delle impostazioni precedenti.
+S419	I colori sono più simili. Mantieni il risultato se ti soddisfa.
+S420	Con questo livello di precisione non servono correzioni.
+S421	Scatta un’altra foto. Controlla la luce e inquadra entrambe le cornici per intero.
+S422	Preleva riferimento
+S423	Preleva campione
+S424	Sposta il puntatore sullo schermo selezionato. Campionamento tra
+S425	Il contagocce legge solo i valori digitali dei pixel. Non può misurare la luce emessa da uno schermo.
+S426	Punto di bianco
+S427	È solo una stima basata sui profili ICC. I profili potrebbero non rispecchiare le impostazioni attuali del monitor.
+S428	Usa stima ICC
+S429	I dati dei profili non bastano per applicare una correzione.
+S430	Le differenze RGB relative sono approssimative. Più sono basse, meglio è.
+S431	Nuovo confronto
+S432	Se la pagina scade, riavvia la sessione con il telefono.
+S433	Inquadra entrambe le cornici colorate in una sola foto. Il telefono ne individua automaticamente i centri.

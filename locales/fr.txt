@@ -363,3 +363,71 @@ S362	Choisissez un nom unique. 16 entrées au maximum.
 S363	Désactivé
 S364	Activer
 S365	Désactiver
+S366	Balance RVB
+S367	Écran de référence
+S368	Écran à régler
+S369	Faites correspondre à l’œil les plages blanches et grises. Seul l’écran à régler est modifié.
+S370	Avant de comparer, activez le mode SDR et désactivez l’éclairage nocturne sur les deux écrans.
+S371	Choisissez un autre écran en mode Bureau étendu.
+S372	Réglages RVB indisponibles. Vérifiez le DDC/CI et le mode de couleur personnalisé dans le menu du moniteur.
+S373	Rouge
+S374	Vert
+S375	Bleu
+S376	Neutre
+S377	Chaud
+S378	Froid
+S379	Plus chaud
+S380	Plus froid
+S381	Plus de vert
+S382	Plus de magenta
+S383	Balance enregistrée
+S384	RVB d’origine
+S385	Aperçu de 20 secondes
+S386	Conserver
+S387	Rétablir
+S388	Rétablissement…
+S389	Retour dans
+S390	La balance RVB de ce moniteur a été enregistrée.
+S391	Aperçu terminé. Les valeurs précédentes ont été rétablies.
+S392	Vérifiez le moniteur. Impossible de confirmer les valeurs RVB précédentes.
+S393	Les réglages du moniteur ont changé. Actualisez les valeurs et réessayez.
+S394	Un aperçu a été interrompu. Vérifiez les valeurs ou rétablissez les réglages RVB précédents.
+S395	RVB précédents
+S396	Choisissez un préréglage ou ajustez les canaux. Vérifiez l’aperçu avant d’enregistrer.
+S397	Réglage fin
+S398	Comparer les couleurs
+S399	Aperçu indisponible. Activez LumaPair et sortez les deux écrans de veille.
+S400	Ces valeurs sont enregistrées sur ce PC et s’appliquent uniquement à la demande.
+S401	Laissez l’écran allumé jusqu’à la fin de l’aperçu.
+S402	Aperçu non appliqué. Sélectionnez un mode RVB personnalisé dans le menu du moniteur, puis actualisez.
+S403	La balance RVB modifie les réglages du moniteur lui-même. Ajustez les couleurs à l’œil ou utilisez un colorimètre pour plus de précision.
+S404	Appareil photo du téléphone
+S405	Pipette
+S406	Profils ICC
+S407	Créer un code QR
+S408	Terminer la session
+S409	Utilisez uniquement un réseau Wi-Fi de confiance. La connexion HTTP locale n’est pas chiffrée. Seules six valeurs RVB sont envoyées.
+S410	Ouvrez le lien du code QR. Photographiez les deux carrés gris ensemble. Cliquez sur un cadre pour revenir ici. La session dure 10 minutes.
+S411	Aucune connexion locale. Vérifiez le Wi-Fi et démarrez une nouvelle session.
+S412	Écart de couleur
+S413	Avant
+S414	Après
+S415	Vérifiez les valeurs RVB proposées sur ce PC avant de lancer l’aperçu.
+S416	Aperçu de 45 secondes
+S417	Photographiez à nouveau les mêmes plages de couleur maintenant.
+S418	Pas d’amélioration nette. Rétablissement des réglages précédents.
+S419	Les couleurs sont plus proches. Conservez le résultat s’il vous convient.
+S420	Aucun réglage nécessaire à ce niveau de précision.
+S421	Reprenez la photo. Vérifiez l’éclairage et cadrez les deux cadres en entier.
+S422	Prélever la référence
+S423	Prélever la cible
+S424	Placez le pointeur sur l’écran sélectionné. Prélèvement dans
+S425	La pipette lit uniquement les valeurs numériques des pixels. Elle ne peut pas mesurer la lumière émise par un écran.
+S426	Point blanc
+S427	Estimation à partir des profils ICC uniquement. Les profils peuvent ne pas refléter les réglages actuels du moniteur.
+S428	Utiliser l’estimation ICC
+S429	Les profils ne contiennent pas assez de données pour une correction.
+S430	Les écarts RVB relatifs sont approximatifs. Plus ils sont faibles, mieux c’est.
+S431	Nouvelle comparaison
+S432	Si la page expire, relancez la session avec le téléphone.
+S433	Photographiez les deux cadres colorés en une seule prise. Le téléphone repère automatiquement leurs centres.

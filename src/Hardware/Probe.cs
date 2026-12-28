@@ -128,12 +128,19 @@ namespace LumaPair
             if (job==null) return;
             Func<bool> stale = () => stop || rev!=Volatile.Read(ref revision) || job.Cancelled();
             if (job.Command!=null) {
-                Func<bool> invalid = () => stale() || !config.Enabled || job.Generation!=Volatile.Read(ref urgent) ||
-                    clock.ElapsedMilliseconds>=job.Deadline;
+                // A routine save or refresh must not kill a multi-channel
+                // transaction between SETs. Still reject stale work before
+                // launch, and always honor pause, topology and power events.
+                bool writingRgb=false;
+                Func<bool> invalid = () => stop || job.Cancelled() || !config.Enabled ||
+                    (!writingRgb && rev!=Volatile.Read(ref revision)) ||
+                    job.Generation!=Volatile.Read(ref urgent) || clock.ElapsedMilliseconds>=job.Deadline;
                 MonitorReply reply=null;
                 try {
-                    if (ProbeReport.Allowed(view,state,job.Id) && MonitorCommand.Enabled(view,job.Id) && !invalid())
+                    if (ProbeReport.Allowed(view,state,job.Id) && MonitorCommand.Enabled(view,job.Id) && !invalid()) {
+                        writingRgb=job.Command.TargetRgb!=null;
                         reply=Transport.Control(job.Id,job.Command,invalid);
+                    }
                 } catch (Exception) { reply=null; }
                 if (!stop && !job.Cancelled()) job.ControlDone(invalid() ? null : reply);
                 return;

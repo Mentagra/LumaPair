@@ -2,14 +2,14 @@
 
 **English** · [Русский](README.ru.md)  |  [Website and interactive demo](https://mentagra.github.io/LumaPair/) · [User guide](docs/guide.en.md) · [Changelog](CHANGELOG.md) · [Build instructions](docs/development.md)
 
-[![v1.5.0](docs/images/version.svg)](https://github.com/Mentagra/LumaPair/releases/tag/v1.5.0)
+[![v1.6.0](docs/images/version.svg)](https://github.com/Mentagra/LumaPair/releases/tag/v1.6.0)
 [![Windows CI](https://github.com/Mentagra/LumaPair/actions/workflows/windows.yml/badge.svg)](https://github.com/Mentagra/LumaPair/actions/workflows/windows.yml)
 ![Windows 10 and 11 x64](docs/images/windows.svg)
 
 **Adjust all your displays with your laptop’s brightness keys or a single slider.** LumaPair keeps brightness in sync, applies a separate offset to each monitor and turns off selected screens when you close the lid.
 
-[![Download Windows installer](docs/images/msi-en.svg)](https://github.com/Mentagra/LumaPair/releases/download/v1.5.0/LumaPair-1.5.0-x64.msi)
-[![Download portable EXE](docs/images/exe-en.svg)](https://github.com/Mentagra/LumaPair/releases/download/v1.5.0/LumaPair.exe)
+[![Download Windows installer](docs/images/msi-en.svg)](https://github.com/Mentagra/LumaPair/releases/download/v1.6.0/LumaPair-1.6.0-x64.msi)
+[![Download portable EXE](docs/images/exe-en.svg)](https://github.com/Mentagra/LumaPair/releases/download/v1.6.0/LumaPair.exe)
 
 Requires .NET Framework 4.8. Optional Windows service. Works offline with no telemetry.
 
@@ -25,7 +25,7 @@ Requires .NET Framework 4.8. Optional Windows service. Works offline with no tel
 
 1. Enable **DDC/CI** in your monitor’s on-screen menu. Start with a direct HDMI or DisplayPort connection. Some adapters and docks block monitor commands.
 2. **Upgrading?** Right-click the tray icon and choose **Quit**. Leave the old version installed so LumaPair can migrate your settings.
-3. Open **LumaPair-1.5.0-x64.msi** and select **Next**. Choose whether to install the Windows service. Both choices install the app for all users and require administrator approval. You can also run **LumaPair.exe** directly without installing a service.
+3. Open **LumaPair-1.6.0-x64.msi** and select **Next**. Choose whether to install the Windows service. Both choices install the app for all users and require administrator approval. You can also run **LumaPair.exe** directly without installing a service.
 4. After installation, open LumaPair from Start. On **Screens**, select a brightness source. Enable **Sync** for the screens to adjust together. Moving a slider switches to manual mode.
 5. Click the tray icon once for [compact controls](docs/images/en/tray.png). Adjust one synced screen or use the shared slider to clear individual levels. Double-click to open the full window.
 
@@ -44,9 +44,17 @@ In either mode, keep LumaPair in the tray for display control. **Quit** stops mo
 
 The builds are unsigned. Check each download against the SHA-256 manifest from the same build.
 
-## New in 1.5.0
+## New in 1.6.0
 
-Open [Presets → Automation](docs/images/en/automation.png) to save workspaces and monitor groups. Set brightness by app or weekly schedule, enable smooth transitions or suspend idle dimming while you present. On the [screen map](docs/guide.en.md#screen-map-and-groups), set brightness ranges for individual screens. Compatible monitors also let you adjust contrast and volume or switch inputs. [Read the release notes](https://github.com/Mentagra/LumaPair/releases/tag/v1.5.0).
+**Does white look blue on one screen and yellow on the other?** Open [**Screens → RGB**](docs/guide.en.md#rgb-balance) beside the external monitor. Compare white and gray patches, try four presets or adjust red, green and blue individually. Preview a change for 20 seconds before you keep it. The monitor needs DDC/CI control of all three channels.
+
+[**Color Match**](docs/guide.en.md#color-match) can suggest an adjustment from a phone photo. Scan the QR code on a trusted private network and fit both colored frames in one shot. Your phone finds the gray centers automatically. Tap **Send RGB values to the PC** to send six numbers. The photo stays on your phone. Take a second photo during the 45-second preview to check for improvement. You make the final choice on the PC.
+
+You can also compare Windows ICC profiles and sample digital pixels with the eyedropper. Camera estimates are experimental. [Read the release notes](https://github.com/Mentagra/LumaPair/releases/tag/v1.6.0).
+
+## Brightness automation
+
+Open [Presets → Automation](docs/images/en/automation.png) to save workspaces and monitor groups. Set brightness by app or weekly schedule, enable smooth transitions or suspend idle dimming while you present. On the [screen map](docs/guide.en.md#screen-map-and-groups), set brightness ranges for individual screens. Compatible monitors also let you adjust contrast and volume or switch inputs. [Automation guide](docs/guide.en.md#automation).
 
 ## Everyday use
 

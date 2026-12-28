@@ -3,7 +3,8 @@ import {resolve, dirname, join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {en,ru} from './content.mjs'
 import {icon} from './icons.mjs'
-import {guides, buildGuides} from './guides.mjs'
+import {guidesFor, buildGuides} from './guides.mjs'
+import {colors, colorSection, hasColorMatch} from './color-match.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 const repo = 'https://github.com/Mentagra/LumaPair'
@@ -17,6 +18,8 @@ if (!/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(tag) || data.draft !== false || data.prere
 // A merge to main can deploy before the new Windows release is published.
 const [major, minor] = tag.slice(1).split('.').map(Number)
 const hasAutomation = major > 1 || (major === 1 && minor >= 5)
+const guides = guidesFor(tag)
+const showColor = hasColorMatch(tag)
 function file(name) {
   const url = `${repo}/releases/download/${tag}/${name}`
   const assets = data.assets.filter(a => a.name === name)
@@ -43,8 +46,15 @@ function copy(from, to=from) {
 for (const name of ['style.css','app.js','locale.js','font/onest.woff2','font/OFL.txt','media/dusk.webp'])
   copy(name)
 copy('../docs/images/icon.png','media/icon.png')
+if (showColor) {
+  copy('color-match.css')
+  copy('color-match.js')
+  copy('media/color-match.svg')
+}
 
-for (const [lang,t] of Object.entries({en,ru})) {
+for (const [lang,defaults] of Object.entries({en,ru})) {
+  const color = showColor ? colors[lang] : null
+  const t = color ? {...defaults, title:color.title, description:color.description, sub:color.sub} : defaults
   const russian = lang === 'ru'
   const path = russian ? 'ru/' : ''
   const p = russian ? '../' : './'
@@ -58,6 +68,8 @@ for (const [lang,t] of Object.entries({en,ru})) {
     '@type': 'SoftwareApplication',
     '@id': base + '#software',
     name: 'LumaPair',
+    inLanguage: lang,
+    ...(color && {featureList:[t.panels[0][1],t.panels[1][1],'Color Match',...color.modes.map(([name])=>name)]}),
     description: t.description,
     url: page,
     mainEntityOfPage: page,
@@ -76,14 +88,15 @@ for (const [lang,t] of Object.entries({en,ru})) {
   copy(cover)
   for (const [key] of t.panels)
     copy(`../docs/images/${russian?'':'en/'}${key}.png`, `${path}images/${key}.png`)
-  const questions = [...t.questions, ...(hasAutomation ? t.automation.questions : [t.standby]),
-    [t.privacyQuestion, hasAutomation ? t.automation.privacy : t.privacyAnswer]]
+  const privacy = hasAutomation ? t.automation.privacy : t.privacyAnswer
+  const questions = [...t.questions, ...(color?.questions || []), ...(hasAutomation ? t.automation.questions : [t.standby]),
+    [t.privacyQuestion, color ? privacy + ' ' + color.privacy : privacy]]
   let automation = ''
   if (hasAutomation) {
     const a = t.automation
     copy(`../docs/images/${russian?'':'en/'}automation.png`, `${path}images/automation.png`)
     automation = `<section class="wrap block automation" id="automation" aria-labelledby="automation-title">
-<div><div class="kicker">${a.kicker}</div><h2 id="automation-title">${a.title}</h2>
+<div><div class="kicker">${color?.automation || a.kicker}</div><h2 id="automation-title">${a.title}</h2>
 <dl>${a.examples.map(([title,detail])=>`<dt>${title}</dt><dd>${detail}</dd>`).join('\n')}</dl>
 <a class="more" href="${application.releaseNotes}">${a.notes} · ${tag}${icon('right')}</a></div>
 <div class="preview"><a href="images/automation.png"><img src="images/automation.png" width="802" height="697" loading="lazy" alt="${a.alt}"></a></div>
@@ -91,7 +104,7 @@ for (const [lang,t] of Object.entries({en,ru})) {
   }
   const brand = `<a class="brand" href="#top" aria-label="LumaPair"><img src="${p}media/icon.png" alt="" width="38" height="38">Luma<span>Pair</span></a>`
   const howTo = russian ? 'Инструкции' : 'Guides'
-  const nav = `<a href="${hasAutomation?'#automation':'#features'}">${t.features}</a><a href="#guides">${howTo}</a><a href="#compatibility">${t.compatibility}</a><a href="#faq">${t.faq}</a>`
+  const nav = `<a href="${color?'#color-match':hasAutomation?'#automation':'#features'}">${t.features}</a><a href="#guides">${howTo}</a><a href="#compatibility">${t.compatibility}</a><a href="#faq">${t.faq}</a>`
   const meta = s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;')
   save(path+'index.html',`<!doctype html>
 <html lang="${lang}" id="top">
@@ -122,6 +135,8 @@ for (const [lang,t] of Object.entries({en,ru})) {
 <link rel="preload" href="${p}font/onest.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${p}style.css">
 <script defer src="${p}app.js"></script>
+${color?`<link rel="stylesheet" href="${p}color-match.css">
+<script defer src="${p}color-match.js"></script>`:''}
 </head>
 <body>
 <a class="skip" href="#main">${t.skip}</a>
@@ -139,7 +154,7 @@ for (const [lang,t] of Object.entries({en,ru})) {
 <a class="button primary" href="${msi.url}">${icon('windows')}<span>${t.download}<small>${msi.size} ${unit} · ${t.free}</small></span></a>
 <a class="button" href="${exe.url}">${icon('download')}<span>${t.standalone}<small>${exe.size} ${unit} · x64</small></span></a>
 </div>
-<div class="meta"><a href="${repo}/releases/tag/${tag}">${t.release}</a><span>·</span><a href="#verify">${t.check}</a><span>·</span><a href="#guides">${howTo}</a></div>
+<div class="meta">${color?`<a href="#color-match">${color.jump}</a><span>·</span>`:''}<a href="${repo}/releases/tag/${tag}">${t.release}</a><span>·</span><a href="#verify">${t.check}</a><span>·</span><a href="#guides">${howTo}</a></div>
 </div>
 <div class="demo" role="group" aria-label="${t.demo}">
 <div class="desk" aria-hidden="true">
@@ -155,6 +170,7 @@ for (const [lang,t] of Object.entries({en,ru})) {
 </div>
 </section>
 <ul class="benefits wrap">${t.benefits.map((s,i)=>`<li>${icon(['offline','privacy','lang','service'][i])}${s}</li>`).join('')}</ul>
+${color?colorSection(color):''}
 ${automation}
 <section id="features" class="wrap block">
 <div class="kicker">${t.kicker}</div><h2>${t.intro}</h2>
@@ -170,7 +186,7 @@ ${t.panels.map(([key,,,alt],idx)=>`<a href="images/${key}.png" id="view-${key}" 
 </div>
 </section>
 <section id="compatibility"><div class="wrap block columns">
-<div><h2>${t.compatHeading}</h2><p>${t.requirements}</p>
+<div><h2>${t.compatHeading}</h2><p>${t.requirements}${color?' '+color.requirements:''}</p>
 <ol>${t.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>
 <div class="report"><h3>${t.tested}</h3>
 <strong>CSW168F · ${t.panel}</strong><p>${t.testPanel}</p>

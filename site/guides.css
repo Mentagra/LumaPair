@@ -13,6 +13,9 @@
 .guide-steps strong,.guide-help strong{color:var(--ink);font-weight:620}
 .guide-steps li a,.guide-help dd a{color:var(--purple);text-decoration:underline;text-underline-offset:3px}
 .guide-steps figure{margin:0;min-width:0}
+@media(min-width:871px) and (min-height:680px){
+ .guide-steps figure:has(img[src$="color-match.svg"]){position:sticky;top:30px}
+}
 .guide-steps .preview{padding:6%;background:linear-gradient(140deg,#ffe6ca,#e9dfff)}
 .guide-steps .preview a{display:block;cursor:zoom-in}
 .guide-steps figcaption{max-width:540px;margin:15px auto 0;font-size:14px;color:var(--muted);text-align:center;text-wrap:balance}

@@ -1,4 +1,4 @@
-param([switch]$NoMsi, [string]$OutDir = (Join-Path $PSScriptRoot 'dist'), [switch]$TestNativeKeys)
+param([switch]$NoMsi, [string]$OutDir = (Join-Path $PSScriptRoot 'dist'), [switch]$TestNativeKeys, [switch]$TestPhonePage)
 $ErrorActionPreference = 'Stop'
 $framework = Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319'
 $csc = Join-Path $framework 'csc.exe'
@@ -11,13 +11,23 @@ $gen = Join-Path $work 'Icon.exe'
 $ui = Join-Path $work 'Main.xaml.gz'
 $tests = Join-Path $work 'Tests.exe'
 $exe = Join-Path $OutDir 'LumaPair.exe'
-$msi = Join-Path $OutDir 'LumaPair-1.5.0-x64.msi'
+$msi = Join-Path $OutDir 'LumaPair-1.6.0-x64.msi'
 $code = @(
     'src\App\Model.cs'
     'src\App\Workspaces.cs'
     'src\Automation\WeeklySchedule.cs'
     'src\Automation\Scenes.cs'
     'src\Hardware\MonitorCommands.cs'
+    'src\Hardware\RgbCommands.cs'
+    'src\Hardware\ColorSources.cs'
+    'src\App\ColorMatch.cs'
+    'src\App\PhoneSession.cs'
+    'src\UI\PairingQr.cs'
+    'src\UI\ColorMatchPanel.cs'
+    'src\App\RgbBalance.cs'
+    'src\App\RgbTrial.cs'
+    'src\UI\RgbCharts.cs'
+    'src\UI\RgbEditor.cs'
     'src\UI\MonitorControls.cs'
     'src\UI\WorkspaceEditor.cs'
     'src\UI\ScheduleEditor.cs'
@@ -54,10 +64,16 @@ $testCode = 'RuleTests.cs','PolicyTests.cs','LegacyUpgradeTests.cs','ControllerT
     ForEach-Object { Join-Path $PSScriptRoot ('tests\' + $_) }
 $testCode += Join-Path $PSScriptRoot 'tests\ProbeTests.cs'
 $testCode += Join-Path $PSScriptRoot 'tests\MapTests.cs'
-$testCode += 'MonitorControlTests.cs','WorkspaceTests.cs','ScheduleTests.cs','SceneTests.cs' |
+$testCode += Join-Path $PSScriptRoot 'tests\ColorSourcesTests.cs'
+$testCode += 'PhoneSessionTests.cs','ColorMatchTests.cs','PairingQrTests.cs' |
+    ForEach-Object { Join-Path $PSScriptRoot ('tests\' + $_) }
+$testCode += 'RgbChartTests.cs','RgbTrialTests.cs','RgbEditorTests.cs' |
+    ForEach-Object { Join-Path $PSScriptRoot ('tests\' + $_) }
+$testCode += 'MonitorControlTests.cs','WorkspaceTests.cs','ScheduleTests.cs','SceneTests.cs','RgbHardwareTests.cs' |
     ForEach-Object { Join-Path $PSScriptRoot ('tests\' + $_) }
 $common = @('/nologo','/codepage:65001','/platform:x64','/optimize+','/warnaserror+','/debug-','/r:System.Management.dll','/r:System.ServiceProcess.dll','/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Xaml.dll')
 $common += '/r:System.Net.Http.dll'
+$common += "/resource:$PSScriptRoot\src\UI\PhoneMatch.html,PhoneMatch.html"
 $common += 'WindowsBase','PresentationCore','PresentationFramework' | ForEach-Object { '/r:'+(Join-Path $framework ('WPF\'+$_.ToString()+'.dll')) }
 & $csc /nologo /optimize+ /r:System.Drawing.dll "/out:$gen" (Join-Path $PSScriptRoot 'assets\Icon.cs')
 if ($LASTEXITCODE) {throw 'Icon compiler failed'}
@@ -110,6 +126,17 @@ if ($LASTEXITCODE) {throw 'Test compilation failed'}
 if ($TestNativeKeys) { & $tests $work --native-keys }
 else { & $tests $work }
 if ($LASTEXITCODE) {throw 'Tests failed'}
+if ($TestPhonePage) {
+    # Use the runner's existing runtime only. Do not fetch packages or install Node.
+    $node = Get-Command -Name 'node.exe' -CommandType Application -ErrorAction SilentlyContinue |
+        Select-Object -First 1
+    if ($node -and [Diagnostics.FileVersionInfo]::GetVersionInfo($node.Source).ProductMajorPart -ge 18) {
+        & $node.Source --test (Join-Path $PSScriptRoot 'tests\PhonePageTests.js')
+        if ($LASTEXITCODE) {throw 'Phone page tests failed'}
+    } else {
+        Write-Warning 'Phone page tests skipped. Node.js 18+ is unavailable.'
+    }
+}
 & $csc $common /target:winexe /main:LumaPair.Program "/out:$exe" $code
 if ($LASTEXITCODE) {throw 'Release compilation failed'}
 if (!$NoMsi) {

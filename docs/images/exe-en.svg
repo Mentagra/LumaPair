@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="224" height="54" viewBox="0 0 224 54" role="img" aria-label="Download EXE, Portable · 398 KiB">
+<svg xmlns="http://www.w3.org/2000/svg" width="224" height="54" viewBox="0 0 224 54" role="img" aria-label="Download EXE, Portable · 512.5 KiB">
   <rect width="224" height="54" rx="12" fill="#463698"/>
   <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-width="2.1" stroke-linejoin="round">
     <path d="M26 15v15m-6-6 6 6 6-6M16 31v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4"/>
   </g>
   <g font-family="Segoe UI,Arial,sans-serif" fill="#ffffff">
     <text x="51" y="23" font-size="16" font-weight="700">Download EXE</text>
-    <text x="51" y="41" font-size="12.5">Portable · 398 KiB</text>
+    <text x="51" y="41" font-size="12.5">Portable · 512.5 KiB</text>
   </g>
 </svg>

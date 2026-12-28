@@ -1,14 +1,17 @@
 import {strict as assert} from 'node:assert'
 import {readFileSync, statSync} from 'node:fs'
 import {join} from 'node:path'
-import {guides} from './guides.mjs'
+import {guidesFor} from './guides.mjs'
 
 const out = process.argv[2]
 if (!out) throw Error('Usage: node site/test-guides.mjs OUTPUT')
 const root = 'https://mentagra.github.io/LumaPair/'
 const titles = new Set()
 const descriptions = new Set()
-assert.equal(guides.length, 5)
+const tag = process.argv[3] || readFileSync(join(out,'index.html'),'utf8').match(/releases\/tag\/(v\d+\.\d+\.\d+)/)[1]
+const guides = guidesFor(tag)
+assert.equal(guidesFor('v1.5.0').length,5)
+assert.equal(guidesFor('v1.6.0').length,6)
 assert.equal(new Set(guides.map(g=>g.slug)).size, guides.length)
 
 for (const lang of ['en','ru']) {
@@ -26,14 +29,23 @@ for (const lang of ['en','ru']) {
     assert.equal(json['@type'], 'TechArticle')
     assert.equal(json.inLanguage, lang)
     assert.equal(json.url, url)
-    assert.equal(json.image, root + prefix + 'images/' + guide.image + '.png')
+    assert.equal(json.image, root + (guide.illustration ? 'media/cover-'+lang+'.png' : prefix+'images/'+guide.image+'.png'))
     assert(page.includes(`<h1>${json.headline}</h1>`))
     titles.add(json.headline)
     descriptions.add(json.description)
 
-    const png = readFileSync(join(out,prefix,'images',guide.image+'.png'))
-    assert.deepEqual(png,readFileSync(new URL(`../docs/images/${prefix?'':'en/'}${guide.image}.png`,import.meta.url)))
-    assert(page.includes(`width="${png.readUInt32BE(16)}" height="${png.readUInt32BE(20)}"`))
+    if(guide.illustration) {
+      const svg = readFileSync(join(out,guide.illustration),'utf8')
+      assert.equal(svg,readFileSync(new URL(guide.illustration,import.meta.url),'utf8'))
+      assert(svg.includes('#ff1060') && svg.includes('#00f5d0') && svg.includes('#808080'))
+      assert(page.includes(svg.match(/width="\d+" height="\d+"/)[0]))
+      assert(page.includes('href="../../#color-match"'))
+      for (const term of ['ICC','HTTP','RGB','HEX','QR','45','20']) assert(page.includes(term),term)
+    } else {
+      const png = readFileSync(join(out,prefix,'images',guide.image+'.png'))
+      assert.deepEqual(png,readFileSync(new URL(`../docs/images/${prefix?'':'en/'}${guide.image}.png`,import.meta.url)))
+      assert(page.includes(`width="${png.readUInt32BE(16)}" height="${png.readUInt32BE(20)}"`))
+    }
     for (const [language,route] of [['en',root + path], ['ru',root + 'ru/' + path]]) {
       assert(page.includes(`hreflang="${language}" href="${route}"`))
       const value = page.match(new RegExp(`data-${language}="([^"]+)"`))[1]
@@ -53,6 +65,6 @@ for (const lang of ['en','ru']) {
     }
   }
 }
-assert.equal(titles.size, 10)
-assert.equal(descriptions.size, 10)
-console.log('Passed 10 bilingual guide pages, metadata, alternate language routes, links and localized screenshots.')
+assert.equal(titles.size, guides.length*2)
+assert.equal(descriptions.size, guides.length*2)
+console.log(`Passed ${guides.length*2} bilingual guide pages, metadata, alternate language routes, links and images.`)
