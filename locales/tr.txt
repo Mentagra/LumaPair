@@ -121,7 +121,7 @@ S120	Windows ile başlat
 S121	Oturum açtığınızda uygulama bildirim alanında çalışır.
 S122	Windows otomatik başlatma ayarına erişimi kısıtladı.
 S123	Kapatınca bildirim alanına küçült
-S124	Pencereyi açmak için saatin yanındaki simgeye tıklayın.
+S124	Menü için simgeye sağ tıklayın.
 S125	Pille çalışırken de kapat
 S126	Kapak kuralına eklenir. Windows’un uyku ayarları önceliklidir.
 S127	Prize takılıyken kapak kapalı olsa da uyuma
@@ -150,7 +150,7 @@ S149	Olaylara göre kapatmaya izin ver —
 S150	Ortak parlaklık
 S151	Duraklatıldığında kaydırıcı devre dışıdır. Ekranları yeniden yönetmek için “Sürdür” düğmesine tıklayın.
 S152	“Eşitle” sütunundan ekranları seçin.
-S153	Kaydırıcı seçilen ekranların parlaklığını değiştirir. +5 puanlık fark, %40’ı %45’e çıkarır.
+S153	Parlaklığın nasıl hesaplandığını görmek veya kalibrasyonu ayarlamak için ekranın parlaklık yüzdesine tıklayın.
 S154	Fark sıfırsa ekranlar kaynağın parlaklığını izler. Kaydırıcı elle ayarlama moduna geçirir.
 S155	Sürüm
 S156	E-posta uygulamasından geliştiriciye yaz
@@ -172,7 +172,7 @@ S171	LumaPair’de bir monitöre ad vermek için adına tıklayın. Fabrika adı
 S172	Süreli duraklatma
 S173	Pencerenin altındaki veya bildirim alanı menüsündeki “Süreli duraklatma” seçeneğine tıklayın. Denetim otomatik olarak sürer. Daha erken dönmek için “Sürdür” düğmesine tıklayın. Üstteki anahtar denetimi süresiz duraklatır.
 S174	Arka planda klavye kısayolları
-S175	“Modlar” sekmesinde sistem genelindeki kısayolları açın. Ctrl+Alt+Page Up ve Ctrl+Alt+Page Down parlaklığı değiştirir, Ctrl+Alt+1–4 ise modu seçer. Duraklatma sırasında kısayollar serbest bırakılır.
+S175	Modlar sekmesinde genel kısayolları etkinleştirin veya özelleştirin. LumaPair duraklatıldığında bu kısayolları serbest bırakır.
 S176	Modlar ve parlaklık farkları
 S177	Fark, tek bir ekranın parlaklığını seçilen yüzde puanı kadar değiştirir. Ardından en düşük etkin sınır uygulanır. Zamanlayıcı ve boşta kalma modu, kaydırıcıyı oynatmadan parlaklığı geçici olarak sınırlar.
 S178	Hızlı işlemler
@@ -243,3 +243,123 @@ S242	Sistem tepsisinden eski LumaPair sürümünü kapatın ve güncellemeyi tam
 S243	Güncelleme tamamlanamadı.
 S244	Bağlanıyor…
 S245	Monitör kendiliğinden açılıyor.
+S246	Hızlı denetimler
+S247	Küçük paneli tek tıkla aç
+S248	Simge üzerinde tekerlekle parlaklığı ayarla
+S249	Alt + tekerlek, işaretçinin altındaki ekranı ayarlar
+S250	Parlaklık göstergesini görüntüle
+S251	Ortak ayar, ayrı düzeyleri sıfırlar.
+S252	Tekerlekle kontrol kullanılamıyor.
+S253	Özelleştir
+S254	Bir alan seçin ve Ctrl+Alt, Ctrl+Shift veya Alt+Shift ile birlikte bir harfe, rakama, F1–F11, +, − veya gezinme tuşuna basın.
+S255	Varsayılana dön
+S256	Her işlem için farklı bir kısayol seçin.
+S257	Kullanılabilirlik, genel kısayollar etkinleştirildiğinde kontrol edilir.
+S258	Tema
+S259	Windows ile aynı
+S260	Açık
+S261	Koyu
+S262	Yüksek karşıtlık
+S263	Dil
+S264	Ekran haritası
+S265	Tanılama
+S266	Neden bu parlaklık?
+S267	Denetle
+S268	Tek ekran parlaklığı
+S269	Grup
+S270	Ayarlarını görmek için bir ekran seçin.
+S271	Konumlar bilinmediği veya çakıştığı için liste gösteriliyor.
+S272	Bildirilen parlaklık
+S273	Ortak parlaklığı bu ekran belirler.
+S274	Hedef parlaklık
+S275	Yalnızca okuma yapılır. Yanıt, monitörün değişiklikleri kabul edeceğini garanti etmez.
+S276	Denetleniyor…
+S277	Kontrast
+S278	Ses düzeyi
+S279	Giriş kaynağı
+S280	Yanıt yok
+S281	Parlaklık kalibrasyonu
+S282	Her kaynak düzeyi için bu ekranın parlaklığını ayarlayın. Önizleme, düzeltmeyi ve geçerli sınırı içerir. Değişiklikler kaydedildikten sonra uygulanır.
+S283	Önizleme
+S284	Her düzey en az önceki düzey kadar yüksek olmalıdır.
+S285	Son ayarlanan ekran
+S286	Parlaklık tuşlarını veya monitörün düğmelerini kullanın. Seçili diğer ekranlar birkaç saniye içinde uyum sağlar.
+S287	Bu ekran şu anda kaynak. Eğri yalnızca parlaklık başka bir ekrandan veya ortak kaydırıcıdan ayarlandığında uygulanır.
+S288	Yalnızca Olaylar bölümünde etkinleştirilen kurallar uygulanır. Bu monitör için son kural sona erdiğinde monitör açılır.
+S289	Olaylar bölümünde kapalı
+S290	Genel ayarı kullan
+S291	Bekleme modu
+S292	Tamamen kapat
+S293	En az bir olay seçin.
+S294	Profili dışa aktar
+S295	Profili içe aktar
+S296	Güncellemeleri denetle
+S297	Dosya ekran adlarını ve kimliklerini içerir. Dosyayı gizli tutun.
+S298	Parlaklık ve kurallar hemen uygulanır. Başlangıç, duraklatma ve zamanlayıcı değişmez.
+S299	Profil dışa aktarılamadı.
+S300	Profil kaydedildi.
+S301	En fazla 256 KB boyutunda geçerli bir LumaPair JSON dosyası seçin.
+S302	Profil uygulanamadı. Kısayolları ve yazma izinlerini denetleyin.
+S303	Profili değiştir
+S304	Geçerli profil değiştirilsin mi?
+S305	GitHub denetleniyor…
+S306	GitHub denetlenemedi. Daha sonra yeniden deneyin.
+S307	En son sürümü kullanıyorsunuz.
+S308	Güncelleme var. GitHub sürüm sayfası açılsın mı?
+S309	Evet
+S310	Hayır
+S311	Otomasyon
+S312	Uygulama profilleri
+S313	Otomatik parlaklık
+S314	Uygulama profilleri haftalık programa göre önceliklidir. Bir kaydırıcıyı hareket ettirdiğinizde bu kurallar kapanır.
+S315	Yumuşak geçişler
+S316	Parlaklık aralığı
+S317	Sunum ve sinema
+S318	Boştayken ekranları karartma veya kapatma. Kapak ve kilit kuralları etkin kalır.
+S319	Uygulama dosyasının adı
+S320	EXE seç
+S321	Bu uygulama ön plandayken bağlı ekranların parlaklığı seçilen düzeye ayarlanır. Yalnızca dosya adı kaydedilir.
+S322	Geçerli bir EXE dosyası adı girin. En fazla 40 uygulama kaydedebilirsiniz.
+S323	En düşük
+S324	En yüksek
+S325	En düşük değer en yüksek değeri aşamaz.
+S326	Güç ve zamanlayıcı sınırları parlaklığı bu aralığın altına düşürebilir.
+S327	Kayıtlı uygulama yok
+S328	Otomatik parlaklığı sürdür
+S329	Monitör denetimleri
+S330	Uygula
+S331	Girişi değiştir
+S332	Yalnızca bu monitörün bildirdiği denetimler kullanılabilir.
+S333	Desteklenen denetim bulunamadı. Monitör menüsünden DDC/CI ayarını kontrol edin.
+S334	Değişiklik doğrulandı.
+S335	Değişiklik doğrulanmadı. Monitörü kontrol edip yenileyin.
+S336	Görüntü kaybolabilir. LumaPair önceki girişe otomatik olarak dönemez. Geri dönmek için monitör düğmelerini kullanın. Devam edilsin mi?
+S337	Haftalık program
+S338	Parlaklık yerel saate göre kademeli olarak değişir. Gece yarısını aşan aralıklar seçilen günlerde başlar.
+S339	Henüz aralık yok.
+S340	Aralık ekle
+S341	Aralığı düzenle
+S342	Bu aralık silinsin mi?
+S343	Düzenle
+S344	Sil
+S345	Saat
+S346	Dakika
+S347	Başlangıç parlaklığı
+S348	Bitiş parlaklığı
+S349	En az bir gün seçin.
+S350	Devre dışı olsalar bile aralıklar çakışamaz.
+S351	Çalışma alanları
+S352	Kayıtlı gruplar
+S353	Kaydet ve uygula
+S354	Yeni
+S355	İlk ayarları kullan
+S356	Silmeyi onayla
+S357	Ad
+S358	Otomatik uygula
+S359	Eşitlenen ekranları seçin. Grup uygulandığında elle denetime geçilir.
+S360	Çalışma alanı yalnızca bağlı ekranlar tam olarak eşleştiğinde uygulanır.
+S361	Her ekran düzeni için yalnızca bir otomatik çalışma alanı seçilebilir.
+S362	Benzersiz bir ad seçin. En fazla 16 kayıt eklenebilir.
+S363	Kapalı
+S364	Aç
+S365	Kapat

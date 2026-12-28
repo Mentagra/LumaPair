@@ -35,7 +35,16 @@ namespace LumaPair
             var title = (Style)Window.FindResource("Title");
             var card = (Style)Window.FindResource("Card");
             var sub = (Style)Window.FindResource("Sub");
-            page.Children.Add(new TextBlock { Text = L.Text("Quick presets"), Style = title });
+            var top=new DockPanel { LastChildFill=true };
+            var automation=SceneAction(L.Text("Automation")+"  ▾",ToggleAutomation,true);
+            automation.Margin=new Thickness(4,0,0,0);
+            automation.Padding=new Thickness(12,3,12,3);
+            automation.MinHeight=29;
+            DockPanel.SetDock(automation,Dock.Right);
+            Window.RegisterName("AutomationButton",automation);
+            top.Children.Add(automation);
+            top.Children.Add(new TextBlock { Text = L.Text("Quick presets"), Style = title });
+            page.Children.Add(top);
             modeHint = new TextBlock { Style = sub, Margin = new Thickness(0,4,0,12) };
             page.Children.Add(modeHint);
             var grid = new Grid { Margin = new Thickness(6,15,6,15) };
@@ -70,7 +79,6 @@ namespace LumaPair
                 foreach (var button in new[] { presetButtons[i], quickButtons[i] }) {
                     button.Background = Color(shades[i]);
                     button.Foreground = Color(inks[i]);
-                    button.ToolTip = action + "  ·  " + shortcut;
                     AutomationProperties.SetName(button, action);
                     AutomationProperties.SetAcceleratorKey(button, shortcut);
                     button.Click += delegate { ApplyPreset(index); };
@@ -85,6 +93,10 @@ namespace LumaPair
                 column.Children.Add(percent);
             }
 
+            var automationBody=new StackPanel { Visibility=Visibility.Collapsed };
+            Window.RegisterName("AutomationBody",automationBody);
+            page.Children.Add(automationBody);
+            AutomationCard(automationBody);
             page.Children.Add(new TextBlock {
                 Text = L.Text("Brightness controls"), Style = title, Margin = new Thickness(0,20,0,12)
             });
@@ -161,12 +173,13 @@ namespace LumaPair
 
         internal bool CanApplyMode()
         {
-            return c.Enabled && !Conflict && view != null && view.Panels.Any(p => c.Linked.Contains(p.Id));
+            return c.Enabled && !Conflict && view != null && view.Panels.Any(p => c.Linked.Contains(p.Id) &&
+                !view.AwaitingWake(p.Id) && view.PowerReason(p.Id)==PowerEvent.None);
         }
 
         void HighlightPreset()
         {
-            int match = c.Source == "manual" ? Array.IndexOf(c.Presets, c.Manual) : -1;
+            int match = c.Source == "manual" && c.Individual.Count == 0 ? Array.IndexOf(c.Presets, c.Manual) : -1;
             if (match >= 0 && match != Array.LastIndexOf(c.Presets, c.Manual)) match = -1;
             if (match == highlightedPreset) return;
             foreach (var buttons in new[] { presetButtons, quickButtons }) {

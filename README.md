@@ -2,14 +2,14 @@
 
 **English** · [Русский](README.ru.md)  |  [Website and interactive demo](https://mentagra.github.io/LumaPair/) · [User guide](docs/guide.en.md) · [Changelog](CHANGELOG.md) · [Build instructions](docs/development.md)
 
-[![v1.2.2](docs/images/version.svg)](https://github.com/Mentagra/LumaPair/releases/tag/v1.2.2)
+[![v1.5.0](docs/images/version.svg)](https://github.com/Mentagra/LumaPair/releases/tag/v1.5.0)
 [![Windows CI](https://github.com/Mentagra/LumaPair/actions/workflows/windows.yml/badge.svg)](https://github.com/Mentagra/LumaPair/actions/workflows/windows.yml)
 ![Windows 10 and 11 x64](docs/images/windows.svg)
 
 **Adjust all your displays with your laptop’s brightness keys or a single slider.** LumaPair keeps brightness in sync, applies a separate offset to each monitor and turns off selected screens when you close the lid.
 
-[![Download Windows installer](docs/images/msi-en.svg)](https://github.com/Mentagra/LumaPair/releases/download/v1.2.2/LumaPair-1.2.2-x64.msi)
-[![Download portable EXE](docs/images/exe-en.svg)](https://github.com/Mentagra/LumaPair/releases/download/v1.2.2/LumaPair.exe)
+[![Download Windows installer](docs/images/msi-en.svg)](https://github.com/Mentagra/LumaPair/releases/download/v1.5.0/LumaPair-1.5.0-x64.msi)
+[![Download portable EXE](docs/images/exe-en.svg)](https://github.com/Mentagra/LumaPair/releases/download/v1.5.0/LumaPair.exe)
 
 Requires .NET Framework 4.8. Optional Windows service. Works offline with no telemetry.
 
@@ -25,8 +25,9 @@ Requires .NET Framework 4.8. Optional Windows service. Works offline with no tel
 
 1. Enable **DDC/CI** in your monitor’s on-screen menu. Start with a direct HDMI or DisplayPort connection. Some adapters and docks block monitor commands.
 2. **Upgrading?** Right-click the tray icon and choose **Quit**. Leave the old version installed so LumaPair can migrate your settings.
-3. Open **LumaPair-1.2.2-x64.msi** and select **Next**. Choose whether to install the Windows service. Both choices install the app for all users and require administrator approval. You can also run **LumaPair.exe** directly without installing a service.
-4. After installation, open LumaPair from Start. On **Screens**, select a brightness source. Turn off **Sync** for screens you want to control separately. Moving the slider switches to manual mode.
+3. Open **LumaPair-1.5.0-x64.msi** and select **Next**. Choose whether to install the Windows service. Both choices install the app for all users and require administrator approval. You can also run **LumaPair.exe** directly without installing a service.
+4. After installation, open LumaPair from Start. On **Screens**, select a brightness source. Enable **Sync** for the screens to adjust together. Moving a slider switches to manual mode.
+5. Click the tray icon once for [compact controls](docs/images/en/tray.png). Adjust one synced screen or use the shared slider to clear individual levels. Double-click to open the full window.
 
 **Install LumaPair as a Windows service?**
 
@@ -37,27 +38,37 @@ Requires .NET Framework 4.8. Optional Windows service. Works offline with no tel
 
 In either mode, keep LumaPair in the tray for display control. **Quit** stops monitor commands until the next launch. See the [user guide](docs/guide.en.md) for service status, updates and removal.
 
-**New profiles start with sync and lid control enabled.** Closing the lid puts the selected external monitors in standby on both AC and battery power. When you open the lid, LumaPair wakes them once all power-off rules have ended. Windows sleep settings take priority. Clear **Off** on a screen to exclude it, or turn off **Events → When the lid closes**.
+**New profiles start with sync and lid control enabled.** Closing the lid puts the selected external monitors in standby on both AC and battery power. Each monitor wakes when its last active rule ends. Windows sleep settings take priority. Clear **Off** on a screen to exclude it, or turn off **Events → When the lid closes**.
 
-**16 interface options.** LumaPair follows the Windows display language, with English as the fallback. Change it at any time under **Settings → Interface language**. All translations are bundled in the app.
+**16 languages and automatic theme selection.** LumaPair follows Windows by default. Under **Settings**, choose a language or switch to the [dark theme](docs/images/en/dark-screens.png) or light theme. Unsupported languages fall back to English.
 
 The builds are unsigned. Check each download against the SHA-256 manifest from the same build.
+
+## New in 1.5.0
+
+Open [Presets → Automation](docs/images/en/automation.png) to save workspaces and monitor groups. Set brightness by app or weekly schedule, enable smooth transitions or suspend idle dimming while you present. On the [screen map](docs/guide.en.md#screen-map-and-groups), set brightness ranges for individual screens. Compatible monitors also let you adjust contrast and volume or switch inputs. [Read the release notes](https://github.com/Mentagra/LumaPair/releases/tag/v1.5.0).
 
 ## Everyday use
 
 | Scenario | What to do |
 | --- | --- |
-| Two identical monitors | Click the [pencil next to the display name](docs/images/en/rename.png) and call them “Left” and “Right”. |
+| Two identical monitors | Find them on the [screen map](docs/images/en/map.png). Use the [pencil](docs/images/en/rename.png) on **Screens** to name them “Left” and “Right”. |
+| Adjust a subset of screens | On the map, select one screen, open **Group**, add other synced screens and move the slider. |
+| Switch between laptop keys and monitor controls | Set **Brightness source → Last screen adjusted**. The last synced display you adjust becomes the source. |
 | Switch back to the laptop after manual adjustment | Choose [Restore source](docs/images/en/return.png) to follow the source’s current level. |
 | Temporarily control screens independently | Choose **Set pause duration** in the window or tray. Sync resumes automatically after 5–120 minutes. |
-| Adjust brightness without leaving another app | Enable **Global shortcuts** under Presets. **Ctrl+Alt+PgUp/PgDn** changes the level, **Ctrl+Alt+1–4** selects a preset. |
-| A second screen looks dimmer | Set its offset to **+7**. At 40% on the source, the other display will receive 47%. |
+| Adjust brightness with the mouse | Scroll over the tray icon for all synced screens. Enable **Alt + wheel** in **Settings → Tray controls** to adjust the screen under the pointer. |
+| Adjust brightness from another app | Enable **Presets → Global shortcuts**. Use **Ctrl+Alt+PgUp/PgDn** for brightness and **Ctrl+Alt+1–4** for presets, or [customize the keys](docs/images/en/shortcuts.png). |
+| A second screen looks dimmer | Set an offset, or use [five-point calibration](docs/images/en/calibration.png) if the difference varies with brightness. |
+| A level looks wrong | Click its percentage for **Why this brightness?** or run a [read-only check](docs/images/en/diagnostics.png). |
 | Reading in the evening | Save a level under **Reading**. Press **Alt+2** in the app or pick it from the tray menu. |
 | Stepping away | Enable idle dimming under **Presets**. To turn off a monitor, select an external display for blanking and enable an event under **Events**. |
-| Keeping a monitor on when you close the lid | Clear **Off** for that monitor. The Windows power plan still applies. |
+| Keep one screen on with the lid closed | Click the gear beside **Off** and clear the lid event in [that monitor’s rules](docs/images/en/power.png). Windows sleep settings still apply. |
 | Dimming for half an hour | Set a temporary cap and duration. When the timer ends, LumaPair follows the current source again, subject to any remaining limits. |
 
 [Presets](docs/images/en/modes.png) · [Events](docs/images/en/events.png) · [Settings](docs/images/en/settings.png)
+
+In **Settings**, [export or import a private JSON profile](docs/guide.en.md#profiles-and-updates). **Check for updates** contacts GitHub only on request. Updates are installed manually.
 
 Monitor power control requires separate hardware support. Keep the physical power button within reach during your first test. The [user guide](docs/guide.en.md) covers hardware support, shortcuts and troubleshooting.
 
@@ -65,7 +76,7 @@ Monitor power control requires separate hardware support. Keep the physical powe
 
 **Why is my monitor missing?** Enable DDC/CI in the monitor’s own menu, connect it directly and press F5. Some docks block monitor commands. See [Troubleshooting](docs/guide.en.md#troubleshooting).
 
-**Why does my monitor keep waking with the lid closed?** Some displays wake while the video signal is active. Try **Settings → Fully power off monitors**. This affects all displays selected for power control. Some models require their power button to wake. [Test the lid rule](docs/guide.en.md#check-the-lid-rule).
+**Why does my monitor keep waking with the lid closed?** Some displays wake while the video signal is active. Click the gear beside **Off** on the **Screens** tab and try **Full power-off** for the affected monitor. Some models require their power button to wake. [Test the lid rule](docs/guide.en.md#check-the-lid-rule).
 
 **Does it work on a desktop PC?** Yes. Use the shared slider or choose an external monitor as the brightness source.
 

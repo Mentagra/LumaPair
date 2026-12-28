@@ -121,7 +121,7 @@ S120	Avvia con Windows
 S121	All’accesso, l’app resta nell’area di notifica.
 S122	Windows ha limitato l’accesso all’avvio automatico.
 S123	Riduci nell’area di notifica alla chiusura
-S124	Per aprire la finestra, fai clic sull’icona accanto all’orologio.
+S124	Fai clic destro sull’icona per il menu.
 S125	Spegni anche a batteria
 S126	Estende la regola del coperchio. La sospensione di Windows ha la precedenza.
 S127	Evita la sospensione a coperchio chiuso con alimentatore
@@ -150,7 +150,7 @@ S149	Consenti lo spegnimento in base agli eventi —
 S150	Luminosità comune
 S151	Il cursore è disattivato durante la pausa. Fai clic su «Riprendi» per controllare gli schermi.
 S152	In «Sincr.» scegli gli schermi da regolare.
-S153	Il cursore regola la luminosità degli schermi selezionati. Con uno scarto di +5, il 40 % diventa 45 %.
+S153	Fai clic sulla percentuale di uno schermo per vedere come viene calcolata la luminosità o regolare la calibrazione.
 S154	Con uno scarto pari a zero, gli schermi seguono la luminosità della fonte. Sposta il cursore per passare alla modalità manuale.
 S155	Versione
 S156	Scrivi all’autore con l’app di posta
@@ -172,7 +172,7 @@ S171	Fai clic sul nome del monitor per cambiarlo in LumaPair. Cancella il testo 
 S172	Pausa temporanea
 S173	Fai clic su «Pausa temporanea» in fondo alla finestra o nel menu dell’icona accanto all’orologio. Il controllo riprenderà automaticamente. Per tornare prima, scegli «Riprendi». L’interruttore in alto sospende il controllo a tempo indeterminato.
 S174	Scorciatoie globali
-S175	Attiva le scorciatoie globali in «Modalità». Ctrl+Alt+Page Up e Page Down regolano la luminosità. Usa Ctrl+Alt+1–4 per scegliere la modalità. Durante la pausa le scorciatoie restano libere.
+S175	Attiva o personalizza le scorciatoie globali in Modalità. LumaPair le libera durante la pausa.
 S176	Modalità e scarti
 S177	Lo scarto aggiunge o sottrae punti percentuali alla luminosità di uno schermo. Si applica poi il limite più basso. Il timer e l’inattività limitano temporaneamente la luminosità senza spostare il cursore.
 S178	Azioni rapide
@@ -243,3 +243,123 @@ S242	Chiudi la versione precedente di LumaPair dall’area di notifica e riapri 
 S243	Impossibile completare l’aggiornamento.
 S244	Connessione in corso…
 S245	Il monitor si riaccende da solo.
+S246	Controlli rapidi
+S247	Apri il pannello compatto con un clic
+S248	Regola la luminosità con la rotellina sopra l’icona
+S249	Alt + rotellina regola lo schermo sotto il puntatore
+S250	Mostra l’indicatore di luminosità
+S251	Il comando comune reimposta i livelli individuali.
+S252	Controllo con rotellina non disponibile.
+S253	Personalizza
+S254	Seleziona un campo e premi Ctrl+Alt, Ctrl+Maiusc o Alt+Maiusc insieme a una lettera, una cifra, F1–F11, +, − o un tasto di navigazione.
+S255	Ripristina
+S256	Scegli una scorciatoia diversa per ogni azione.
+S257	La disponibilità viene verificata all’attivazione delle scorciatoie globali.
+S258	Tema
+S259	Come in Windows
+S260	Chiaro
+S261	Scuro
+S262	Contrasto elevato
+S263	Lingua
+S264	Mappa schermi
+S265	Diagnostica
+S266	Perché questa luminosità?
+S267	Verifica
+S268	Luminosità individuale
+S269	Gruppo
+S270	Seleziona uno schermo per vederne le impostazioni.
+S271	Gli schermi si sovrappongono o la posizione è sconosciuta. Viene mostrato un elenco.
+S272	Luminosità rilevata
+S273	Questo schermo determina la luminosità comune.
+S274	Luminosità prevista
+S275	Controllo in sola lettura. Una risposta non garantisce che il monitor accetti modifiche.
+S276	Verifica in corso…
+S277	Contrasto
+S278	Volume
+S279	Ingresso video
+S280	Nessuna risposta
+S281	Calibrazione della luminosità
+S282	Imposta la luminosità di questo schermo per ogni livello della sorgente. L’anteprima tiene conto della correzione e del limite attuale. Le modifiche si applicano dopo il salvataggio.
+S283	Anteprima
+S284	Ogni livello deve essere pari o superiore al precedente.
+S285	Ultimo schermo regolato
+S286	Usa i tasti della luminosità o i comandi del monitor. Gli altri schermi selezionati si adegueranno in pochi secondi.
+S287	Questo schermo è la sorgente. La curva si applica quando un altro schermo o il cursore comune ne regola la luminosità.
+S288	Si applicano solo le regole attive in Eventi. Il monitor si riaccende al termine dell’ultima regola.
+S289	Disattivato in Eventi
+S290	Usa impostazione globale
+S291	Standby
+S292	Spegnimento completo
+S293	Seleziona almeno un evento.
+S294	Esporta profilo
+S295	Importa profilo
+S296	Cerca aggiornamenti
+S297	Il file contiene nomi e identificatori degli schermi. Conservalo in un luogo sicuro.
+S298	Luminosità e regole si applicano subito. Avvio automatico, pausa e timer restano invariati.
+S299	Impossibile esportare il profilo.
+S300	Profilo salvato.
+S301	Scegli un file JSON LumaPair valido fino a 256 KB.
+S302	Impossibile applicare il profilo. Verifica le scorciatoie e i permessi di scrittura.
+S303	Sostituisci profilo
+S304	Sostituire il profilo attuale?
+S305	Verifica su GitHub…
+S306	Impossibile verificare su GitHub. Riprova più tardi.
+S307	Hai la versione più recente.
+S308	È disponibile un aggiornamento. Aprire la pagina della versione su GitHub?
+S309	Sì
+S310	No
+S311	Automazione
+S312	Profili per app
+S313	Luminosità automatica
+S314	I profili per app hanno la precedenza sul programma settimanale. Spostando un cursore si disattivano queste regole.
+S315	Transizioni graduali
+S316	Intervallo di luminosità
+S317	Presentazione e cinema
+S318	Evita l’attenuazione e lo spegnimento per inattività. Restano attive le regole per la chiusura del coperchio e il blocco.
+S319	Nome file dell’app
+S320	Scegli EXE
+S321	Quando questa app è in primo piano, gli schermi collegati usano il livello scelto. Viene salvato solo il nome del file.
+S322	Inserisci un nome di file EXE valido. Puoi salvare fino a 40 app.
+S323	Minimo
+S324	Massimo
+S325	Il minimo non può superare il massimo.
+S326	I limiti di alimentazione e del timer possono ridurre la luminosità al di sotto del minimo.
+S327	Nessuna app salvata
+S328	Riprendi luminosità automatica
+S329	Controlli del monitor
+S330	Applica
+S331	Cambia ingresso
+S332	Sono disponibili solo i controlli segnalati dal monitor.
+S333	Nessun controllo supportato trovato. Verifica DDC/CI nel menu del monitor.
+S334	Modifica confermata.
+S335	Modifica non confermata. Controlla il monitor e aggiorna i dati.
+S336	L’immagine potrebbe scomparire. LumaPair non può tornare automaticamente all’ingresso precedente. Usa i pulsanti del monitor per tornare indietro. Continuare?
+S337	Programma settimanale
+S338	La luminosità varia gradualmente in base all’ora locale. Gli intervalli che superano la mezzanotte iniziano nei giorni selezionati.
+S339	Nessun intervallo impostato.
+S340	Aggiungi intervallo
+S341	Modifica intervallo
+S342	Eliminare questo intervallo?
+S343	Modifica
+S344	Elimina
+S345	Ore
+S346	Minuti
+S347	Luminosità iniziale
+S348	Luminosità finale
+S349	Seleziona almeno un giorno.
+S350	Gli intervalli non possono sovrapporsi, anche se disattivati.
+S351	Postazioni
+S352	Gruppi salvati
+S353	Salva e applica
+S354	Nuovo
+S355	Usa impostazioni originali
+S356	Conferma eliminazione
+S357	Nome
+S358	Applica automaticamente
+S359	Seleziona gli schermi sincronizzati. Applicando un gruppo passi al controllo manuale.
+S360	La postazione si applica solo se gli schermi collegati corrispondono esattamente a quelli salvati.
+S361	È consentita una sola postazione automatica per ogni combinazione di schermi.
+S362	Scegli un nome univoco. Massimo 16 voci.
+S363	Disattivato
+S364	Attiva
+S365	Disattiva

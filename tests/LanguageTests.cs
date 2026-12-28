@@ -229,6 +229,7 @@ namespace LumaPair
                 AutomationProperties.GetName(b)==L.Text("Start with Windows")),tag+" standalone startup switch");
             LocalizedService(folder,tag,view);
             LocalizedHelp(ui,folder,tag);
+            LocalizedShortcutEditor(ui,folder,tag);
             LocalizedStandby(ui,c,view,folder,tag);
             LocalizedFooter(ui,folder,tag,false);
             var picker = ui.Get<ComboBox>("LanguageChoice");
@@ -252,12 +253,40 @@ namespace LumaPair
                     double needed = tabs.Children.OfType<RadioButton>().Sum(t => t.DesiredSize.Width);
                     Expect(needed <= tabs.ActualWidth+1,tag+" navigation at "+width+" "+needed+"/"+tabs.ActualWidth);
                     Expect(ui.Get<StackPanel>(page).ActualWidth>500,tag+" "+page+" layout");
-                    if (page=="App") Expect(picker.ActualWidth>=210,tag+" language picker");
+                    if (page=="App") {
+                        var theme = ui.Get<ComboBox>("ThemeChoice");
+                        Expect(picker.ActualWidth>=210 && theme.ActualWidth>=166 && theme.SelectedIndex==0 &&
+                            theme.Items.Count==3 && AutomationProperties.GetName(theme)==L.Text("Theme"),
+                            tag+" language and theme pickers");
+                        foreach (var item in ui.Get<DockPanel>("Preferences").Children.OfType<TextBlock>()) {
+                            if (item.Visibility==Visibility.Collapsed) continue;
+                            var natural = new TextBlock { Text=item.Text, Language=item.Language,
+                                FontFamily=item.FontFamily, FontSize=item.FontSize, FontWeight=item.FontWeight };
+                            TextOptions.SetTextFormattingMode(natural,TextOptions.GetTextFormattingMode(item));
+                            natural.Measure(new Size(Double.PositiveInfinity,Double.PositiveInfinity));
+                            Expect(natural.DesiredSize.Width<=item.ActualWidth+1,
+                                tag+" preference label "+item.Text+" at "+width);
+                        }
+                    }
                     if (tag=="en" && width==802)
                         Expect(ui.Get<ScrollViewer>("Page").ScrollableHeight < 1,"default English "+page);
                     if (tag=="en" || tag=="ar" || tag=="de" || tag=="hi" || tag=="ja")
                         Image(root,folder,tag+"-"+(page=="App"?"settings":page.ToLowerInvariant())+
                             (width==802?"":"-small"),width,height);
+                    if (page=="Modes") {
+                        var automation=ui.Get<Button>("AutomationButton");
+                        automation.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        root.UpdateLayout();
+                        Expect(ui.Get<StackPanel>("AutomationBody").Visibility==Visibility.Visible &&
+                            ui.Get<StackPanel>("ModeOptions").IsVisible==false &&
+                            ui.Get<ScrollViewer>("Page").ScrollableWidth<1,tag+" automation layout "+width);
+                        if (tag=="en" || tag=="ru" || tag=="ar" || tag=="de")
+                            Image(root,folder,tag+"-automation-"+width,width,height);
+                        automation.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        root.UpdateLayout();
+                        Expect(ui.Get<StackPanel>("AutomationBody").Visibility==Visibility.Collapsed,
+                            tag+" return to standard controls");
+                    }
                 }
             }
             ui.Get<ComboBox>("Source").SelectedIndex=1;

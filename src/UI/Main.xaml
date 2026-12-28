@@ -17,11 +17,11 @@
    <Setter Property="VerticalAlignment" Value="Center"/>
   </Style>
   <Style x:Key="Card" TargetType="Border">
-   <Setter Property="CornerRadius" Value="15"/><Setter Property="Background" Value="White"/>
+   <Setter Property="CornerRadius" Value="15"/><Setter Property="Background" Value="#FFFFFF"/>
    <Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="#E2E5F0"/>
   </Style>
   <Style TargetType="Button">
-   <Setter Property="Background" Value="White"/><Setter Property="Foreground" Value="{StaticResource Accent}"/>
+   <Setter Property="Background" Value="#FFFFFF"/><Setter Property="Foreground" Value="{StaticResource Accent}"/>
    <Setter Property="BorderBrush" Value="#DBDCEE"/><Setter Property="BorderThickness" Value="1"/>
    <Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="14,7"/>
    <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="13"/>
@@ -96,7 +96,7 @@
     <ControlTemplate.Triggers>
      <Trigger Property="Tag" Value="{x:Null}"><Setter TargetName="TabIcon" Property="Visibility" Value="Collapsed"/></Trigger>
      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Background" Value="#F2F3FB"/></Trigger>
-     <Trigger Property="IsChecked" Value="True"><Setter TargetName="Box" Property="Background" Value="#FFF0DC"/><Setter Property="Foreground" Value="#A43D08"/></Trigger>
+     <Trigger Property="IsChecked" Value="True"><Setter TargetName="Box" Property="Background" Value="#FFEED8"/><Setter Property="Foreground" Value="#A43D08"/></Trigger>
      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#7F69CE"/><Setter TargetName="Box" Property="BorderThickness" Value="1"/></Trigger>
     </ControlTemplate.Triggers>
    </ControlTemplate></Setter.Value></Setter>
@@ -106,7 +106,7 @@
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
     <Grid Width="52" Height="36" Background="Transparent">
      <Border x:Name="Track" Width="44" Height="24" CornerRadius="12" Background="#A7ADBF"/>
-     <Border x:Name="Dot" Width="18" Height="18" HorizontalAlignment="Left" Margin="7,0" Background="White" CornerRadius="10"/>
+     <Border x:Name="Dot" Width="18" Height="18" HorizontalAlignment="Left" Margin="7,0" Background="#FFFBFF" CornerRadius="10"/>
     </Grid>
     <ControlTemplate.Triggers>
      <Trigger Property="IsChecked" Value="True"><Setter TargetName="Track" Property="Background" Value="#6150D4"/><Setter TargetName="Dot" Property="HorizontalAlignment" Value="Right"/></Trigger>
@@ -135,14 +135,69 @@
      </ToggleButton>
      <ContentPresenter IsHitTestVisible="False" Margin="12,0,30,0" Content="{TemplateBinding SelectionBoxItem}" VerticalAlignment="Center"/>
      <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
-      <Border Background="White" BorderThickness="1" BorderBrush="#CCCFE4" Padding="3" CornerRadius="7" MinWidth="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+      <Border Background="#FFFFFF" BorderThickness="1" BorderBrush="#CCCFE4" Padding="3" CornerRadius="7" MinWidth="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
        <ScrollViewer VerticalScrollBarVisibility="Auto" CanContentScroll="True"><ItemsPresenter/></ScrollViewer>
       </Border>
      </Popup>
     </Grid>
     <ControlTemplate.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".45"/></Trigger></ControlTemplate.Triggers>
    </ControlTemplate></Setter.Value></Setter>
-   <Setter Property="ItemContainerStyle"><Setter.Value><Style TargetType="ComboBoxItem"><Setter Property="Padding" Value="9,6"/></Style></Setter.Value></Setter>
+   <Setter Property="ItemContainerStyle"><Setter.Value><Style TargetType="ComboBoxItem">
+    <Setter Property="Padding" Value="9,6"/><Setter Property="Foreground" Value="{StaticResource Ink}"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
+     <Border x:Name="Item" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="5">
+      <ContentPresenter/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsSelected" Value="True"><Setter Property="FontWeight" Value="SemiBold"/><Setter TargetName="Item" Property="Background" Value="#EFECFF"/></Trigger>
+      <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Item" Property="Background" Value="#FFEED8"/><Setter Property="Foreground" Value="#A43D08"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+   </Style></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="TextBox">
+   <Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="Background" Value="#FBFBFE"/>
+   <Setter Property="CaretBrush" Value="{StaticResource Accent}"/><Setter Property="BorderBrush" Value="#D9DBE9"/>
+  </Style>
+  <Style x:Key="PauseItem" TargetType="MenuItem">
+   <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="MenuItem">
+    <Border x:Name="Box" Padding="{TemplateBinding Padding}" Background="Transparent" CornerRadius="4">
+     <ContentPresenter ContentSource="Header"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Box" Property="Background" Value="#FFEED8"/><Setter Property="Foreground" Value="#A43D08"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="PageTrack" TargetType="RepeatButton">
+   <Setter Property="Focusable" Value="False"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RepeatButton">
+    <Border Background="Transparent"/>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="NightScroll" TargetType="ScrollBar">
+   <Style.Triggers><Trigger Property="Orientation" Value="Vertical">
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+     <Grid Background="Transparent">
+      <Track x:Name="PART_Track" IsDirectionReversed="True">
+       <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource PageTrack}" Command="ScrollBar.PageUpCommand"/></Track.DecreaseRepeatButton>
+       <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource PageTrack}" Command="ScrollBar.PageDownCommand"/></Track.IncreaseRepeatButton>
+       <Track.Thumb><Thumb MinHeight="20">
+        <Thumb.Template><ControlTemplate TargetType="Thumb">
+         <Grid Background="Transparent">
+          <Border x:Name="Handle" Width="6" Margin="0,2" Background="#A7ADBF" CornerRadius="4"/>
+         </Grid>
+         <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Handle" Property="Background" Value="#606880"/></Trigger>
+          <Trigger Property="IsDragging" Value="True"><Setter TargetName="Handle" Property="Background" Value="#5A48C9"/></Trigger>
+         </ControlTemplate.Triggers>
+        </ControlTemplate></Thumb.Template>
+       </Thumb></Track.Thumb>
+      </Track>
+     </Grid>
+    </ControlTemplate></Setter.Value></Setter>
+   </Trigger></Style.Triggers>
   </Style>
   <Style x:Key="Bar" TargetType="RepeatButton">
     <Setter Property="Focusable" Value="False"/><Setter Property="IsTabStop" Value="False"/>
@@ -169,7 +224,7 @@
  </Window.Resources>
 
  <DockPanel x:Name="Root" Background="#F6F6FB">
-  <Border DockPanel.Dock="Top" Background="White" BorderBrush="#E4E6EF" BorderThickness="0,0,0,1" Padding="20,13,17,13">
+  <Border DockPanel.Dock="Top" Background="#FFFFFF" BorderBrush="#E4E6EF" BorderThickness="0,0,0,1" Padding="20,13,17,13">
    <DockPanel>
     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,15,0">
      <Image x:Name="Mark" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
@@ -187,7 +242,7 @@
     </StackPanel>
    </DockPanel>
   </Border>
-  <Border DockPanel.Dock="Bottom" Background="White" BorderThickness="0,1,0,0" BorderBrush="#E3E5F0" Padding="25,8">
+  <Border DockPanel.Dock="Bottom" Background="#FFFFFF" BorderThickness="0,1,0,0" BorderBrush="#E3E5F0" Padding="25,8">
    <DockPanel>
     <Ellipse x:Name="StatusDot" Width="9" Height="9" Fill="#9DA5B7" Margin="0,0,10,0"/>
     <Button x:Name="Help" DockPanel.Dock="Right" VerticalAlignment="Center" Content="Help" FontWeight="Normal" Padding="12,4" MinHeight="34" Margin="10,0,0,0"/>
@@ -267,7 +322,9 @@
      </Border>
      <DockPanel Margin="1,16,1,10">
       <Button x:Name="Refresh" DockPanel.Dock="Right" ToolTip="Detect screens and read their brightness again"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,1,7,0" Text="&#xE72C;"/><TextBlock Text="Refresh"/></StackPanel></Button>
-      <TextBlock x:Name="Count" Text="My screens" Style="{StaticResource Title}"/>
+      <Button x:Name="Diagnose" DockPanel.Dock="Right" Content="Diagnostics" Margin="0,0,8,0" Padding="10,7"/>
+      <Button x:Name="OpenMap" DockPanel.Dock="Right" Content="Screen map" Margin="0,0,8,0" Padding="10,7"/>
+      <TextBlock x:Name="Count" Text="My screens" Style="{StaticResource Title}" TextWrapping="Wrap"/>
      </DockPanel>
      <Border Style="{StaticResource Card}"><StackPanel x:Name="MonitorRows"/></Border>
      <TextBlock x:Name="ScreenTip" Style="{StaticResource Sub}" Margin="3,12,0,0"/>
@@ -286,17 +343,19 @@
      <TextBlock Style="{StaticResource Sub}" x:Name="NightNote" Margin="2,10,0,0"/>
     </StackPanel>
     <StackPanel x:Name="App" Visibility="Collapsed">
-     <DockPanel Margin="0,0,0,9">
+     <DockPanel x:Name="Preferences" LastChildFill="False" Margin="0,0,0,9">
       <ComboBox x:Name="LanguageChoice" DockPanel.Dock="Right" Width="225" MaxDropDownHeight="350"
                 AutomationProperties.Name="Interface language" ToolTip="Interface language"/>
-      <TextBlock Text="Interface language" DockPanel.Dock="Right" Margin="8,0,10,0" VerticalAlignment="Center"
+      <TextBlock Text="Language" DockPanel.Dock="Right" Margin="8,0,10,0" VerticalAlignment="Center"
                  FontSize="13" Foreground="{StaticResource Dim}"/>
-      <TextBlock Text="Application" Style="{StaticResource Title}" VerticalAlignment="Center"/>
+      <ComboBox x:Name="ThemeChoice" DockPanel.Dock="Right" Width="172" Margin="0,0,11,0" AutomationProperties.Name="Theme" ToolTip="Theme"/>
+      <TextBlock Text="Theme" DockPanel.Dock="Right" Margin="0,0,10,0" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource Dim}"/>
+      <TextBlock x:Name="AppTitle" Text="Application" Style="{StaticResource Title}" VerticalAlignment="Center"/>
      </DockPanel>
      <Border Style="{StaticResource Card}"><StackPanel x:Name="StartupRules"/></Border>
-     <TextBlock Text="Power management" Style="{StaticResource Title}" Margin="0,20,0,12"/>
+     <TextBlock Text="Power management" Style="{StaticResource Title}" Margin="0,13,0,9"/>
      <Border Style="{StaticResource Card}"><StackPanel x:Name="PowerRules"/></Border>
-     <DockPanel Margin="2,20,2,0">
+     <DockPanel Margin="2,10,2,0">
       <Button DockPanel.Dock="Right" x:Name="Exit" Content="Quit LumaPair"/>
       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
        <TextBlock x:Name="Version" FlowDirection="LeftToRight" FontSize="13" Foreground="{StaticResource Dim}" VerticalAlignment="Center"/>

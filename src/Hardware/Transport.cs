@@ -6,6 +6,7 @@ using System.IO;
 using System.Reflection;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace LumaPair
 {
@@ -50,7 +51,25 @@ namespace LumaPair
                 if (!Console.IsOutputRedirected || !DdcSession()) return 2;
                 string payload;
                 int n;
-                if (args.Length == 2 && args[1] == "scan") payload = Encode(Displays.Scan());
+                if (args.Length == 2 && args[1] == "reader") {
+                    if (!Console.IsInputRedirected) return 2;
+                    using (var input = new StreamReader(Console.OpenStandardInput(), Encoding.ASCII))
+                    using (var output = new StreamWriter(Console.OpenStandardOutput(), Encoding.ASCII) { AutoFlush = true })
+                        return Serve(input, output, DdcSession, ReadOnly);
+                }
+                if (args.Length == 2 && args[1] == "scan") {
+                    try { payload = Encode(Scan()); }
+                    finally { StopReader(); }
+                }
+                else if (args.Length == 3 && args[1]=="probe" && Config.ValidId(args[2]))
+                    payload = Displays.Probe(args[2]).Encode();
+                else if (args.Length == 8 && args[1]=="monitor" && Config.ValidId(args[2])) {
+                    MonitorCommand command = MonitorCommand.Parse(args);
+                    if (command == null) return 2;
+                    MonitorReply reply = Displays.Control(args[2], command);
+                    if (reply == null) return 3;
+                    payload = reply.Encode();
+                }
                 else if (args.Length == 3 && Config.ValidId(args[2])) {
                     if (args[1] == "internal") n = Displays.ReadInternal(args[2]);
                     else if (args[1] == "external") n = Displays.ReadExternal(args[2]);
@@ -79,6 +98,39 @@ namespace LumaPair
             using (var p = Process.GetCurrentProcess()) return p.SessionId != 0 && p.SessionId == WTSGetActiveConsoleSessionId();
         }
 
+        // The persistent child accepts only inventory and read operations.
+        // Recheck the console for every command. No physical handles survive a reply.
+        internal static int Serve(TextReader input, TextWriter output, Func<bool> local,
+            Func<string,string,string> read)
+        {
+            string line;
+            while ((line = input.ReadLine()) != null) {
+                if (!local() || line.Length > 80) return 2;
+                var parts = line.Split(' ');
+                string kind = parts[0], id = null;
+                if (kind == "inventory") {
+                    if (parts.Length != 1) return 2;
+                } else {
+                    if ((kind != "inspect" && kind != "internal" && kind != "external" && kind != "state") ||
+                        parts.Length != 2 || !Config.ValidId(parts[1])) return 2;
+                    id = parts[1];
+                }
+                string payload = read(kind, id);
+                if (!local()) return 2;
+                output.WriteLine("LP2." + payload);
+            }
+            return 0; // Closing the parent's pipe also ends an idle child.
+        }
+
+        static string ReadOnly(string kind, string id)
+        {
+            if (kind == "inventory") return Encode(Displays.Inventory());
+            if (kind == "inspect") return Encode(new List<Panel> { Displays.InspectExternal(id) });
+            int n = kind == "internal" ? Displays.ReadInternal(id) :
+                kind == "external" ? Displays.ReadExternal(id) : Displays.CheckPower(id);
+            return n.ToString(CultureInfo.InvariantCulture);
+        }
+
         internal static string Encode(List<Panel> panels)
         {
             using (var stream = new MemoryStream())
@@ -87,6 +139,8 @@ namespace LumaPair
                 foreach (Panel p in panels) {
                     w.Write(p.Id ?? ""); w.Write(p.Name ?? ""); w.Write(p.Connection ?? "");
                     w.Write(p.BuiltIn); w.Write(p.Percent); w.Write(p.Error ?? "");
+                    w.Write(p.DeviceName ?? "");
+                    w.Write(p.Left); w.Write(p.Top); w.Write(p.Width); w.Write(p.Height); w.Write(p.Primary);
                 }
                 w.Flush();
                 return Convert.ToBase64String(stream.ToArray());
@@ -100,12 +154,26 @@ namespace LumaPair
                 if (count < 0 || count > 128) throw new InvalidDataException();
                 while (count-- > 0)
                     result.Add(new Panel { Id = r.ReadString(), Name = r.ReadString(), Connection = r.ReadString(),
-                        BuiltIn = r.ReadBoolean(), Percent = r.ReadInt32(), Error = r.ReadString() });
+                        BuiltIn = r.ReadBoolean(), Percent = r.ReadInt32(), Error = r.ReadString(), DeviceName = r.ReadString(),
+                        Left = r.ReadInt32(), Top = r.ReadInt32(), Width = r.ReadInt32(), Height = r.ReadInt32(), Primary = r.ReadBoolean() });
             }
             return result;
         }
 
-        static string Run(string arguments, int milliseconds, bool restore = false)
+        internal static ProbeReport Probe(string id, Func<bool> stale)
+        {
+            if (!Config.ValidId(id) || stale()) return null;
+            return ProbeReport.Decode(Run("probe " + id, 5500, false, stale));
+        }
+
+        internal static MonitorReply Control(string id, MonitorCommand command, Func<bool> stale)
+        {
+            if (command == null || !Config.ValidId(id) || stale()) return null;
+            var reply = MonitorReply.Decode(Run("monitor " + id + " " + command.Arguments(), 8000, false, stale));
+            return !stale() && reply.Confirmed == (command.Code != 0) ? reply : null;
+        }
+
+        static string Run(string arguments, int milliseconds, bool restore = false, Func<bool> stale = null)
         {
             if (Stopping && !restore) throw new OperationCanceledException();
             var info = new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--io " + arguments) {
@@ -116,7 +184,7 @@ namespace LumaPair
                 var read = p.StandardOutput.ReadToEndAsync();
                 var timer = Stopwatch.StartNew();
                 while (!p.WaitForExit(100)) {
-                    if (timer.ElapsedMilliseconds < milliseconds && (!Stopping || restore)) continue;
+                    if (timer.ElapsedMilliseconds < milliseconds && (!Stopping || restore) && (stale==null || !stale())) continue;
                     try { p.Kill(); p.WaitForExit(500); } catch (InvalidOperationException) { }
                     throw new TimeoutException(Timeout);
                 }
@@ -126,11 +194,149 @@ namespace LumaPair
             }
         }
 
-        internal static List<Panel> Scan() { return Decode(Run("scan", 8500)); }
-        internal static int Read(string kind, string id)
+        internal interface IChannel : IDisposable
         {
-            if (!Config.ValidId(id)) return -1;
-            try { return Int32.Parse(Run(kind + " " + id, 3200), CultureInfo.InvariantCulture); }
+            Task<string> Request(string command);
+        }
+
+        sealed class ReadProcess : IChannel
+        {
+            readonly Process child = Process.Start(new ProcessStartInfo(
+                Assembly.GetExecutingAssembly().Location, "--io reader") {
+                UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true,
+                RedirectStandardOutput = true, StandardOutputEncoding = Encoding.ASCII
+            });
+
+            public Task<string> Request(string command)
+            {
+                child.StandardInput.WriteLine(command);
+                return child.StandardOutput.ReadLineAsync();
+            }
+
+            public void Dispose()
+            {
+                try {
+                    try { child.StandardInput.Close(); } catch (IOException) { }
+                    if (!child.WaitForExit(100)) {
+                        child.Kill();
+                        child.WaitForExit(500);
+                    }
+                } catch (InvalidOperationException) { }
+                  catch (System.ComponentModel.Win32Exception) { }
+                finally { child.StandardOutput.Dispose(); child.Dispose(); }
+            }
+        }
+
+        // Keep one read channel between polls. Never reuse it after an abandoned
+        // request: a late line must not be interpreted as the next screen's reply.
+        internal sealed class Reader
+        {
+            const int IdleLimit = 25000;
+            readonly object gate = new object();
+            readonly Func<IChannel> open;
+            readonly Stopwatch age = new Stopwatch();
+            IChannel channel;
+            Timer idle;
+            int generation;
+
+            internal Reader(Func<IChannel> open) { this.open = open; }
+
+            void Close()
+            {
+                if (idle != null) { idle.Dispose(); idle = null; }
+                var old = channel;
+                channel = null;
+                if (old != null) old.Dispose();
+            }
+
+            void Expire(object state)
+            {
+                lock (gate) {
+                    if (idle == null) return;
+                    long remaining = IdleLimit - age.ElapsedMilliseconds;
+                    if (remaining > 0) idle.Change(remaining, -1);
+                    else Close();
+                }
+            }
+
+            internal void Stop()
+            {
+                Interlocked.Increment(ref generation);
+                lock (gate) Close();
+            }
+
+            internal string Ask(string command, int timeout, Func<bool> stale)
+            {
+                int ticket = Volatile.Read(ref generation);
+                lock (gate) {
+                    try {
+                        if (Stopping || ticket != generation || (stale != null && stale()))
+                            throw new OperationCanceledException();
+                        var clock = Stopwatch.StartNew();
+                        if (channel == null) {
+                            channel = open();
+                            // The lid can close while Windows starts the child.
+                            if (Stopping || ticket != Volatile.Read(ref generation) || (stale != null && stale()))
+                                throw new OperationCanceledException();
+                        }
+                        var response = channel.Request(command);
+                        for (;;) {
+                            if (Stopping || ticket != Volatile.Read(ref generation) || (stale != null && stale()))
+                                throw new OperationCanceledException();
+                            long left = timeout - clock.ElapsedMilliseconds;
+                            if (left <= 0) throw new TimeoutException(Timeout);
+                            if (response.IsCompleted) break;
+                            response.Wait((int)Math.Min(left, 50));
+                        }
+                        string line = response.Result;
+                        if (line == null || !line.StartsWith("LP2.", StringComparison.Ordinal))
+                            throw new IOException(Failure);
+                        age.Restart();
+                        if (idle == null) idle = new Timer(Expire, null, -1, -1);
+                        idle.Change(IdleLimit, -1);
+                        return line.Substring(4);
+                    } catch {
+                        Close();
+                        throw;
+                    }
+                }
+            }
+
+            internal List<Panel> Scan(Func<bool> stale)
+            {
+                var panels = Decode(Ask("inventory", 8500, stale));
+                foreach (Panel panel in panels) {
+                    if (panel.BuiltIn || !String.IsNullOrEmpty(panel.Error)) continue;
+                    // Each display gets its own deadline. A hung DDC call kills
+                    // only this child. Continue with a fresh one for the next ID.
+                    try {
+                        if (!Config.ValidId(panel.Id)) throw new InvalidDataException();
+                        var reply = Decode(Ask("inspect " + panel.Id, 3200, stale));
+                        if (reply.Count != 1 || reply[0].Id != panel.Id || reply[0].BuiltIn)
+                            throw new InvalidDataException();
+                        panel.Percent = reply[0].Percent;
+                        panel.Error = reply[0].Error;
+                    } catch (OperationCanceledException) { throw; }
+                      catch (Exception e) {
+                        panel.Percent = -1;
+                        panel.Error = e is TimeoutException ? Timeout : Failure;
+                    }
+                }
+                if (Stopping || (stale != null && stale())) throw new OperationCanceledException();
+                return panels;
+            }
+        }
+
+        static readonly Reader reader = new Reader(() => new ReadProcess());
+        internal static void StopReader() { reader.Stop(); }
+        internal static List<Panel> Scan() { return Scan(null); }
+        internal static List<Panel> Scan(Func<bool> stale) { return reader.Scan(stale); }
+        internal static int Read(string kind, string id) { return Read(kind, id, null); }
+        internal static int Read(string kind, string id, Func<bool> stale)
+        {
+            if (!Config.ValidId(id) || (kind != "internal" && kind != "external" && kind != "state")) return -1;
+            try { return Int32.Parse(reader.Ask(kind + " " + id, 3200, stale), CultureInfo.InvariantCulture); }
+            catch (OperationCanceledException) { throw; }
             catch (Exception) { return -1; }
         }
 

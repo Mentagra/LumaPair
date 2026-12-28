@@ -8,9 +8,9 @@ using System.Threading;
 
 namespace LumaPair
 {
-    // Called only in a short-lived process on the local console. A stale
+    // Called only in an isolated process on the local console. A stale
     // HMONITOR or display index is never used to identify a saved selection.
-    internal static class Displays
+    internal static partial class Displays
     {
         const byte Brightness = 0x10, PowerMode = 0xD6;
         const string Missing = "Экран отключён или изменилось подключение";
@@ -110,6 +110,12 @@ namespace LumaPair
                     }
                     screen = new Screen { Monitor = h, Number = info.Name.Replace(@"\\.\DISPLAY", "") };
                     screen.Panel.Id = id;
+                    screen.Panel.DeviceName = info.Name;
+                    screen.Panel.Left = info.X;
+                    screen.Panel.Top = info.Y;
+                    screen.Panel.Width = info.Right - info.X;
+                    screen.Panel.Height = info.Bottom - info.Y;
+                    screen.Panel.Primary = (info.Flags & 1) != 0;
                     screen.Panel.Name = string.IsNullOrWhiteSpace(d.Description) ? "Монитор" : d.Description;
                     screens.Add(id, screen);
                     group.Add(screen);
@@ -248,17 +254,12 @@ namespace LumaPair
             return panel;
         }
 
-        internal static List<Panel> Scan()
+        // Enumerate without opening physical handles. A failing DDC driver
+        // must not hold the inventory or the other displays' results hostage.
+        internal static List<Panel> Inventory()
         {
             var list = new List<Panel>();
-            foreach (Screen s in Screens().Values) {
-                Panel panel = s.Panel;
-                if (!panel.BuiltIn && panel.Error.Length == 0) {
-                    string error = PhysicalMonitor(s, handle => External(s, handle, null));
-                    if (error.Length != 0) Fail(panel, error);
-                }
-                list.Add(panel);
-            }
+            foreach (Screen s in Screens().Values) list.Add(s.Panel);
             return list;
         }
 
@@ -351,29 +352,34 @@ namespace LumaPair
 
         // Poll only a previously identified external display. Resolve the
         // current GDI mapping, but don't run WMI queries or probe other panels.
-        static int ReadSelected(string id, Func<Screen, IntPtr, int> read)
+        internal static int CheckPower(string id)
         {
+            // A dark display can stop replying. Never wake it to verify D6.
             Screen s;
-            if (id == null || id.Length != 64 || !Desktop().TryGetValue(id, out s) ||
+            if (!Config.ValidId(id) || !Desktop().TryGetValue(id, out s) ||
                 s.Panel.Error.Length != 0) return -1;
             int result = -1;
             string error = PhysicalMonitor(s, handle => {
-                result = read(s, handle);
+                result = PowerState(handle);
                 return "";
             });
             return error.Length == 0 && result >= 0 && StillCurrent(s) ? result : -1;
         }
 
-        internal static int CheckPower(string id)
+        internal static Panel InspectExternal(string id)
         {
-            // A dark display can stop replying. Never wake it to verify D6.
-            return ReadSelected(id, (s, handle) => PowerState(handle));
+            Screen s;
+            if (!Config.ValidId(id) || !Desktop().TryGetValue(id, out s))
+                return Fail(new Panel { Id = id }, Missing);
+            if (s.Panel.Error.Length != 0) return s.Panel;
+            string error = PhysicalMonitor(s, handle => External(s, handle, null));
+            if (error.Length != 0) return Fail(s.Panel, error);
+            return StillCurrent(s) ? s.Panel : Fail(s.Panel, Missing);
         }
 
         internal static int ReadExternal(string id)
         {
-            return ReadSelected(id, (s, handle) =>
-                External(s, handle, null).Length == 0 ? s.Panel.Percent : -1);
+            return InspectExternal(id).Percent;
         }
 
         internal static int Percent(uint raw, uint max)

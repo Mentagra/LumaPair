@@ -9,6 +9,23 @@ export const en = {
   demo: 'Interactive demo', demoHelp: 'Only the illustration changes.',
   light: 'Brightness', close: 'Close lid', open: 'Open lid', dark: 'Displays off', compact: ['Screens','Events','Presets','Settings'],
   benefits: ['Works offline', 'No telemetry', '16 languages', 'Optional Windows service'],
+  automation: {
+    kicker: 'New in LumaPair 1.5.0', title: 'Brighter mornings, softer evenings.',
+    alt: 'Presets → Automation with workspaces, saved groups, a weekly schedule and app profiles',
+    examples: [
+      ['Set a weekly schedule', 'Open Presets → Automation to dim your screens gradually each evening. Give your editor its own brightness while it’s in focus and use smooth transitions when switching apps.'],
+      ['Remember each desk', 'A workspace restores your sync settings when the same displays reconnect. Save your two side monitors as a group to adjust them together.'],
+      ['Watch a film or give a talk', 'Presentation and cinema pauses idle dimming and blanking for up to four hours. Lid and lock rules still apply.'],
+      ['Fine-tune a monitor', 'Open the screen map to set a brightness range for each display. On supported monitors, adjust contrast and volume or switch between HDMI and DisplayPort inputs.']
+    ],
+    notes: 'Read the release notes',
+    questions: [
+      ['Why did my schedule stop working?', 'Moving a slider, applying a preset or group, or changing the brightness source pauses app profiles and the weekly schedule. Right-click the tray icon and select Resume automatic brightness. A profile for the active app takes priority over the schedule.'],
+      ['What if a monitor wakes up with the lid closed?', 'Some monitors wake from standby while HDMI is active. On Screens, click the gear beside Off for that monitor, choose Full power-off and save. Some models need their physical power button to wake up again.'],
+      ['Can I switch inputs from LumaPair?', 'Open Screens → Screen map, select an external display and choose Monitor controls. Available controls depend on the monitor. Switching inputs can interrupt the picture and the connection to LumaPair. Keep the monitor’s buttons within reach to switch back.']
+    ],
+    privacy: 'Display control works offline without telemetry or an account. Check for updates contacts GitHub only when you select it. It sends no profile or display data. Exported profiles may contain app names and schedules. Keep them private. This site remembers your language choice in your browser.'
+  },
   kicker: 'Inside LumaPair', intro: 'Make each screen feel right.',
   panels: [
     ['screens','Sync your screens','Pick the built-in display as your source. If one monitor looks dimmer, give it a +5 offset. At 40% on the laptop, it will get 45%.','Screens tab with the laptop as the source and an external monitor in sync'],
@@ -25,10 +42,11 @@ export const en = {
   questions: [
     ['Should I choose the installer or the portable version?', 'Choose MSI for a Start menu entry and the option to install a Windows service. It requires administrator approval. To try LumaPair without installing it, run the EXE. Both versions save preferences in your Windows profile. Run one at a time.'],
     ['Why does the screen turn off when I close the lid?', 'New profiles have sync and lid control on by default. Clear Off for any monitor you want to keep on, or disable the lid rule in Events. Windows sleep settings take priority.'],
-    ['What if the monitor wakes up with the lid closed?', 'Some monitors wake from standby while HDMI stays active. In Settings, try Fully power off monitors. This affects every selected monitor. Some models need their physical power button to wake up again.'],
-    ['How do I update without losing settings?', 'Quit LumaPair from the tray, then run the new MSI over the current installation. If you use the portable version, replace the EXE in its current folder.'],
-    ['Does LumaPair send any data?', 'The app works offline, has no telemetry and needs no account. Preferences stay in your Windows profile. This site remembers your language choice in your browser. Downloads and public reports are hosted by GitHub.']
+    ['How do I update without losing settings?', 'Quit LumaPair from the tray, then run the new MSI over the current installation. Choose Yes to keep the Windows service. Open LumaPair from Start after setup. If you use the portable version, replace the EXE in its current folder.']
   ],
+  standby: ['What if the monitor wakes up with the lid closed?', 'Some monitors wake from standby while HDMI stays active. In Settings, try Fully power off monitors. Some models need their physical power button to wake up again.'],
+  privacyQuestion: 'Does LumaPair send any data?',
+  privacyAnswer: 'The app works offline, has no telemetry and needs no account. Preferences stay in your Windows profile. This site remembers your language choice in your browser. Downloads and public reports are hosted by GitHub.',
   verify: 'How can I check the files?', verifyText: 'These builds are unsigned. Before running a download, compare its SHA-256 hash with the value for this release.',
   hashes: 'Download SHA-256 list', instructions: 'Verification instructions', issue: 'Report a problem', terms: 'Terms of use', top: 'Back to top'
 }
@@ -43,6 +61,23 @@ export const ru = {
   demo: 'Интерактивное демо', demoHelp: 'Ползунок меняет яркость только на иллюстрации.',
   light: 'Яркость', close: 'Закрыть крышку', open: 'Открыть крышку', dark: 'Экраны погасли', compact: ['Экраны','События','Режимы','Настройки'],
   benefits: ['Без интернета', 'Без телеметрии', '16 языков', 'Служба Windows по желанию'],
+  automation: {
+    kicker: 'Новое в LumaPair 1.5.0', title: 'Ярче утром, мягче вечером.',
+    alt: 'Режимы → Автоматизация с рабочими местами, группами экранов, расписанием и профилями приложений',
+    examples: [
+      ['Составьте расписание на неделю', 'В разделе «Режимы → Автоматизация» настройте постепенное снижение яркости по вечерам. Задайте отдельную яркость для окна редактора и включите плавные переходы между приложениями.'],
+      ['Сохраните рабочее место', 'При подключении того же набора экранов LumaPair вернёт настройки синхронизации. Объедините два боковых монитора в группу и меняйте их яркость вместе.'],
+      ['Смотрите кино или проводите презентацию', 'Режим «Презентация и кино» на срок до четырёх часов отменяет затемнение и гашение при бездействии. Правила крышки и блокировки продолжают действовать.'],
+      ['Настройте каждый монитор', 'На карте экранов задайте диапазон яркости для каждого монитора. На совместимых моделях можно менять контрастность, громкость и выбирать вход HDMI или DisplayPort.']
+    ],
+    notes: 'Все изменения в выпуске',
+    questions: [
+      ['Почему перестало работать расписание?', 'Если сдвинуть ползунок, выбрать быстрый режим, группу или другой источник яркости, профили приложений и расписание приостановятся. Нажмите правой кнопкой значок в трее и выберите «Вернуть автояркость». Профиль активного приложения имеет приоритет над расписанием.'],
+      ['Монитор сам включается при закрытой крышке. Что делать?', 'При активном HDMI некоторые мониторы выходят из режима ожидания. На вкладке «Экраны» нажмите шестерёнку рядом с «Гасить» у нужного монитора, выберите «Полное выключение» и сохраните. Некоторым моделям для включения потребуется кнопка питания.'],
+      ['Как переключить видеовход?', 'Откройте «Экраны → Карта экранов», выберите внешний дисплей и нажмите «Управление монитором». Доступные настройки зависят от модели. После смены входа изображение и связь с монитором могут пропасть. Убедитесь, что сможете вернуть прежний вход кнопками монитора.']
+    ],
+    privacy: 'Управление экранами работает без интернета, телеметрии и регистрации. Только по команде «Проверить обновления» приложение обращается к GitHub. Профиль и данные экранов не передаются. Экспортированный профиль может содержать имена приложений и расписание. Храните его в закрытом месте. Сайт запоминает выбор языка в браузере.'
+  },
   kicker: 'Возможности LumaPair', intro: 'Настройте каждый экран.',
   panels: [
     ['screens','Синхронизируйте яркость','Выберите встроенный экран источником. Если монитор кажется тусклее, задайте ему поправку +5. При яркости ноутбука 40% монитор получит 45%.','Вкладка «Экраны» с ноутбуком в роли источника яркости и подключённым монитором'],
@@ -59,10 +94,11 @@ export const ru = {
   questions: [
     ['Что выбрать, MSI или EXE?', 'MSI добавляет приложение в меню «Пуск» и позволяет установить службу Windows. Понадобятся права администратора. Чтобы попробовать без установки, запустите EXE. Оба варианта сохраняют настройки в профиле Windows. Запускайте только одну копию.'],
     ['Почему экран гаснет при закрытии крышки?', 'В новом профиле синхронизация и управление по крышке включены. Снимите отметку «Гасить» у нужного экрана или отключите это правило в разделе «События». Параметры сна Windows имеют приоритет.'],
-    ['Монитор сам включается при закрытой крышке. Что делать?', 'При активном HDMI некоторые мониторы выходят из режима ожидания. В разделе «Настройки» попробуйте режим «Полное выключение монитора». Настройка действует на все выбранные мониторы. На некоторых моделях для включения придётся нажать кнопку питания.'],
-    ['Как обновиться и сохранить настройки?', 'Выйдите из LumaPair через меню значка в трее и запустите новый MSI поверх установленной версии. Если пользуетесь EXE, замените его в той же папке.'],
-    ['Какие данные отправляет LumaPair?', 'Приложение работает без интернета, телеметрии и регистрации. Настройки остаются в профиле Windows. Сайт запоминает выбор языка в браузере. Файлы и публичные отчёты размещены на GitHub.']
+    ['Как обновиться и сохранить настройки?', 'Выйдите из LumaPair через меню значка в трее и запустите новый MSI поверх установленной версии. Чтобы сохранить службу, выберите «Да». После установки откройте приложение из меню «Пуск». Если пользуетесь EXE, замените его в той же папке.']
   ],
+  standby: ['Монитор сам включается при закрытой крышке. Что делать?', 'При активном HDMI некоторые мониторы выходят из режима ожидания. В разделе «Настройки» попробуйте режим «Полное выключение монитора». На некоторых моделях для включения придётся нажать кнопку питания.'],
+  privacyQuestion: 'Какие данные отправляет LumaPair?',
+  privacyAnswer: 'Приложение работает без интернета, телеметрии и регистрации. Настройки остаются в профиле Windows. Сайт запоминает выбор языка в браузере. Файлы и публичные отчёты размещены на GitHub.',
   verify: 'Как проверить скачанные файлы?', verifyText: 'У файлов пока нет цифровой подписи. Перед запуском сравните контрольную сумму SHA-256 скачанного файла со значением для этой версии.',
   hashes: 'Скачать список SHA-256', instructions: 'Инструкция по проверке', issue: 'Сообщить о проблеме', terms: 'Условия использования', top: 'Наверх'
 }

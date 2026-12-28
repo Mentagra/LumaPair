@@ -12,10 +12,11 @@ namespace LumaPair
 {
     internal class Devices
     {
-        internal virtual List<Panel> Scan() { return Transport.Scan(); }
-        internal virtual int Read(string id) { return Transport.Read("internal",id); }
-        internal virtual int ReadExternal(string id) { return Transport.Read("external",id); }
-        internal virtual int CheckPower(string id) { return Transport.Read("state",id); }
+        internal Func<bool> CancelRead;
+        internal virtual List<Panel> Scan() { return Transport.Scan(CancelRead); }
+        internal virtual int Read(string id) { return Transport.Read("internal",id,CancelRead); }
+        internal virtual int ReadExternal(string id) { return Transport.Read("external",id,CancelRead); }
+        internal virtual int CheckPower(string id) { return Transport.Read("state",id,CancelRead); }
         internal virtual Panel Set(string id, int n) { return Transport.Set(id, n); }
         internal virtual string Power(string id, int mode) { return Transport.Power(id, mode); }
         internal virtual void Save(HashSet<string> pending) { Prefs.Pending(pending); }
@@ -27,17 +28,66 @@ namespace LumaPair
         public List<Panel> Panels;
         public string Status, Error;
         public int Level, Pending;
+        public string SourceId;
+        internal string ActiveSource(Config c)
+        {
+            // A displayed inventory can include a panel whose wake is not yet
+            // confirmed. Its cached percentage must not become a new source.
+            if (SourceId == null && Pending > 0 && Level < 0) return null;
+            if (c.Source == Config.Adaptive && SourceId != null && Panels.Any(p=>p.Id==SourceId && Live(p) && c.IsCandidate(p)))
+                return SourceId;
+            string id = c.Resolve(Panels.Where(Live));
+            return Config.ValidId(id) && Panels.Any(p=>p.Id==id && Live(p)) ? id : null;
+        }
+        public int Cap = 100;
+        public LimitCause Limits;
         public bool Conflict, Dark, BlockKeys, Service, StandbyWarning;
+        internal bool Automatic, ProgramRule, Presenting;
+
+        internal string StandbyDisplay;
+        // A zero mask is a restore still awaiting confirmation, not a blackout.
+        internal Dictionary<string,PowerEvent> PowerStates;
+        internal PowerEvent PowerReason(string id)
+        {
+            PowerEvent reasons;
+            return id != null && PowerStates != null && PowerStates.TryGetValue(id,out reasons)
+                ? reasons : PowerEvent.None;
+        }
+        internal bool AwaitingWake(string id)
+        {
+            return id != null && PowerStates != null && PowerStates.ContainsKey(id) && PowerReason(id)==PowerEvent.None;
+        }
+        internal bool RestoringAttached
+        {
+            get { return Pending>0 && (PowerStates==null || Panels.Any(p=>AwaitingWake(p.Id))); }
+        }
+
+        internal bool Live(Panel p)
+        {
+            return p.Usable && (PowerStates == null || p.Id == null || !PowerStates.ContainsKey(p.Id));
+        }
 
         internal bool Same(View previous)
         {
             if (previous == null || previous.Service != Service || previous.StandbyWarning != StandbyWarning ||
-                Level != previous.Level || Status != previous.Status ||
+                Automatic != previous.Automatic || ProgramRule != previous.ProgramRule || Presenting != previous.Presenting ||
+                Limits != previous.Limits || Cap != previous.Cap || Level != previous.Level ||
+                SourceId != previous.SourceId || Status != previous.Status ||
                 Error != previous.Error || Pending != previous.Pending || Conflict != previous.Conflict ||
                 Dark != previous.Dark || BlockKeys != previous.BlockKeys || Panels.Count != previous.Panels.Count) return false;
+            if (StandbyDisplay != previous.StandbyDisplay ||
+                (PowerStates == null) != (previous.PowerStates == null)) return false;
+            if (PowerStates != null) {
+                if (PowerStates.Count != previous.PowerStates.Count) return false;
+                foreach (var entry in PowerStates) {
+                    PowerEvent reason;
+                    if (!previous.PowerStates.TryGetValue(entry.Key,out reason) || reason != entry.Value) return false;
+                }
+            }
             for (int i=0; i<Panels.Count; ++i) {
                 Panel a = Panels[i], b = previous.Panels[i];
-                if (a.Id != b.Id || a.Name != b.Name || a.Connection != b.Connection ||
+                if (a.Left!=b.Left || a.Top!=b.Top || a.Width!=b.Width || a.Height!=b.Height || a.Primary!=b.Primary ||
+                    a.Id != b.Id || a.DeviceName != b.DeviceName || a.Name != b.Name || a.Connection != b.Connection ||
                     a.BuiltIn != b.BuiltIn || a.Percent != b.Percent || a.Error != b.Error) return false;
             }
             return true;
@@ -51,7 +101,7 @@ namespace LumaPair
         sealed class Retry
         {
             internal long Due;
-            internal bool Wake, VerifyOff, Silent;
+            internal bool Wake, VerifyOff, Silent, HeldByLid, PoweredOff;
             internal int StandbyWrites;
             internal string Error;
             int failures;
@@ -80,18 +130,26 @@ namespace LumaPair
         readonly Dictionary<string,Retry> power = new Dictionary<string,Retry>();
         readonly Dictionary<string,Retry> writes = new Dictionary<string,Retry>();
         readonly Dictionary<string,int> lastTarget = new Dictionary<string,int>();
+        readonly AdaptiveSync adaptive = new AdaptiveSync();
+        readonly Transitions fades = new Transitions();
+        internal bool Animating { get { return fades.Pending; } }
         readonly Retry scan = new Retry(), holdRetry = new Retry();
         List<Panel> panels = new List<Panel>();
-        long readAt, settleUntil, lastStep;
+        long readAt, settleUntil, lastStep, stableSince;
+        int pollScale = 1;
         int lastManual = -1;
         bool held, running, first = true;
         string lastSource;
 
-        internal Controller(Devices io, HashSet<string> pending)
+        readonly Func<long> clock;
+        long Completed(long started) { return clock==null ? started : Math.Max(started,clock()); }
+
+        internal Controller(Devices io, HashSet<string> pending, Func<long> clock = null)
         {
             this.io = io;
+            this.clock = clock;
             this.pending = pending;
-            foreach (string id in pending) power[id] = new Retry { Due = 2000, VerifyOff = true };
+            foreach (string id in pending) power[id] = new Retry { Due = 2000, VerifyOff = true, HeldByLid = true };
         }
 
         internal void TopologyChanged(long now)
@@ -127,6 +185,9 @@ namespace LumaPair
             Retry attempt;
             if (!power.TryGetValue(id, out attempt) || attempt.Wake != wake)
                 power[id] = attempt = new Retry { Wake = wake };
+            // Upgrading a repeatedly self-waking display from standby to full
+            // off may recheck it once. Never probe an acknowledged D6=5 write.
+            if (attempt.Silent && mode == 5 && !attempt.PoweredOff) attempt.Silent = false;
             if (attempt.Silent || now < attempt.Due) return false;
 
             bool recorded = pending.Contains(id);
@@ -174,6 +235,7 @@ namespace LumaPair
             try { error = io.Power(id, mode); }
             catch (TimeoutException) { error = Transport.Timeout; }
             catch (Exception) { error = Transport.Failure; }
+            now=Completed(now);
             bool success = String.IsNullOrEmpty(error);
             // Preserve earlier restore records even if a repeat OFF is refused.
             bool uncertain = error == Transport.Timeout || error == Transport.Failure || error == Transport.UnconfirmedOff;
@@ -191,7 +253,7 @@ namespace LumaPair
                 // Polling an unresponsive HDMI link can itself retrigger detection.
                 if (mode == 5) {
                     attempt.Reset(0);
-                    attempt.Silent = true;
+                    attempt.PoweredOff = attempt.Silent = true;
                     return false;
                 }
                 // An accepted write alone does not prove the monitor stayed
@@ -204,10 +266,14 @@ namespace LumaPair
             return true;
         }
 
-        bool UpdatePower(Config c, State s, long now, Func<bool> stale)
+        bool UpdatePower(Config c, State s, long now, Func<bool> stale, out Dictionary<string,PowerEvent> reasons)
         {
-            if (c.Deep || !(c.Lid || c.Idle || c.Lock)) wokeEarly.Clear();
-            else if (wokeEarly.Count != 0) wokeEarly.IntersectWith(c.Blackout);
+            if (wokeEarly.Count != 0) {
+                PowerEvent enabled = (c.Lid ? PowerEvent.Lid : 0) | (c.Lock ? PowerEvent.Lock : 0) |
+                    (c.Idle ? PowerEvent.Idle : 0);
+                wokeEarly.RemoveWhere(id => !c.Blackout.Contains(id) || c.EffectiveMode(id) != 4 ||
+                    (c.PowerEvents(id) & enabled) == 0);
+            }
             bool hold = Rules.KeepAwake(c,s);
             if (held == hold) holdRetry.Reset(0);
             else if (now >= holdRetry.Due) {
@@ -215,25 +281,52 @@ namespace LumaPair
                 else holdRetry.Fail(now, "Windows не приняла запрос на предотвращение сна");
             }
 
-            bool blank = Rules.Sleeping(c,s);
-            // Losing AC releases the sleep hold, but never wakes a screen just blanked by the lid.
-            // At startup a pending restore may arrive before the first lid
-            // notification. Wait briefly for it, but never strand a desktop without a lid.
-            bool awaitingLid = s.Lid < 0 && now < 4000;
-            bool retain = Rules.Working(c,s) && c.Lid && (s.Lid == 0 || awaitingLid) && pending.Overlaps(c.Blackout);
-            bool dark = blank || retain;
-            if (!s.Online || s.Conflict) return dark;
-            foreach (string id in power.Keys.ToArray())
-                if (!pending.Contains(id) && (!blank || !c.Blackout.Contains(id))) power.Remove(id);
-            foreach (string id in pending.ToArray()) {
-                if (stale()) return dark;
-                if ((dark && c.Blackout.Contains(id)) || !External(id)) continue;
-                if (Power(id, 1, now, stale)) settleUntil = now + 1600;
+            // Resolve the entire frame before sending I/O. Ending one reason
+            // can wake screen A while lock or idle still holds screen B.
+            PowerEvent active = Rules.ActivePower(c,s);
+            int lid = s.Decision == null ? s.Lid : s.Decision.Lid;
+            bool awaitingLid = lid < 0 && now < 4000;
+            bool retain = Rules.Working(c,s) && c.Lid && (lid == 0 || awaitingLid);
+            reasons = null;
+            if (active != PowerEvent.None || (retain && pending.Count != 0)) foreach (string id in c.Blackout) {
+                if (!External(id)) continue;
+                PowerEvent mask = c.PowerEvents(id);
+                PowerEvent reason = active & mask;
+                // An unplugged monitor at another desk must not block idle dimming.
+                // Keep in-flight restores and lid/lock transitions independent of
+                // the last inventory, which Windows can change during sleep.
+                if (reason==PowerEvent.Idle && lid==1 && !s.Locked && !pending.Contains(id) &&
+                    panels.Count>0 && !panels.Any(p=>p.Id==id)) continue;
+                Retry attempt;
+                // Losing AC should retain only a panel previously put to sleep
+                // by the lid, never one blanked only by lock or idle.
+                if (retain && (mask & PowerEvent.Lid) != 0 && pending.Contains(id) &&
+                    power.TryGetValue(id,out attempt) && attempt.HeldByLid) reason |= PowerEvent.Lid;
+                if (reason == PowerEvent.None) continue;
+                if (reasons == null) reasons = new Dictionary<string,PowerEvent>();
+                reasons.Add(id,reason);
             }
-            if (blank || (retain && !awaitingLid)) foreach (string id in c.Blackout) {
-                if (stale()) break;
-                if (External(id) && (blank || pending.Contains(id)))
-                    Power(id, c.Deep ? 5 : 4, now, stale);
+            bool dark = reasons != null || (active != PowerEvent.None && c.Blackout.Count == 0);
+            if (s.Online && !s.Conflict) {
+                foreach (string id in power.Keys.ToArray())
+                    if (!pending.Contains(id) && (reasons == null || !reasons.ContainsKey(id))) power.Remove(id);
+                foreach (string id in pending.ToArray()) {
+                    if (stale()) break;
+                    if ((reasons != null && reasons.ContainsKey(id)) || !External(id)) continue;
+                    if (Power(id,1,now,stale)) settleUntil = Completed(now) + 1600;
+                }
+                if (reasons != null) foreach (var item in reasons) {
+                    if (stale()) break;
+                    if (awaitingLid && item.Value == PowerEvent.Lid) continue;
+                    Power(item.Key,c.EffectiveMode(item.Key),now,stale);
+                    Retry attempt;
+                    if (power.TryGetValue(item.Key,out attempt))
+                        attempt.HeldByLid = (item.Value & PowerEvent.Lid) != 0;
+                }
+            }
+            foreach (string id in pending) {
+                if (reasons == null) reasons = new Dictionary<string,PowerEvent>();
+                if (!reasons.ContainsKey(id)) reasons.Add(id,PowerEvent.None);
             }
             return dark;
         }
@@ -246,11 +339,14 @@ namespace LumaPair
                 lastTarget.Clear();
                 string source = c.Resolve(panels);
                 Panel chosen = panels.Find(p => p.Id == source);
-                bool missing = source != "manual" && (chosen == null || !chosen.Usable) &&
+                bool missing = source != "manual" && source != Config.Adaptive && (chosen == null || !chosen.Usable) &&
                     (source != "auto" || Config.ValidId(lastSource) || panels.Any(p => p.BuiltIn && !p.Usable));
                 if (panels.Count == 0 || missing || panels.Any(p => !p.Usable && c.Linked.Contains(p.Id))) scan.Fail(now, null);
                 else scan.Reset(now + 90000);
-                readAt = now + (chosen != null && !chosen.BuiltIn ? 3000 : 16000);
+                readAt = now + pollScale * (chosen != null && !chosen.BuiltIn ? 3000 : 16000);
+            } catch (OperationCanceledException) {
+                scan.Due = now;
+                throw;
             } catch (Exception ex) {
                 panels.Clear();
                 scan.Fail(now, ex is TimeoutException ? Transport.Timeout : Transport.Failure);
@@ -285,15 +381,25 @@ namespace LumaPair
         internal View Step(Config c, State s, long now, bool refresh, bool levelChanged, Func<bool> stale)
         {
             lastStep = now;
+            if (c.Presenting(s.UtcTicks)) s.IdleSeconds = 0;
             bool enabled = Rules.Working(c,s);
-            bool dark = UpdatePower(c, s, now, stale);
+            Dictionary<string,PowerEvent> reasons;
+            bool dark = UpdatePower(c,s,now,stale,out reasons);
             bool readable = s.Online && !s.Locked && s.Display != 0 && s.Display != 2 && s.Lid != 0;
             bool active = readable && enabled && !dark && now >= settleUntil;
+            bool follow = c.Source == Config.Adaptive;
+            if (!follow || !active) adaptive.Reset(follow || (c.Source=="manual" && c.LastSource==Config.Adaptive));
             // A user can change a detached receiver independently. Neither the
             // previous command nor the cached level is authoritative on relink.
             bool relink = active && running && c.Linked.Any(id => !lastLinked.Contains(id));
-            bool requested = first || refresh || relink;
+            bool requested = first || refresh || relink || (active && follow && !adaptive.Started);
             bool moved = active && c.Source == "manual" && lastManual != c.Manual;
+            // Stretch fallback reads only after a stable period on battery.
+            if (!active || !running || s.Supply != 0 || levelChanged || moved || refresh || relink)
+                stableSince = now;
+            int scale = s.Supply == 0 && now - stableSince >= 30000 ? 2 : 1;
+            if (pollScale > scale) readAt = Math.Min(readAt, now + 3000);
+            pollScale = scale;
             if (active && (moved || refresh || relink)) {
                 // Explicit input may retry a failed display immediately. Background
                 // retries still observe their per-display backoff.
@@ -306,33 +412,75 @@ namespace LumaPair
                 (!s.Conflict || (s.Lid == 1 && s.Display == 1));
             bool scanned = (inspect || (active && (requested || !running || now >= scan.Due))) && !stale();
             if (scanned) Scan(c, now);
-            running = active && (running || scanned);
-            string sourceId = c.Resolve(panels);
+            // The UI commits any matching workspace before the first write.
+            bool changeDesk=active && c.WorkspaceChanged(panels);
+            if (changeDesk) active = false;
+            if (!active || scanned || relink || c.FadeMs==0 || !lastLinked.SetEquals(c.Linked)) fades.Reset();
+            running = (active || changeDesk) && (running || scanned);
+            string sourceId;
+            if (follow) {
+                if (active && !stale()) {
+                    if (!adaptive.Observe(c,panels,pending,io,now,scanned,levelChanged,stale,pollScale))
+                        scan.Fail(now,null);
+                    if (adaptive.InputChanged) stableSince = now;
+                    if (adaptive.Leader != lastSource) lastTarget.Clear();
+                }
+                sourceId = adaptive.Leader ?? Config.Adaptive;
+            } else sourceId = c.Resolve(panels);
             Panel master = panels.Find(p => p.Id == sourceId);
-            if (master != null && pending.Contains(master.Id)) master = null;
-            if (active && !scanned && master != null && master.Usable && (sourceId != lastSource ||
+            if (master != null && (pending.Contains(master.Id) || (follow && !c.IsCandidate(master)))) master = null;
+            if (!follow && active && !scanned && master != null && master.Usable && (sourceId != lastSource ||
                 (master.BuiltIn && levelChanged) || now >= readAt) && !stale()) {
-                readAt = now + (master.BuiltIn ? 16000 : 3000);
+                int before = master.Percent;
                 try { master.Percent = master.BuiltIn ? io.Read(master.Id) : io.ReadExternal(master.Id); }
+                catch (OperationCanceledException) { readAt = now; throw; }
                 catch (Exception) { master.Percent = -1; }
+                if (master.Percent != before) stableSince = now;
+                readAt = now + (master.BuiltIn ? 16000 : 3000) * (master.Percent == before ? pollScale : 1);
                 if (!master.Usable) scan.Fail(now, null);
             }
             if (!stale() && (master != null || c.Source != "auto")) lastSource = sourceId;
             // A screen may return to being a target after its brightness was
             // changed while it was the source. Its previous command is stale.
-            if (master != null) lastTarget.Remove(master.Id);
+            if (master != null) { lastTarget.Remove(master.Id); fades.Drop(master.Id); }
             int level = sourceId == "manual" ? c.Manual : master != null && master.Usable ? master.Percent : -1;
+            // Temporary levels affect receivers only. Never overwrite the source
+            // or a manual override, so leaving the application can restore both.
+            int program = active && c.FollowRules ? c.ProgramLevel(s.Foreground) : -1;
+            int schedule = active && c.FollowRules && program < 0 && s.UtcTicks>0 &&
+                s.UtcTicks<=DateTime.MaxValue.Ticks ?
+                c.WeeklyLevel(new DateTime(s.UtcTicks,DateTimeKind.Utc).ToLocalTime()) : -1;
+            bool automatic = program>=0 || schedule>=0;
+            if (automatic) level = program>=0 ? program : schedule;
+            if (level<0) fades.Reset();
+            int ceiling = s.Decision == null ? Rules.Cap(c,s) : s.Decision.Cap;
             int limit = -1;
             if (active && level >= 0) foreach (var p in panels) {
                 if (stale()) break;
-                if (p.Id == sourceId || !p.Usable || !c.Linked.Contains(p.Id) || pending.Contains(p.Id)) continue;
-                int goal = Rules.Target(c, s, level, p.Id);
+                if (p.Id == sourceId || !p.Usable || !c.Linked.Contains(p.Id) || pending.Contains(p.Id)) {
+                    fades.Drop(p.Id);
+                    continue;
+                }
+                // Use the power decision for the connected inventory. A saved
+                // monitor on a different desk may still match a global rule.
+                int wanted = automatic ? c.SharedTarget(p.Id,level) : c.Requested(p.Id,level);
+                int goal = automatic ? Math.Min(wanted,ceiling) : Rules.Target(c, s, level, p.Id, dark);
                 // An offset alone is not a power, schedule, idle or timer cap.
-                if (goal >= 0 && goal < Math.Min(100, level + c.Offset(p.Id))) limit = goal;
+                if (goal >= 0 && goal < wanted) limit = goal;
                 int previous;
                 if (!Rules.CanWrite(c,p,sourceId,goal) ||
-                    (lastTarget.TryGetValue(p.Id,out previous) && previous == goal)) continue;
-                Write(p, goal, now);
+                    (lastTarget.TryGetValue(p.Id,out previous) && previous == goal)) {
+                    fades.Drop(p.Id);
+                    continue;
+                }
+                // A new cap or a hardware range takes effect at once, even in a fade.
+                int duration = schedule>=0 || p.Percent>ceiling || c.ClampLevel(p.Id,p.Percent)!=p.Percent ? 0 : c.FadeMs;
+                int step = fades.Next(p.Id,p.Percent,goal,duration,now);
+                if (step==p.Percent || (lastTarget.TryGetValue(p.Id,out previous) && previous==step)) continue;
+                int previousLevel = p.Percent;
+                Write(p, step, now);
+                if (!p.Usable) fades.Drop(p.Id);
+                if (follow) adaptive.Accept(p,previousLevel,Completed(now));
             }
             if (!stale()) {
                 lastManual = active && sourceId == "manual" ? c.Manual : -1;
@@ -356,9 +504,16 @@ namespace LumaPair
                 limit >= 0 ? "Действует ограничение яркости до " + limit + " %" :
                 !panels.Any(p => p.Usable && p.Id != sourceId && c.Linked.Contains(p.Id)) ?
                 "Отметьте экраны для синхронизации или настройте гашение." : "Синхронизация включена";
+            LimitCause limits;
+            int cap = Rules.Cap(c,s,out limits);
+            if (s.Decision != null && s.Decision.Cap != cap) { cap = s.Decision.Cap; limits = LimitCause.None; }
             return new View { Panels = panels.Select(x => x.Copy()).ToList(), Status = status, Error = issue,
+                Automatic = automatic, ProgramRule = program>=0, Presenting = c.Presenting(s.UtcTicks),
+                SourceId = master != null && master.Usable ? master.Id : null,
                 Conflict = s.Conflict, Dark = dark, BlockKeys = !active, Level = level, Pending = pending.Count,
-                StandbyWarning = wokeEarly.Count > 0 && enabled && !c.Deep };
+                Cap = cap, Limits = limits,
+                PowerStates = reasons, StandbyDisplay = wokeEarly.FirstOrDefault(),
+                StandbyWarning = wokeEarly.Count > 0 && enabled };
         }
 
         internal void Stop(bool canRestore)
@@ -373,9 +528,10 @@ namespace LumaPair
         }
     }
 
-    internal sealed class Engine : IDisposable
+    internal sealed partial class Engine : IDisposable
     {
         readonly Sensors sensors;
+        readonly Stopwatch clock = Stopwatch.StartNew();
         readonly Controller loop;
         readonly AutoResetEvent signal = new AutoResetEvent(false);
         readonly Thread thread;
@@ -383,14 +539,15 @@ namespace LumaPair
         readonly PolicyClient service = PolicyClient.Installed ? new PolicyClient() : null;
         volatile Config config;
         volatile bool stop;
-        int refresh = 1, changed, revision, topology;
+        int refresh = 1, changed, revision, topology, urgent, readingGeneration;
         ManagementEventWatcher watcher;
         internal Engine(Config c, Action<View> report)
         {
             this.report = report;
             config = c.Copy();
-            loop = new Controller(new Devices(), Prefs.Pending());
-            sensors = new Sensors(Signal);
+            var devices = new Devices { CancelRead = () => stop || readingGeneration != Volatile.Read(ref urgent) };
+            loop = new Controller(devices, Prefs.Pending(),()=>clock.ElapsedMilliseconds);
+            sensors = new Sensors(InterruptReads);
             SystemEvents.DisplaySettingsChanged += DisplayChanged;
             thread = new Thread(Run) { IsBackground = true, Name = "LumaPair" };
             thread.Start();
@@ -398,11 +555,13 @@ namespace LumaPair
 
         internal void Configure(Config c, bool scan)
         {
+            bool pause = config.Enabled && !c.Enabled;
             config = c.Copy();
             if (scan) Interlocked.Exchange(ref refresh, 1);
-            Signal();
+            if (pause) InterruptReads(); else Signal();
         }
-        void DisplayChanged(object sender, EventArgs args) { Interlocked.Exchange(ref topology,1); Signal(); }
+        void InterruptReads() { Interlocked.Increment(ref urgent); Signal(); }
+        void DisplayChanged(object sender, EventArgs args) { Interlocked.Exchange(ref topology,1); InterruptReads(); }
         internal void Refresh() { Interlocked.Exchange(ref refresh, 1); Signal(); }
         void Signal() { Interlocked.Increment(ref revision); signal.Set(); }
         static bool Conflict()
@@ -426,7 +585,6 @@ namespace LumaPair
         }
         void Run()
         {
-            var clock = Stopwatch.StartNew();
             ThreadPool.QueueUserWorkItem(delegate {
                 var subscription = Watch();
                 Interlocked.Exchange(ref watcher, subscription);
@@ -440,6 +598,7 @@ namespace LumaPair
                 while (!stop) {
                     long deadline = 0;
                     try {
+                        readingGeneration = Volatile.Read(ref urgent);
                         int rev = Volatile.Read(ref revision);
                         long now = clock.ElapsedMilliseconds;
                         bool scan = Interlocked.Exchange(ref refresh,0) != 0;
@@ -457,10 +616,19 @@ namespace LumaPair
                         var state = new State { Local=sensors.Local, Locked=sensors.Locked, Display=sensors.Display,
                             Suspended=sensors.Suspended, Supply=sensors.Supply, Hour=DateTime.Now.Hour, UtcTicks=DateTime.UtcNow.Ticks,
                             IdleSeconds=sensors.IdleSeconds, Lid=sensors.Lid, Conflict=conflict };
+                        if (snapshot.WatchPrograms && state.Online && !state.Locked && state.Display==1 && state.Lid!=0)
+                            state.Foreground = ActiveProgram.Read();
+                        if (snapshot.Presenting(state.UtcTicks)) {
+                            state.IdleSeconds=0;
+                            deadline=snapshot.PresentationEnd;
+                        }
                         bool connected = service != null && service.Apply(snapshot,state,now);
-                        if (snapshot.TimerEnd > state.UtcTicks) deadline = snapshot.TimerEnd;
+                        if (snapshot.TimerEnd > state.UtcTicks && (deadline==0 || snapshot.TimerEnd<deadline)) deadline = snapshot.TimerEnd;
                         var view = loop.Step(snapshot, state, now, scan, level, () => stop || rev != Volatile.Read(ref revision));
+                        if (!snapshot.Enabled || !state.Online || state.Locked || state.Lid == 0 ||
+                            state.Display == 0 || state.Display == 2 || view.Dark || conflict) Transport.StopReader();
                         view.Service = connected;
+                        CompleteProbe(view,state,rev);
                         if (rev != Volatile.Read(ref revision)) {
                             if (scan) Interlocked.Exchange(ref refresh,1);
                             if (level) Interlocked.Exchange(ref changed,1);
@@ -469,22 +637,33 @@ namespace LumaPair
                             previous = view;
                             shown = snapshot;
                         }
+                    } catch (OperationCanceledException) {
+                        // A lid or display event invalidates the current read. Preserve
+                        // the previous inventory and process the pending signal now.
+                        Interlocked.Exchange(ref refresh,1);
+                        CompleteProbe(null,null,-1);
+                        continue;
                     } catch (Exception) {
+                        CompleteProbe(null,null,-1);
                         if (!stop) report(new View { Panels = new List<Panel>(), Level = -1,
                             Error = "Ошибка доступа к экранам. Нажмите «Обновить»." });
                     }
                     Config current = config;
                     int wait = current.Enabled && !conflict ?
-                        (current.Idle || current.DimIdle || Config.ValidId(current.Source) ? 1000 : 2000) : 5000;
+                        (current.Idle || current.DimIdle || current.WatchPrograms || current.Source == Config.Adaptive ||
+                        Config.ValidId(current.Source) ? 1000 : 2000) : 5000;
+                    if (loop.Animating) wait=Math.Min(wait,140);
                     // A timer can expire during device I/O. Recompute immediately
                     // in that case, or let Configure wake us sooner on cancellation.
                     if (deadline > 0) {
                         long remaining = Math.Max(0L, deadline - DateTime.UtcNow.Ticks);
                         wait = (int)Math.Min(wait, (remaining + TimeSpan.TicksPerMillisecond - 1) / TimeSpan.TicksPerMillisecond);
                     }
-                    if (signal.WaitOne(wait)) for (int i=0; !stop && i<5 && signal.WaitOne(140); ++i) { }
+                    if (signal.WaitOne(wait)) for (int i=0; !stop && i<5 &&
+                        readingGeneration == Volatile.Read(ref urgent) && signal.WaitOne(140); ++i) { }
                 }
             } finally {
+                Transport.StopReader();
                 if (service != null) service.Dispose();
                 try { loop.Stop(sensors.Local && !sensors.Suspended && !Conflict()); } catch { }
                 Unwatch();

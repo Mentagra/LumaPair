@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace LumaPair
 {
@@ -42,8 +44,93 @@ namespace LumaPair
             return Transport.ConfirmWake(() => states[i++], delay => {});
         }
 
+        sealed class Pipe : Transport.IChannel
+        {
+            internal Func<string, Task<string>> Reply;
+            internal Action Closed;
+            public Task<string> Request(string command) { return Reply(command); }
+            public void Dispose() { Closed(); }
+        }
+
+        static void ReaderTests(Action<bool,string> expect)
+        {
+            string a = new string('1', 64), bad = new string('2', 64), b = new string('3', 64);
+            var inventory = new List<Panel> {
+                new Panel { Id = a, Percent = -1, Name = "Left", Left = -1920 },
+                new Panel { Id = bad, Percent = -1 },
+                new Panel { Id = b, Percent = -1, Primary = true },
+                new Panel { Id = new string('4',64), BuiltIn = true, Percent = 52 },
+                new Panel { Id = new string('5',64), Error = "Ambiguous", Percent = -1 }
+            };
+            int opened = 0, closed = 0, reads = 0;
+            bool hang = true, wrong = false, cancel = false, stale = false;
+            var blocked = new TaskCompletionSource<string>();
+            Func<string, Task<string>> reply = command => {
+                ++reads;
+                if (command == "inventory") return Task.FromResult("LP2." + Transport.Encode(inventory));
+                if (command == "external " + a) return blocked.Task;
+                string id = command.Substring("inspect ".Length);
+                if (id == bad && hang) throw new TimeoutException();
+                if (id == bad && cancel) { stale = true; return blocked.Task; }
+                var result = new Panel { Id = id == bad && wrong ? a : id, Percent = id == a ? 42 : 65 };
+                return Task.FromResult("LP2." + Transport.Encode(new List<Panel> { result }));
+            };
+            var reader = new Transport.Reader(() => {
+                ++opened;
+                return new Pipe { Reply = reply, Closed = () => ++closed };
+            });
+            try {
+                var panels = reader.Scan(() => false);
+                expect(panels.Count == 5 && panels[0].Percent == 42 && panels[0].Name == "Left" &&
+                    panels[0].Left == -1920 && panels[2].Primary && panels[2].Percent == 65 &&
+                    !panels[1].Usable && panels[1].Error == Transport.Timeout,
+                    "a stalled DDC panel does not lose either neighbour or the desktop map");
+                expect(opened == 2 && closed == 1 && reads == 4 && panels[3].Percent == 52 &&
+                    panels[4].Error == "Ambiguous", "only external unambiguous panels are read separately");
+                hang = false;
+                panels = reader.Scan(null);
+                expect(opened == 2 && reads == 8 && panels[1].Usable,
+                    "the next inventory reuses the replacement and recovers the failed display");
+                wrong = true;
+                panels = reader.Scan(null);
+                expect(!panels[1].Usable && panels[1].Error == Transport.Failure && panels[2].Usable,
+                    "a reply for a different monitor cannot populate this panel");
+                bool timedOut = false;
+                try { reader.Ask("external " + a, 5, null); }
+                catch (TimeoutException) { timedOut = true; }
+                expect(timedOut && opened == closed, "drop a blocked channel at its deadline");
+                cancel = true;
+                int before = reads;
+                bool cancelled = false;
+                try { reader.Scan(() => stale); }
+                catch (OperationCanceledException) { cancelled = true; }
+                expect(cancelled && opened == closed && reads == before + 3,
+                    "a lid event aborts the whole scan and skips all subsequent reads");
+                blocked.SetResult("LP2.99");
+                wrong = cancel = stale = false;
+                panels = reader.Scan(() => stale);
+                expect(panels[0].Percent == 42 && panels[1].Usable && opened == closed + 1,
+                    "discard a late reply instead of applying it to the next request");
+                reader.Stop();
+                reader.Stop();
+                expect(opened == closed, "pause releases the reusable reader exactly once");
+                int previous = opened;
+                cancelled = false;
+                try { reader.Scan(() => true); }
+                catch (OperationCanceledException) { cancelled = true; }
+                expect(cancelled && opened == previous, "no process for an already superseded scan");
+                before = reads;
+                cancelled = false;
+                try { reader.Scan(() => opened != previous); }
+                catch (OperationCanceledException) { cancelled = true; }
+                expect(cancelled && reads == before && opened == closed,
+                    "lid closing during process startup prevents the first request");
+            } finally { reader.Stop(); }
+        }
+
         internal static void Run(Action<bool, string> expect)
         {
+            ReaderTests(expect);
             expect(Wake(1,1,1), "stable monitor power after wake");
             expect(Wake(1,-1,1), "one transient DDC gap does not lose the first confirmation");
             expect(Wake(-1,-1,1,-1,1), "delayed HDMI power response");

@@ -20,6 +20,22 @@ The default tests simulate shortcut registration, conflicts, rollback and Window
 
 По умолчанию тесты имитируют регистрацию сочетаний, конфликты, отмену регистрации и ошибку Windows 1459. Для этого не нужен интерактивный рабочий стол. В интерактивном сеансе Windows параметр `-TestNativeKeys` дополнительно проверяет регистрацию и освобождение шести сочетаний два раза. Тест не нажимает клавиши.
 
+## Desktop controls · Управление экранами
+
+The tray, shortcuts and theme run in the user session. [TrayPanel.cs](../src/UI/TrayPanel.cs) routes commands through the existing controller. An individual adjustment is temporary. The profile retains the previous source. [WheelInput.cs](../src/UI/WheelInput.cs) checks the current tray icon bounds or an explicit list of eligible desktop displays. Windows desktop names only select the target on the current desktop. The isolated worker still verifies the display ID before any write.
+
+Трей, горячие клавиши и темы работают в сеансе пользователя. [TrayPanel.cs](../src/UI/TrayPanel.cs) передаёт команды общему контроллеру. Отдельные уровни действуют временно, прежний источник сохраняется в профиле. [WheelInput.cs](../src/UI/WheelInput.cs) проверяет границы значка или список доступных экранов. Имена экранов Windows нужны только для выбора на текущем рабочем столе. Перед записью отдельный процесс проверяет идентификатор устройства.
+
+## Display and profile tests · Проверки экранов и профилей
+
+[AdaptiveSync](../src/Automation/AdaptiveSync.cs) tracks linked displays. The controller starts its feedback delay when a write finishes. [Power tests](../tests/PowerTests.cs) exercise all seven event masks with local and service decisions. [Map tests](../tests/MapTests.cs) cover negative coordinates, overlapping displays, interrupted probes and brightness explanations. [Profile tests](../tests/ProfileTests.cs) check the JSON format, service limits, rollback and release URL validation. Automated tests use simulated devices and make no update requests.
+
+[AdaptiveSync](../src/Automation/AdaptiveSync.cs) следит за выбранными экранами. Контроллер отсчитывает задержку для повторных показаний с момента завершения записи. [Проверки питания](../tests/PowerTests.cs) охватывают семь сочетаний событий со службой и без неё. [Тесты карты](../tests/MapTests.cs) проверяют отрицательные координаты, перекрытие экранов, прерывание диагностики и расчёт яркости. [Тесты профилей](../tests/ProfileTests.cs) проверяют формат JSON, ограничения службы, откат и адреса выпусков. Автотесты имитируют устройства и не запрашивают обновления.
+
+[Workspace tests](../tests/WorkspaceTests.cs) check display matching and group membership. [Schedule tests](../tests/ScheduleTests.cs) cover overnight intervals. [Scene tests](../tests/SceneTests.cs) check brightness priorities and transitions. [Monitor control tests](../tests/MonitorControlTests.cs) simulate capability reports and command replies.
+
+[Тесты рабочих мест](../tests/WorkspaceTests.cs) проверяют распознавание экранов и состав групп. [Тесты расписания](../tests/ScheduleTests.cs) охватывают переход через полночь. [Тесты автоматизации](../tests/SceneTests.cs) проверяют приоритеты правил яркости и плавные переходы. [Тесты управления монитором](../tests/MonitorControlTests.cs) имитируют список доступных функций и ответы на команды.
+
 ## Layout · Структура
 
 | Path | Purpose | Назначение |
@@ -33,17 +49,18 @@ The default tests simulate shortcut registration, conflicts, rollback and Window
 | [tests](../tests) | Rules, controller, device and UI tests | Проверки правил, контроллера, устройств и интерфейса |
 | [Installer](../Installer) | Machine-wide MSI, optional service and upgrades | Установка для всех пользователей, выбор службы и обновление |
 | [.github/workflows](../.github/workflows) | Windows build, tests and releases | Сборка, тесты и выпуск для Windows |
+| [site](../site/README.md) | Bilingual website and Pages checks | Двуязычный сайт и проверки Pages |
 | [locales](../locales) | Embedded UTF-8 translations | Встроенные переводы в UTF-8 |
 
 ## Windows service · Служба Windows
 
 The [MSI](../Installer/Build-Msi.ps1) installs one executable in Program Files. In unattended mode use `INSTALLSERVICE=1` to opt in or `INSTALLSERVICE=0` to opt out. Omitting the property keeps the previous machine setting on upgrade. Fresh installs default to the app alone. Windows Installer handles service start, stop, rollback and deletion. [Per-user installations require a separate migration](https://learn.microsoft.com/en-us/windows/win32/msi/major-upgrades). The MSI runs `--migrate` in the signed-in account after the machine transaction. The app retries this step when launched, including after a quiet install.
 
-The service runs as LocalService. It evaluates the lid, sleep prevention, lock, idle and brightness rules. The session agent sends an updated profile over a local named pipe and stays the only process controlling the displays. The service checks the active console session. The agent checks the server process ID against the Service Control Manager. A lost connection switches the agent to the same local rules until it can send a fresh snapshot.
+The service runs as LocalService. It evaluates the lid, sleep prevention, lock, idle and brightness rules. The session agent sends rule updates over a local named pipe and controls the displays. It handles app profiles, workspaces and weekly schedules locally. The service checks the active console session. The agent checks the server process ID against the Service Control Manager. A lost connection switches the agent to the same local rules until it can send a fresh snapshot.
 
 [Установщик](../Installer/Build-Msi.ps1) помещает один EXE в Program Files. Для тихой установки со службой задайте `INSTALLSERVICE=1`, без неё — `INSTALLSERVICE=0`. Без параметра обновление сохраняет предыдущий выбор, а первая установка проходит без службы. Windows Installer управляет запуском, остановкой, откатом и удалением службы. Для [перехода с установки в профиль](https://learn.microsoft.com/en-us/windows/win32/msi/major-upgrades) MSI запускает `--migrate` с правами пользователя после успешной установки. Приложение повторяет проверку при первом запуске, в том числе после тихого обновления.
 
-Служба работает от LocalService и рассчитывает правила гашения, предотвращения сна и ограничения яркости. Агент в сеансе Windows передаёт обновления через локальный именованный канал. Только он отправляет команды экранам. Служба проверяет номер активного сеанса, а агент сверяет процесс службы с диспетчером служб Windows. При разрыве связи агент применяет те же правила локально и повторяет передачу после подключения.
+Служба работает от LocalService и рассчитывает правила гашения, предотвращения сна и ограничения яркости. Агент в сеансе Windows передаёт обновления через локальный именованный канал. Агент управляет экранами и сам обрабатывает профили приложений, рабочие места и недельное расписание. Служба проверяет номер активного сеанса, а агент сверяет процесс службы с диспетчером служб Windows. При разрыве связи агент применяет те же правила локально и повторяет передачу после подключения.
 
 ## Localization · Локализация
 
@@ -59,11 +76,11 @@ The [Windows workflow](../.github/workflows/windows.yml) runs [Build.ps1](../Bui
 
 For a new version, update `Program.cs`, `app.manifest`, `Build.ps1` and `Build-Msi.ps1`. Generate a new ProductCode in the MSI and `LegacyUpgrade.Current`, retain UpgradeCode and ComponentCode, and update the changelog. Package identifiers and timestamps vary, so verify checksums against the same build.
 
-Update [release notes](release.md) and the versioned links in both READMEs and guides. In **Actions → Windows → Run workflow**, select `main`. An empty `release_tag` builds and tests only. To publish, enter the exact version with a leading `v`. Publication checks the tag, current branch tip and hashes, then uploads the MSI, EXE and checksums from that run.
+Update [release notes](release.md), the [version badge](images/version.svg) and the versioned links in both READMEs, guides and [security instructions](../SECURITY.md). In **Actions → Windows → Run workflow**, select `main`. An empty `release_tag` builds and tests only. To publish, enter the exact version with a leading `v`. Publication checks the tag, current branch tip and hashes, then uploads the MSI, EXE and checksums from that run.
 
 Для новой версии синхронизируйте номера в `Program.cs`, `app.manifest`, `Build.ps1` и `Build-Msi.ps1`. Смените ProductCode в MSI и `LegacyUpgrade.Current`. Сохраните UpgradeCode и ComponentCode. Обновите историю версий. Контрольные суммы относятся к конкретной сборке, поскольку идентификатор пакета и время сборки меняются.
 
-Обновите [описание выпуска](release.md) и ссылки с номером версии в обоих README и руководствах. В **Actions → Windows → Run workflow** выберите `main`. Пустое поле `release_tag` запускает только сборку и тесты. Для выпуска укажите точную версию с буквой `v` в начале. После проверки тега, текущего коммита и контрольных сумм GitHub опубликует MSI, EXE и список сумм из этой сборки.
+Обновите [описание выпуска](release.md), [значок версии](images/version.svg) и ссылки на выпуск в обоих README, руководствах и [инструкциях по проверке файлов](../SECURITY.md). В **Actions → Windows → Run workflow** выберите `main`. Пустое поле `release_tag` запускает только сборку и тесты. Для выпуска укажите точную версию с буквой `v` в начале. После проверки тега, текущего коммита и контрольных сумм GitHub опубликует MSI, EXE и список сумм из этой сборки.
 
 ## Download counts · Статистика загрузок
 

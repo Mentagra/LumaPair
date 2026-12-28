@@ -33,6 +33,21 @@ try {
     $properties = @{}
     Read-InstallerTable Property Property,Value | ForEach-Object { $properties[$_.Property] = $_.Value }
     $version = $properties.ProductVersion
+    $upgrades = @(Read-InstallerTable Upgrade UpgradeCode,VersionMin,VersionMax,Attributes,ActionProperty)
+    $prior = $upgrades | Where-Object ActionProperty -eq 'OLDERVERSION'
+    $later = $upgrades | Where-Object ActionProperty -eq 'NEWERVERSION'
+    Assert-Installer ($properties.ProductCode -ne '{81639320-02E4-4A12-88E1-04E2F83F71C5}' -and
+        $properties.ProductCode -ne '{588CC36C-8D8E-4D3B-A592-593566A710D0}' -and
+        $properties.ProductCode -ne '{1220177E-7655-4D30-9E0D-E710F66103C4}' -and
+        $properties.ProductCode -ne '{91B2B9DB-FE2B-4A11-9C51-A8875D0D914A}' -and
+        $properties.UpgradeCode -eq '{6E7575D9-C20F-4D0A-B6C2-793E102EE1E5}' -and
+        $prior.UpgradeCode -eq $properties.UpgradeCode -and [version]$prior.VersionMin -lt [version]'1.2.2' -and
+        [version]'1.4.0' -lt [version]$prior.VersionMax -and
+        [version]'1.4.1' -lt [version]$prior.VersionMax -and
+        [version]'1.3.0' -lt [version]$prior.VersionMax -and $prior.VersionMax -eq $version -and
+        $prior.Attributes -eq '0') 'Previous machine-wide versions are in the major upgrade range'
+    Assert-Installer ($later.UpgradeCode -eq $properties.UpgradeCode -and $later.VersionMin -eq $version -and
+        $later.Attributes -eq '2') 'detect a newer release without removing it'
     $legacy = [IO.File]::ReadAllText((Join-Path $PSScriptRoot '..\src\App\LegacyUpgrade.cs'))
     $program = [IO.File]::ReadAllText((Join-Path $PSScriptRoot '..\src\App\Program.cs'))
     $application = Read-InstallerTable Component Component,ComponentId,KeyPath | Where-Object Component -eq 'Application'

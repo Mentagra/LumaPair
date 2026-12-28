@@ -141,6 +141,11 @@ namespace LumaPair
             Expect(c.DimIdle && !c.Idle, "idle dimming is independent of blanking");
 
             var timer = buttons.Single(b=>Object.Equals(b.Content,"Запустить"));
+            var presentation = ui.Get<Button>("PresentationButton");
+            presentation.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Expect(c.Presenting(DateTime.UtcNow.Ticks) && c.TimerEnd==0,"presentation leaves the brightness timer alone");
+            presentation.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Expect(!c.Presenting(DateTime.UtcNow.Ticks) && c.TimerEnd==0,"cancel presentation independently");
             var minutes = fields.Single(b=>AutomationProperties.GetName(b)=="Длительность таймера");
             var cap = fields.Single(b=>AutomationProperties.GetName(b)=="Предел яркости по таймеру");
             minutes.SelectedItem = "30 мин";
@@ -362,8 +367,15 @@ namespace LumaPair
                 PolicyTests.Run(Expect);
                 LegacyUpgradeTests.Run(Expect);
                 ControllerTests.Run(Expect);
+                AdaptiveTests.Run(Expect);
                 DisplaysTests.Run(Expect);
+                ProbeTests.Run(Expect);
+                MonitorControlTests.Run(Expect);
+                WorkspaceTests.Run(Expect);
+                ScheduleTests.Run(Expect);
+                SceneTests.Run(Expect);
                 HotkeyTests.Run(Expect);
+                WheelTests.Run(Expect);
                 if (args.Length==2 && args[1]=="--native-keys") HotkeyTests.Native(Expect);
                 string builtIn = new string('A',64), desk = new string('B',64);
                 var view = new View {
@@ -377,9 +389,15 @@ namespace LumaPair
                 Expect(decoded[0].BuiltIn && decoded[0].Name=="Встроенный экран" && decoded[1].Id==desk,"wire format");
                 Expect(!Config.ValidId("not an id") && !Config.ValidId(desk + " ") && !Config.ValidId(desk + "\n"),"strict device input");
                 Languages(args[0],view);
+                TrayTests(args[0],decoded);
+                MapTests(args[0],decoded);
+                Themes(args[0],view);
+                CalibrationTests(args[0],view);
+                PowerSettings(args[0],view);
                 Desktop(args[0],decoded[1]);
                 ButtonLayout(decoded);
                 ModeShortcuts(decoded);
+                ShortcutChanges(decoded);
                 Modes(args[0],decoded);
                 Actions(args[0],decoded);
                 var c = new Config { Enabled=true, Lid=true, Lock=true, Night=true, Hold=true };
@@ -388,6 +406,7 @@ namespace LumaPair
                 var ui = new Interface(c,true,b=>{},b=>true,delegate{});
                 ui.Render(view);
                 string folder = args[0];
+                ProfileTests(folder);
                 Capture(ui,folder,"Screens",802,697,"screens");
                 Capture(ui,folder,"Events",802,697,"events");
                 Capture(ui,folder,"App",802,697,"settings");
