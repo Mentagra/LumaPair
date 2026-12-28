@@ -44,7 +44,7 @@ p{color:var(--muted)}
 .button:hover{transform:translateY(-2px);box-shadow:0 8px 22px #5338bd26}
 .primary:hover{color:white;background:#4e37b5}
 .meta,.hint,footer,.report small{font-size:14px;color:#68657b}
-.meta{gap:11px}
+.meta{flex-wrap:wrap;gap:3px 11px}
 .meta a:hover,.more:hover,footer a:not(.brand):hover{text-decoration:underline}
 .demo{--light:.96;position:relative;isolation:isolate}
 .demo:before{content:"";position:absolute;inset:-28% -4% -15% -20%;z-index:-1;background:radial-gradient(ellipse at 67% 42%,#ffb56a75,transparent 49%),radial-gradient(ellipse at 48% 62%,#b69afb85,transparent 56%);pointer-events:none}
@@ -114,6 +114,14 @@ ol li:before{content:counter(step);content:counter(step) / "";display:grid;place
 h3{margin:0 0 24px;font-size:25px;letter-spacing:-.04em}
 .report p{margin:6px 0 17px;font-size:15px}
 .report small{display:block;margin-top:10px;font-size:13px}
+#guides{display:grid;grid-template-columns:37% 55%;align-items:start;justify-content:space-between;border-bottom:1px solid var(--border)}
+#guides ul{list-style:none;padding:0}
+#guides li+li{border-top:1px solid var(--border)}
+#guides li a{display:flex;align-items:center;gap:16px;padding:18px 0;line-height:1.35;font-size:clamp(16px,1.55vw,20px);font-weight:590}
+#guides li:first-child a{padding-top:3px}
+#guides li:last-child a{padding-bottom:3px}
+#guides svg{box-sizing:content-box;padding:8px;color:#9c400b;background:#fff0e3;border-radius:12px}
+#guides li a:hover svg{color:white;background:var(--purple)}
 #faq{align-items:start;grid-template-columns:33% 63%}
 .questions{min-width:0}
 details{border-top:1px solid var(--border)}
@@ -168,7 +176,7 @@ footer span:not(.brand span){margin-right:auto}
   .benefits{display:grid;grid-template-columns:1fr 1fr;padding:22px 4%;gap:20px}
   .benefits li{font-size:15px}
   .block{padding-block:56px}
-  .explore,.columns,#faq{grid-template-columns:100%;gap:28px}
+  .explore,.columns,#faq,#guides{grid-template-columns:100%;gap:28px}
   .block.automation{grid-template-columns:100%;gap:28px}
   .automation .preview{grid-area:auto}
   .explore{margin-top:20px}
@@ -220,6 +228,7 @@ footer span:not(.brand span){margin-right:auto}
   footer span:not(.brand span){order:2;width:100%}
 }
 @media(max-width:410px){
+  .meta{column-gap:6px;font-size:12px}
   .button{padding:11px 10px;font-size:13px}
   .button svg,#lid svg{display:none}
   .choices button{gap:6px;padding:10px 7px}
