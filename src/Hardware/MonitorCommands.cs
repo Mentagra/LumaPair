@@ -13,8 +13,13 @@ namespace LumaPair
     internal sealed class MonitorFeatures
     {
         internal const byte Contrast = 0x12, Volume = 0x62, Input = 0x60;
+        internal const byte Preset = 0x14, Red = 0x16, Green = 0x18, Blue = 0x1a;
         internal bool HasContrast, HasVolume;
         internal int Ports;
+        internal bool HasPreset, HasPower;
+        int gains;
+        bool ambiguousRgb;
+        internal bool HasRgb { get { return gains==7 && !ambiguousRgb; } }
 
         internal static int Port(int value) { return value >= 15 && value <= 18 ? 1 << (value-15) : 0; }
         internal static string Name(int code)
@@ -73,6 +78,27 @@ namespace LumaPair
                 }
                 if (feature==Contrast && list==null) f.HasContrast=true;
                 if (feature==Volume && list==null) f.HasVolume=true;
+                if (feature==0xd6) f.HasPower=true;
+                if (feature==Preset) {
+                    if (f.HasPreset) f.ambiguousRgb=true;
+                    f.HasPreset=true;
+                    if (list!=null) {
+                        var modes=list.Split((char[])null,StringSplitOptions.RemoveEmptyEntries);
+                        if (modes.Length==0) f.ambiguousRgb=true;
+                        foreach (string mode in modes) {
+                            byte parsed;
+                            if (mode.Length!=2 || !Byte.TryParse(mode,NumberStyles.AllowHexSpecifier,
+                                CultureInfo.InvariantCulture,out parsed)) f.ambiguousRgb=true;
+                        }
+                    }
+                }
+                int gain=feature==Red ? 1 : feature==Green ? 2 : feature==Blue ? 4 : 0;
+                if (gain!=0) {
+                    // Never infer continuous gain support from preset values or an
+                    // ambiguous declaration. Unrelated controls remain usable.
+                    if (list!=null || (f.gains & gain)!=0) f.ambiguousRgb=true;
+                    f.gains |= gain;
+                }
                 if (feature!=Input) continue;
                 if (inputSeen) return none;
                 inputSeen=true;
@@ -93,6 +119,7 @@ namespace LumaPair
     {
         internal int Contrast=-1, ContrastMax, Volume=-1, VolumeMax, Input=-1, Ports;
         internal bool Confirmed;
+        internal RgbLevels Rgb;
         internal bool CanSwitch { get { return (Ports & MonitorFeatures.Port(Input))!=0 && (Ports & (Ports-1))!=0; } }
 
         internal static bool Level(byte code, int raw, int max)
@@ -104,6 +131,7 @@ namespace LumaPair
 
         internal string Encode()
         {
+            if (Rgb!=null) return (Confirmed ? "rgb1." : "rgb0.")+Rgb.Encode();
             using (var stream=new MemoryStream())
             using (var writer=new BinaryWriter(stream)) {
                 foreach (int n in new[]{Contrast,ContrastMax,Volume,VolumeMax,Input,Ports}) writer.Write(n);
@@ -114,6 +142,11 @@ namespace LumaPair
 
         internal static MonitorReply Decode(string payload)
         {
+            if (payload.StartsWith("rgb0.",StringComparison.Ordinal) || payload.StartsWith("rgb1.",StringComparison.Ordinal)) {
+                var levels=RgbLevels.Parse(payload.Substring(5));
+                if (levels==null) throw new InvalidDataException();
+                return new MonitorReply { Rgb=levels, Confirmed=payload[3]=='1' };
+            }
             byte[] bytes=Convert.FromBase64String(payload);
             if (bytes.Length!=25 || bytes[24]>1) throw new InvalidDataException();
             using (var br=new BinaryReader(new MemoryStream(bytes))) {
@@ -129,7 +162,7 @@ namespace LumaPair
         }
     }
 
-    internal sealed class MonitorCommand
+    internal sealed partial class MonitorCommand
     {
         internal readonly byte Code;
         internal readonly int Previous, Maximum, Target;
@@ -164,12 +197,17 @@ namespace LumaPair
 
         internal string Arguments()
         {
+            if (this==ReadRgb) return "rgb";
+            if (TargetRgb!=null) return (RestoringRgb ? "rgb-restore " : "rgb ")+ExpectedRgb.Encode()+" "+TargetRgb.Encode();
             return String.Format(CultureInfo.InvariantCulture,"{0} {1} {2} {3} {4}",
                 Code==MonitorFeatures.Input?"switch":"control",Code,Previous,Maximum,Target);
         }
 
         internal static MonitorCommand Parse(string[] args)
         {
+            if (args.Length==4 && args[3]=="rgb") return ReadRgb;
+            if (args.Length==6 && (args[3]=="rgb" || args[3]=="rgb-restore"))
+                return WriteRgb(RgbLevels.Parse(args[4]),RgbLevels.Parse(args[5]),args[3]=="rgb-restore");
             if (args.Length!=8 || (args[3]!="control" && args[3]!="switch")) return null;
             int[] n=new int[4];
             for (int i=0;i<n.Length;++i)
@@ -193,6 +231,8 @@ namespace LumaPair
             if (!awake() || !present()) return null;
             var support=MonitorFeatures.Parse(capabilities());
             if (!present()) return null;
+            if (this==ReadRgb || TargetRgb!=null)
+                return new RgbTransaction(support,read,write,present,pause).Run(ExpectedRgb,TargetRgb,RestoringRgb);
             var result=new MonitorReply();
             foreach (byte feature in new[] { MonitorFeatures.Contrast,MonitorFeatures.Volume,MonitorFeatures.Input }) {
                 if ((feature==MonitorFeatures.Contrast && !support.HasContrast) ||

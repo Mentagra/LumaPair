@@ -363,3 +363,71 @@ S362	Choose a unique name. Maximum 16 entries.
 S363	Disabled
 S364	Turn on
 S365	Turn off
+S366	RGB balance
+S367	Reference screen
+S368	Adjusted screen
+S369	Match the white and gray patches by eye. Only the adjusted screen changes.
+S370	Use SDR and turn off Night light on both screens before comparing.
+S371	Choose a different screen in extended desktop mode.
+S372	No RGB controls available. Check DDC/CI and the monitor’s custom color mode.
+S373	Red
+S374	Green
+S375	Blue
+S376	Neutral
+S377	Warm
+S378	Cool
+S379	Warmer
+S380	Cooler
+S381	More green
+S382	More magenta
+S383	Saved balance
+S384	Original RGB
+S385	Preview for 20 seconds
+S386	Keep changes
+S387	Revert
+S388	Reverting…
+S389	Revert in
+S390	RGB balance saved for this monitor.
+S391	Preview ended. Previous values restored.
+S392	Check the monitor. Could not confirm the previous RGB values.
+S393	The monitor settings changed. Refresh before trying again.
+S394	A previous preview was interrupted. Check the values or restore the previous RGB settings.
+S395	Previous RGB
+S396	Choose a preset or adjust the channels. Preview changes before saving.
+S397	Fine tune
+S398	Compare colors
+S399	Preview unavailable. Enable LumaPair and wake both screens.
+S400	These values are stored on this PC and never applied automatically.
+S401	Keep the screen on until the preview ends.
+S402	Preview not applied. Select a custom RGB mode in the monitor menu and click Refresh.
+S403	RGB balance changes the monitor’s own settings. Match by eye or use a colorimeter for precise results.
+S404	Phone camera
+S405	Eyedropper
+S406	ICC profiles
+S407	Create QR code
+S408	End session
+S409	Use trusted Wi-Fi only. Local HTTP is unencrypted. Only six RGB values are sent.
+S410	Scan the QR code and open the link. Photograph both gray squares together. Click a frame to return here. Session duration is 10 minutes.
+S411	No local connection. Check Wi-Fi and start a new session.
+S412	Color difference
+S413	Before
+S414	After
+S415	Review the RGB suggestion on this PC before previewing.
+S416	Preview for 45 seconds
+S417	Take a new photo of the same patches now.
+S418	No clear improvement. Reverting.
+S419	Closer match. Keep the result if it looks right.
+S420	No adjustment needed at this precision.
+S421	Retake the photo. Check the lighting and include both frames.
+S422	Pick reference
+S423	Pick target
+S424	Move the pointer to the selected screen. Sampling in
+S425	Digital pixels only. The eyedropper cannot measure the light from a display.
+S426	White point
+S427	ICC estimate only. Profiles may not reflect current monitor settings.
+S428	Use ICC estimate
+S429	Insufficient profile data for a correction.
+S430	Relative RGB differences are approximate. Lower is better.
+S431	New comparison
+S432	Start the phone session again if the page expires.
+S433	Fit both colored frames in one photo. The phone finds the centers automatically.

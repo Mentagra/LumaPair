@@ -363,3 +363,71 @@ S362	Escolha um nome exclusivo. Máximo de 16 itens.
 S363	Desativado
 S364	Ativar
 S365	Desativar
+S366	Equilíbrio RGB
+S367	Tela de referência
+S368	Tela a ajustar
+S369	Compare as áreas brancas e cinzas a olho nu e ajuste os tons. Só a tela em ajuste será alterada.
+S370	Antes de comparar, ative o modo SDR e desative a luz noturna nas duas telas.
+S371	Escolha outra tela no modo de área de trabalho estendida.
+S372	Controles RGB indisponíveis. Verifique o DDC/CI e o modo de cor personalizado no menu do monitor.
+S373	Vermelho
+S374	Verde
+S375	Azul
+S376	Neutro
+S377	Quente
+S378	Frio
+S379	Mais quente
+S380	Mais frio
+S381	Mais verde
+S382	Mais magenta
+S383	Equilíbrio salvo
+S384	RGB original
+S385	Prévia de 20 segundos
+S386	Manter alterações
+S387	Reverter
+S388	Revertendo…
+S389	Reversão em
+S390	O equilíbrio RGB foi salvo para este monitor.
+S391	Prévia encerrada. Os valores anteriores foram restaurados.
+S392	Verifique o monitor. Não foi possível confirmar os valores RGB anteriores.
+S393	As configurações do monitor mudaram. Atualize os dados e tente novamente.
+S394	Uma prévia anterior foi interrompida. Verifique os valores ou restaure as configurações RGB anteriores.
+S395	RGB anterior
+S396	Escolha uma predefinição ou ajuste os canais. Confira a prévia antes de salvar.
+S397	Ajuste fino
+S398	Comparar cores
+S399	Prévia indisponível. Ative o LumaPair e tire as duas telas do modo de espera.
+S400	Esses valores ficam salvos neste computador e só são aplicados manualmente.
+S401	Mantenha a tela ligada até a prévia terminar.
+S402	A prévia não foi aplicada. Selecione um modo RGB personalizado no menu do monitor e clique em Atualizar.
+S403	O equilíbrio RGB altera as configurações do próprio monitor. Ajuste as cores a olho nu ou use um colorímetro para obter resultados mais precisos.
+S404	Câmera do celular
+S405	Conta-gotas
+S406	Perfis ICC
+S407	Criar código QR
+S408	Encerrar sessão
+S409	Use apenas redes Wi-Fi confiáveis. A conexão HTTP local não é criptografada. Somente seis valores RGB são enviados.
+S410	Abra o link do código QR e fotografe os dois quadrados cinza juntos. Clique em uma moldura para voltar aqui. A sessão dura 10 minutos.
+S411	Sem conexão local. Verifique o Wi-Fi e inicie uma nova sessão.
+S412	Diferença de cor
+S413	Antes
+S414	Depois
+S415	Confira os valores RGB sugeridos neste computador antes de iniciar a prévia.
+S416	Prévia de 45 segundos
+S417	Agora tire outra foto das mesmas amostras.
+S418	Não houve melhora perceptível. Restaurando as configurações anteriores.
+S419	As cores estão mais próximas. Mantenha o resultado se estiver satisfeito.
+S420	Não é preciso fazer ajustes com esse nível de precisão.
+S421	Tire outra foto. Verifique a iluminação e inclua as duas molduras inteiras.
+S422	Capturar referência
+S423	Capturar amostra
+S424	Mova o ponteiro até a tela selecionada. Captura em
+S425	O conta-gotas lê apenas os valores digitais dos pixels. Ele não mede a luz emitida pela tela.
+S426	Ponto branco
+S427	A estimativa usa apenas os perfis ICC. Os perfis podem não refletir as configurações atuais do monitor.
+S428	Usar estimativa ICC
+S429	Os dados dos perfis são insuficientes para fazer a correção.
+S430	As diferenças relativas de RGB são aproximadas. Quanto menores, melhor.
+S431	Nova comparação
+S432	Se a página expirar, reinicie a sessão com o celular.
+S433	Inclua as duas molduras coloridas em uma só foto. O celular identificará os centros automaticamente.

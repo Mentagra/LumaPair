@@ -363,3 +363,71 @@ S362	Elige un nombre único. Máximo de 16 entradas.
 S363	Desactivado
 S364	Activar
 S365	Desactivar
+S366	Balance RGB
+S367	Pantalla de referencia
+S368	Pantalla que se ajustará
+S369	Iguala a ojo los recuadros blancos y grises. Solo cambiará la pantalla que ajustes.
+S370	Antes de comparar, activa SDR y desactiva la luz nocturna en ambas pantallas.
+S371	Elige otra pantalla en el modo de escritorio extendido.
+S372	Controles RGB no disponibles. Revisa DDC/CI y el modo de color personalizado en el menú del monitor.
+S373	Rojo
+S374	Verde
+S375	Azul
+S376	Neutro
+S377	Cálido
+S378	Frío
+S379	Más cálido
+S380	Más frío
+S381	Más verde
+S382	Más magenta
+S383	Balance guardado
+S384	RGB original
+S385	Vista previa de 20 segundos
+S386	Conservar cambios
+S387	Revertir
+S388	Revirtiendo…
+S389	Se revertirá en
+S390	Se ha guardado el balance RGB de este monitor.
+S391	Vista previa finalizada. Se han restaurado los valores anteriores.
+S392	Comprueba el monitor. No se han podido confirmar los valores RGB anteriores.
+S393	Los ajustes del monitor han cambiado. Actualiza los datos y vuelve a intentarlo.
+S394	Se interrumpió una vista previa. Revisa los valores o restaura los ajustes RGB anteriores.
+S395	RGB anterior
+S396	Elige un preajuste o ajusta los canales. Comprueba la vista previa antes de guardar.
+S397	Ajuste fino
+S398	Comparar colores
+S399	Vista previa no disponible. Activa LumaPair y saca ambas pantallas del modo de espera.
+S400	Estos valores se guardan en este equipo y solo se aplican manualmente.
+S401	Mantén la pantalla encendida hasta que termine la vista previa.
+S402	No se aplicó la vista previa. Elige un modo RGB personalizado en el menú del monitor y pulsa Actualizar.
+S403	El balance RGB modifica los ajustes del propio monitor. Iguala los colores a ojo o usa un colorímetro para mayor precisión.
+S404	Cámara del teléfono
+S405	Cuentagotas
+S406	Perfiles ICC
+S407	Crear código QR
+S408	Finalizar sesión
+S409	Usa solo redes Wi-Fi de confianza. La conexión HTTP local no está cifrada. Solo se envían seis valores RGB.
+S410	Abra el enlace del código QR. Fotografíe los dos cuadrados grises juntos. Haga clic en un marco para volver aquí. La sesión dura 10 minutos.
+S411	Sin conexión local. Revisa la red Wi-Fi e inicia otra sesión.
+S412	Diferencia de color
+S413	Antes
+S414	Después
+S415	Revisa los valores RGB sugeridos en este equipo antes de iniciar la vista previa.
+S416	Vista previa de 45 segundos
+S417	Vuelve a fotografiar ahora las mismas muestras.
+S418	No hay una mejora clara. Se están restaurando los ajustes anteriores.
+S419	Los colores se parecen más. Conserva el resultado si te convence.
+S420	Con este nivel de precisión no hace falta ningún ajuste.
+S421	Repita la foto. Compruebe la iluminación e incluya ambos marcos completos.
+S422	Tomar referencia
+S423	Tomar muestra
+S424	Mueve el puntero a la pantalla seleccionada. Se tomará la muestra en
+S425	El cuentagotas solo lee valores digitales de los píxeles. No puede medir la luz que emite una pantalla.
+S426	Punto blanco
+S427	Solo es una estimación basada en los perfiles ICC. Es posible que los perfiles no reflejen los ajustes actuales del monitor.
+S428	Usar la estimación ICC
+S429	Los perfiles no contienen datos suficientes para aplicar una corrección.
+S430	Las diferencias relativas de RGB son aproximadas. Cuanto menores sean, mejor.
+S431	Nueva comparación
+S432	Si la página caduca, vuelve a iniciar la sesión con el teléfono.
+S433	Incluya los dos marcos de color en una sola foto. El teléfono detectará los centros automáticamente.

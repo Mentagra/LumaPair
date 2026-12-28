@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="same-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>LumaPair · RGB</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:light;--page:#f4f4fb;--card:white;--line:#dedfee;--ink:#22213c;--muted:#595873;
+  --accent:#5542bd;--soft:#efecff;--notice:#fff2da;--warning:#87410b;--good:#147151}
+@media(prefers-color-scheme:dark){
+  :root{color-scheme:dark;--page:#141420;--card:#202130;--line:#434459;--ink:#f6f6ff;--muted:#c0bfd6;
+    --accent:#c7bfff;--soft:#373056;--notice:#492f21;--warning:#ffcf94;--good:#79deba}}
+body{margin:0 auto;max-width:620px;padding:16px 14px calc(22px + env(safe-area-inset-bottom));
+  background:var(--page);color:var(--ink);font:16px/1.42 system-ui,-apple-system,"Segoe UI",sans-serif}
+header,.brand,.switch{display:flex;align-items:center;gap:9px}
+header{justify-content:space-between}
+header{margin:0 2px 16px}
+.brand{font-size:20px;font-weight:760;letter-spacing:-.6px}
+.brand svg{width:37px;height:37px}
+.switch{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:3px;gap:2px}
+button,.file{display:inline-flex;justify-content:center;align-items:center;gap:8px;padding:10px 14px;
+  font:inherit;font-weight:600;cursor:pointer;line-height:1.25;text-align:center;border-radius:13px;
+  min-height:46px;border:1px solid var(--line);background:var(--card);color:var(--accent)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,.file:focus-within{outline:3px solid #f6a139;outline-offset:3px}
+.switch button{min-height:36px;padding:6px 12px;font-size:14px;border:0;border-radius:10px;color:var(--muted)}
+.switch button[aria-pressed=true]{background:var(--soft);color:var(--accent)}
+main{padding:clamp(15px,4.5vw,26px);border:1px solid var(--line);border-radius:24px;background:var(--card);
+  box-shadow:0 8px 30px #322b7908}
+h1{font-size:clamp(23px,5.8vw,30px);line-height:1.15;letter-spacing:-.55px;margin:8px 0 10px}
+p{margin:0;color:var(--muted)}
+#kicker{font-size:13px;font-weight:700;color:var(--accent)}
+#stage[data-step="done"] #kicker{color:var(--good)}
+.primary{background:#5741c9;color:white;border-color:transparent;width:100%;min-height:50px}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.file svg{width:21px;height:21px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8}
+#files{margin-top:18px}
+#stage[data-step="retry"] #files{display:flex;flex-direction:column-reverse;gap:9px}
+#stage[data-step="retry"] .file+.file{margin-top:0}
+#stage[data-step="retry"] .samples{display:none}
+#files .file{width:100%}
+#files .file+.file{margin-top:9px}
+#guide,.samples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+#guide{background:var(--soft);padding:14px 10px;border-radius:16px;text-align:center}
+.diagram{width:clamp(68px,23vw,112px);aspect-ratio:1;background:#ff1060;display:grid;place-items:center;margin:auto}
+.second .diagram{background:#00f5d0}
+.diagram:before{content:"";width:60%;height:60%;background:#808080;outline:clamp(5px,1.82vw,9px) solid #101010}
+.pin{width:15px;height:15px;border-radius:50%;border:2px solid white}
+.role{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:620;
+  overflow-wrap:anywhere;line-height:1.2;margin-top:10px}
+.number,.pin:after{border-radius:50%;height:22px;width:22px;display:grid;place-items:center;
+  font-size:13px;font-weight:700;background:#a90940;color:white;flex:none}
+.second .number,#two:after{background:#007867}
+#scene{position:relative;margin:15px auto 0;width:100%;background:#262626;border-radius:10px}
+#photo{border-radius:inherit;width:100%;height:auto;display:block}
+.pin{pointer-events:none;position:absolute;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #151515}
+.pin:after{content:attr(data-n);position:absolute;left:6px;bottom:10px;box-shadow:0 0 0 2px white}
+.pin.right:after{right:6px;left:auto}
+.pin.below:after{top:10px;bottom:auto}
+.samples{margin-top:12px}
+.sample{min-width:0;padding:9px 6px;border:1px solid var(--line);border-radius:13px;text-align:center}
+.sample .role{margin:0}
+.reading{font:600 13px/1.4 ui-monospace,monospace;display:flex;align-items:center;justify-content:center;
+  flex-wrap:wrap;gap:5px;margin-top:7px;min-height:19px;white-space:nowrap}
+.reading i{width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1px #0003}
+@media(max-width:390px){
+  .reading{font-size:clamp(11px,3.4vw,13px);word-spacing:-.3em;gap:3px}
+  .reading i{width:11px;height:11px}}
+#send{margin-top:13px}
+#message{margin-top:12px;background:var(--notice);color:var(--warning);border-radius:13px;
+  padding:12px 14px;font-size:14px}
+footer{font-size:13px;color:var(--muted);margin:15px 9px 0;line-height:1.5}
+@media(max-height:570px){header{margin-bottom:8px}body{padding-top:6px}main{padding:12px}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true">
+    <rect width="48" height="48" rx="13" fill="#5542ba"/>
+    <path d="M8 25a16 16 0 0 1 32 0Z" fill="#ff9b27" stroke="#ffdf8d" stroke-width="1.7"/>
+    <path d="M24 9v16L13 14m11 11 11-11" fill="none" stroke="#fff0b2" stroke-width="1.7"/>
+    <path d="M8 34q8 4 16 0t16-1" stroke="#f1ecff" stroke-width="3" stroke-linecap="round" fill="none"/>
+  </svg>LumaPair</div>
+  <div class="switch"><button id="en" lang="en" aria-label="English">EN</button><button id="ru" lang="ru" aria-label="Русский">RU</button></div>
+</header>
+<main id="stage">
+  <div aria-live="polite"><div id="kicker"></div><h1 id="heading">LumaPair · RGB</h1><p id="hint"></p></div>
+  <p id="message" role="alert" hidden></p>
+  <noscript>Enable JavaScript to sample a photo locally. Для анализа фото на телефоне нужен JavaScript.</noscript>
+  <div id="guide" hidden>
+    <div><div class="diagram" aria-hidden="true"></div>
+      <div class="role"><span class="number">1</span><span data-label="reference"></span></div></div>
+    <div class="second"><div class="diagram" aria-hidden="true"></div>
+      <div class="role"><span class="number">2</span><span data-label="target"></span></div></div>
+  </div>
+  <div id="picker" hidden>
+    <div id="scene">
+      <canvas id="photo" width="1" height="1" aria-describedby="hint"></canvas>
+      <span id="one" class="pin" data-n="1" hidden></span><span id="two" class="pin" data-n="2" hidden></span>
+    </div>
+    <div class="samples">
+      <div class="sample"><span class="role"><span class="number">1</span><span data-label="reference"></span></span>
+        <span class="reading"><i hidden></i><span></span></span></div>
+      <div class="sample second"><span class="role"><span class="number">2</span><span data-label="target"></span></span>
+        <span class="reading"><i hidden></i><span></span></span></div>
+    </div>
+  </div>
+  <button id="send" class="primary" hidden></button>
+  <button id="reset" data-label="reset" hidden style="margin-top:9px;width:100%"></button>
+  <div id="files" hidden>
+    <label class="file primary">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>
+      <span id="captureLabel"></span><input id="capture" type="file" accept="image/*" capture="environment">
+    </label>
+    <label class="file">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m4 19 6-6 3 3 4-5 4 5"/></svg>
+      <span data-label="gallery"></span><input id="gallery" type="file" accept="image/*">
+    </label>
+  </div>
+</main>
+<footer data-label="privacy"></footer>
+<script>
+'use strict';
+const strings={
+  en:{
+    start:'Photograph both screens together',
+    startHelp:'Each screen shows a gray square. Fit both colored frames in one photo. The phone compares their centers automatically. Keep LumaPair visible.',
+    rejected:'Could not measure both screens',noSend:'Nothing was sent to the PC.',
+    other:'Take another photo',unreadable:'The photo could not be analyzed. Choose a smaller JPEG from your gallery.',
+    neither:'No frames found. Restore the LumaPair window on your PC. Wait until a gray square appears on each screen, then photograph both frames together.',
+    noReference:'The pink frame is missing. Include the whole reference screen marker.',
+    noTarget:'The turquoise frame is missing. Include the whole target screen marker.',
+    ambiguous:'Multiple matching frames. Include only the two test charts and avoid reflections.',
+    camera:'Take a photo',gallery:'Choose a photo',next:'Take the next photo',
+    reference:'Reference screen',target:'Adjusted screen',photo:'Screen photo',
+    ready:'Both screens found',readyHelp:'The pink frame marks the reference. The turquoise frame marks the adjusted screen. Send the readings if both markers are centered.',
+    send:'Send RGB values to the PC',sending:'Sending…',reset:'New photo',
+    reading:'Preparing the photo…',step:'Step',done:'Values sent',review:'Check LumaPair on your PC',
+    reviewHelp:'Review the suggestion on your PC. During the 45-second preview, photograph both frames again. Confirm the result on the PC.',
+    invalid:'Scan a new QR code',invalidHelp:'Start a phone session in LumaPair on your PC. Open the new QR code on this phone.',
+    decode:'This photo could not be opened. Try a smaller JPEG or take a new photo.',
+    border:'Keep both frames inside the photo.',uneven:'Glare or strong shadows. Take another photo without flash.',
+    dark:'The gray patches are too dark, bright or colorful. Change exposure and try again.',
+    mismatch:'The panels differ too much in brightness. Match their brightness and retake the photo.',
+    duplicate:'This photo was already sent. Take another photo for a new comparison.',
+    busy:'The PC is not ready for this sample. Check LumaPair, then try again.',
+    offline:'No reply. Check LumaPair before retrying. Keep the PC and phone on the same Wi-Fi.',
+    privacy:'The photo stays on this phone. Only six RGB values are sent to the PC. Local HTTP is unencrypted. Use trusted Wi-Fi.'
+  },
+  ru:{
+    start:'Снимите оба экрана вместе',
+    startHelp:'На каждом экране есть серый квадрат. Снимите оба квадрата вместе с рамками в одном кадре. Телефон сам найдёт центры для сравнения. Оставьте окно LumaPair открытым.',
+    rejected:'Не удалось измерить оба экрана',noSend:'На компьютер ничего не отправлено.',
+    other:'Снять другое фото',unreadable:'Телефону не удалось обработать фото. Выберите из галереи JPEG меньшего размера.',
+    neither:'Рамки не найдены. Разверните окно LumaPair на ПК. Когда на каждом экране появится серый квадрат, снимите обе рамки целиком в одном кадре.',
+    noReference:'Не вижу малиновую рамку. Включите в кадр всю мишень эталонного экрана.',
+    noTarget:'Не вижу бирюзовую рамку. Включите в кадр всю мишень настраиваемого монитора.',
+    ambiguous:'В кадре лишние мишени. Снимите только две рамки без отражений.',
+    camera:'Сделать снимок',gallery:'Выбрать фото',next:'Сделать следующий снимок',
+    reference:'Эталонный экран',target:'Настраиваемый экран',photo:'Фото экранов',
+    ready:'Оба экрана найдены',readyHelp:'Малиновая рамка — эталон, бирюзовая — настраиваемый монитор. Если метки в центре, отправьте значения.',
+    send:'Отправить значения RGB на ПК',sending:'Отправка…',reset:'Новое фото',
+    reading:'Подготовка фото…',step:'Шаг',done:'Значения отправлены',review:'Посмотрите на окно LumaPair на ПК',
+    reviewHelp:'Проверьте предложенную настройку на ПК. Если запустите предпросмотр на 45 секунд, за это время снова снимите те же поля. Подтвердите результат на ПК.',
+    invalid:'Сканируйте новый QR-код',invalidHelp:'В LumaPair на ПК запустите новый сеанс для телефона. Отсканируйте новый код этим телефоном.',
+    decode:'Не удалось открыть фото. Выберите JPEG меньшего размера или сделайте новый снимок.',
+    border:'Оставьте обе рамки внутри кадра.',uneven:'На образцах блики или сильные тени. Снимите ещё раз без вспышки.',
+    dark:'Образцы слишком тёмные, яркие или цветные. Измените экспозицию и переснимите.',
+    mismatch:'Яркость экранов слишком разная. Выровняйте её и переснимите.',
+    duplicate:'Этот снимок уже отправлен. Сделайте новое фото для сравнения.',
+    busy:'ПК пока не готов принять данные. Проверьте окно LumaPair и повторите попытку.',
+    offline:'Нет ответа. Перед повторной отправкой проверьте LumaPair. Телефон и ПК должны быть в одной сети Wi-Fi.',
+    privacy:'Фото остаётся на телефоне. На ПК поступают только шесть значений RGB. Локальное соединение HTTP не зашифровано. Используйте доверенную сеть Wi-Fi.'
+  }
+};
+const $=id=>document.getElementById(id), photo=$('photo');
+const ctx=photo.getContext('2d',{willReadFrequently:true});
+let language=/^ru(?:-|$)/i.test(navigator.language||'')?'ru':'en';
+// A fragment never goes in the request for this page. Keep it in memory only.
+let token=/^#[0-9a-f]{32}$/.test(location.hash)?location.hash.slice(1):'';
+try { history.replaceState(null,'',location.pathname); } catch (_) {}
+let step=token?'start':'invalid', issue='', points=[], source='', key='', request=null;
+const complete=()=>points.length===2;
+const sent=new Set();
+function draw(){
+  const t=strings[language], picking=step==='pick', loading=step==='reading', sending=step==='sending';
+  const retry=step==='retry';
+  document.documentElement.lang=language;
+  $('stage').dataset.step=step;
+  for (const code of ['en','ru']) $(code).setAttribute('aria-pressed',String(code===language));
+  document.querySelectorAll('[data-label]').forEach(el=>el.textContent=t[el.dataset.label]);
+  let title=t.start, help=t.startHelp, kicker='RGB · '+t.step+' 1 / 2';
+  if(loading){title=t.reading;help='';}
+  if(retry){title=t.rejected;help=t.noSend;}
+  if(picking||sending){
+    kicker='RGB · '+t.step+' 2 / 2';title=t.ready;help=t.readyHelp;
+  }
+  if(step==='done'){kicker=t.done;title=t.review;help=t.reviewHelp;}
+  if(step==='invalid'){kicker='RGB';title=t.invalid;help=t.invalidHelp;}
+  $('heading').textContent=title;
+  $('kicker').textContent=kicker;
+  $('hint').textContent=help;
+  $('guide').hidden=step!=='start';
+  $('picker').hidden=!picking&&!sending&&!(retry&&photo.width>1);
+  $('files').hidden=!retry&&step!=='start'&&step!=='done';
+  $('captureLabel').textContent=retry?t.other:step==='done'?t.next:t.camera;
+  const fileLabels=document.querySelectorAll('#files .file');
+  if(fileLabels.length===2){
+    fileLabels[0].classList.toggle('primary',!retry);
+    fileLabels[1].classList.toggle('primary',retry);
+  }
+  $('message').hidden=!issue;
+  $('message').textContent=issue?t[issue]:'';
+  $('send').hidden=!complete();
+  $('send').disabled=sending||!picking;
+  $('send').textContent=sending?t.sending:t.send;
+  $('reset').hidden=!picking;
+  photo.setAttribute('aria-label',t.photo);
+  document.querySelectorAll('.sample').forEach((node,i)=>{
+    const sample=points[i], marker=i?$('two'):$('one'), chip=node.querySelector('i');
+    node.querySelector('.reading span').textContent=sample?sample.rgb.join(' · '):'—';
+    marker.hidden=chip.hidden=!sample;
+    if(!sample)return;
+    chip.style.backgroundColor='rgb('+sample.rgb.join(',')+')';
+    marker.style.left=(sample.x+.5)/photo.width*100+'%';
+    marker.style.top=(sample.y+.5)/photo.height*100+'%';
+    marker.classList.toggle('right',sample.x>photo.width*.8);
+    marker.classList.toggle('below',sample.y<photo.height*.25);
+  });
+}
+for(const code of ['en','ru']) $(code).onclick=()=>{language=code;draw();};
+function clearPhoto(){
+  if(source)URL.revokeObjectURL(source);
+  source=key=issue='';
+  photo.width=photo.height=1;
+  points=[];
+}
+function resize(w,h){
+  photo.width=w;photo.height=h;
+  $('scene').style.maxWidth=(52*w/h)+'vh';
+}
+function photoKey(){
+  // File pickers can give the same photo a fresh timestamp. Keep a compact,
+  // session-only checksum of spaced scan lines, without a second full bitmap.
+  let value=2166136261;
+  for(let i=0;i<17;i++){
+    const y=Math.floor((i+.5)*photo.height/17);
+    const row=ctx.getImageData(0,y,photo.width,1).data;
+    for(let j=0;j<row.length;j++)value=Math.imul(value^row[j],16777619);
+  }
+  return [photo.width,photo.height,value].join('-');
+}
+function loadFile(event){
+  const input=event.target,file=input.files[0];
+  input.value='';
+  if(!file||!['start','done','retry'].includes(step))return;
+  clearPhoto();
+  function fail(reason){
+    if(source)clearPhoto();
+    points=[];
+    issue=reason;
+    step='retry';
+    draw();
+    if(window.scrollTo)window.scrollTo(0,0);
+  }
+  if(file.size>40*1024*1024||!/^image\/(p?jpe?g|png|webp|avif|hei[cf])$/i.test(file.type)){
+    fail('decode');return;
+  }
+  // A normal file picker works on local HTTP. The browser's image decoder
+  // honors camera orientation.
+  const image=new Image(),url=URL.createObjectURL(file);
+  source=url;step='reading';draw();
+  image.onerror=()=>{if(source===url)fail('decode');};
+  image.onload=()=>{
+    if(source!==url)return;
+    try{
+      const w=image.naturalWidth,h=image.naturalHeight,ratio=Math.min(1,1920/Math.max(w,h));
+      if(Math.min(w,h)*ratio<120||Math.max(w,h)<320||w*h>100000000){fail('decode');return;}
+      resize(Math.round(w*ratio),Math.round(h*ratio));
+      ctx.imageSmoothingQuality='high';
+      ctx.drawImage(image,0,0,photo.width,photo.height);
+      URL.revokeObjectURL(url);source='';
+      key=photoKey();
+      if(sent.has(key)){fail('duplicate');return;}
+      const problem=frames();
+      if(problem){fail(problem);return;}
+      step='pick';draw();
+    }catch(_){fail('unreadable');}
+  };
+  image.src=url;
+}
+$('capture').onchange=$('gallery').onchange=loadFile;
+$('reset').onclick=()=>{if(step==='pick'){clearPhoto();step='start';draw();}};
+// Locate each colored frame independently, in any orientation. Only the
+// neutral core goes into the measurement. Do not guess by screen position.
+function frames(){
+  const w=photo.width,h=photo.height;
+  const pixels=ctx.getImageData(0,0,w,h).data;
+  const stride=Math.max(w,h)>1280?2:1;
+  const width=Math.ceil(w/stride),height=Math.ceil(h/stride);
+  const labels=new Uint8Array(width*height);
+  const queue=new Int32Array(labels.length);
+  const found=[[],[]];
+  function role(i){
+    const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+    if(pixels[i+3]!==255)return 0;
+    if(Math.max(r,g,b)<=1.6*Math.min(r,g,b))return 0;
+    if(r>57 && r-g>Math.max(14,r*.09) && r-b>r*.055 && b>=g-18)return 1;
+    if(g>50 && b>42 && b>=g*.48 && g>=b*.48 && Math.min(g,b)-r>Math.max(13,g*.065))return 2;
+    return 0;
+  }
+
+  // Require a dark moat inside a closed colored frame. A status icon, tinted
+  // background, or solid rectangle in the photo must not become a sample.
+  function looksLikeFrame(x,y,box,label,ring){
+    const center=(y*w+x)*4;
+    // Judge the frame separately from the sample. A clipped core should
+    // trigger exposure advice even when the outline is perfectly visible.
+    const level=Math.max(46,Math.min(210,(pixels[center]+pixels[center+1]+pixels[center+2])/3));
+    let good=0,firstHit=-1,lastHit=-1;
+    for(let ray=0;ray<24;ray++){
+      const angle=ray*Math.PI/12,dx=Math.cos(angle),dy=Math.sin(angle);
+      let inner=0,run=0,crossedDark=false;
+      for(let j=1;j<=box*.78;j++){
+        const u=Math.round(x+j*dx),v=Math.round(y+j*dy);
+        if(u<0||v<0||u>=w||v>=h)break;
+        const i=(v*w+u)*4;
+        // A tinted core may match the relaxed mask. Look for the black
+        // separator before counting colored pixels on the way out.
+        if(!crossedDark){
+          if((pixels[i]+pixels[i+1]+pixels[i+2])/3<level*.75)crossedDark=true;
+          continue;
+        }
+        if(role(i)===label){
+          if(!inner)inner=j;
+          run++;
+        }else if(run>=2)break;
+        else {inner=0;run=0;}
+      }
+      if(run<2||inner<box*.15||run>inner*1.15)continue;
+      let dark=0;
+      for(const ratio of [.82,.87,.92]){
+        const k=(Math.round(y+inner*ratio*dy)*w+Math.round(x+inner*ratio*dx))*4;
+        if((pixels[k]+pixels[k+1]+pixels[k+2])/3<level*.75)dark++;
+      }
+      if(dark>=1){
+        if(firstHit<0)firstHit=ray;
+        // Allow isolated camera noise, but never accept an entire missing side.
+        if(lastHit>=0&&ray-lastHit>4)return false;
+        lastHit=ray;
+        // Follow the actual frame perspective. A bright spot can cover the
+        // center uniformly while leaving the rest of the gray patch darker.
+        ring.push((Math.round(y+inner*.58*dy)*w+Math.round(x+inner*.58*dx))*4);
+        good++;
+      }
+    }
+    return good>=18 && firstHit+24-lastHit<=4;
+  }
+
+  // Search from the inside out as well. A connected gray center stays
+  // isolated by the black surround even if the frame touches the desktop
+  // background, has a gap, or is nearly washed out by the camera.
+  function readCore(x,y,small,large){
+    const center=(y*w+x)*4;
+    const level=(pixels[center]+pixels[center+1]+pixels[center+2])/3;
+    const limit=Math.ceil(large*1.13);
+    const hits=[[],[]];
+    const count=32;
+    for(let ray=0;ray<count;ray++){
+      const angle=2*Math.PI*ray/count,dx=Math.cos(angle),dy=Math.sin(angle);
+      let edge=0,run=0,kind=0,last=0;
+      for(let j=Math.max(2,Math.floor(small*.14));j<=limit;j++){
+        const u=Math.round(x+j*dx),v=Math.round(y+j*dy);
+        if(u<1||v<1||u>=w-1||v>=h-1)break;
+        const i=(v*w+u)*4;
+        const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+        if(!edge){
+          if(r+g+b<Math.min(285,level*2.22))edge=j;
+          continue;
+        }
+        if(j>edge*1.86+1)break;
+        if(j<edge*1.12)continue;
+        // Use color only to assign the role. The neutral area, dark band
+        // and radial distances have already established the local scale.
+        const color=r-g>=9&&r-b>=5&&b>=g-18 ? 1 :
+          Math.min(g,b)-r>=8&&g>=b*.48&&b>=g*.48 ? 2 : 0;
+        if(!color){if(run>=2)break;run=0;continue;}
+        if(run&&kind!==color)break;
+        kind=color;
+        run++;last=j;
+      }
+      if(run<2||edge<small*.19||edge>large*.87||last<edge*1.3)continue;
+      const check=(Math.round(y+edge*.72*dy)*w+Math.round(x+edge*.72*dx))*4;
+      hits[kind-1].push({ray,check,edge,u:Math.round(x+last*dx),v:Math.round(y+last*dy)});
+    }
+    const index=hits[0].length>hits[1].length?0:1;
+    const group=hits[index];
+    if(group.length<24||hits[1-index].length>2)return;
+    let prev=group[group.length-1].ray-count;
+    let l=w,t=h,r=0,b=0;
+    for(const hit of group){
+      if(hit.ray-prev>5)return;
+      prev=hit.ray;
+      l=Math.min(l,hit.u);r=Math.max(r,hit.u);
+      t=Math.min(t,hit.v);b=Math.max(b,hit.v);
+    }
+    if(Math.min(r-l+1,b-t+1)<24)return;
+    const near=group.map(m=>m.edge).sort((a,b)=>a-b)[2];
+    add(index,x,y,Math.max(3,Math.min(25,Math.floor(near*.31))),group.map(m=>m.check));
+  }
+  function add(index,x,y,r,ring){
+    const list=found[index];
+    if(list.some(m=>Math.hypot(m.x-x,m.y-y)<=Math.max(5,2*Math.max(m.r,r))))return;
+    list.push({x,y,r,ring});
+  }
+  function search(threshold){
+    for(let y=0;y<height;y++){
+      for(let x=0;x<width;x++){
+        const i=(y*w+x)*stride*4;
+        const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+        const neutral=r+g+b>=3*threshold&&Math.max(r,g,b)<=1.62*Math.min(r,g,b)+3;
+        labels[y*width+x]=neutral?3:threshold===72?role(i):0;
+      }
+    }
+    for(let pos=0;pos<labels.length;pos++){
+      const label=labels[pos];
+      if(!label)continue;
+      let left=width,right=0,top=height,bottom=0,first=0,last=1,sx=0,sy=0;
+      queue[0]=pos;labels[pos]=0;
+      while(first<last){
+        const p=queue[first++],x=p%width,y=Math.floor(p/width);
+        if(label===3){sx+=x;sy+=y;}
+        if(x<left)left=x;if(x>right)right=x;
+        if(y<top)top=y;if(y>bottom)bottom=y;
+        for(let v=Math.max(0,y-1);v<=Math.min(height-1,y+1);v++){
+          for(let k=v*width+Math.max(0,x-1),end=v*width+Math.min(width-1,x+1);k<=end;k++){
+            if(labels[k]===label){queue[last++]=k;labels[k]=0;}
+          }
+        }
+      }
+      const bw=right-left+1,bh=bottom-top+1,fill=last/(bw*bh);
+      if(!left||!top||right>=width-1||bottom>=height-1)continue;
+      const size=Math.min(bw,bh)*stride,box=Math.max(bw,bh)*stride;
+      if(label===3){
+        if(size<12||box>3.4*size||fill<.23)continue;
+        readCore(Math.round(sx*stride/last),Math.round(sy*stride/last),size,box);
+      }else if(size>=24&&box<=2.35*size&&fill>=.105&&fill<=.69){
+        const x=Math.round((left+right)*stride*.5),y=Math.round((top+bottom)*stride*.5);
+        const ring=[];
+        if(looksLikeFrame(x,y,box,label,ring))
+          add(label-1,x,y,Math.max(4,Math.min(25,Math.floor(size*.097))),ring);
+      }
+      if(found.some(list=>list.length>1))return;
+    }
+  }
+
+  // Scan common exposures first. Reuse the same buffers for low light
+  // and raised black levels. Only missing markers require another scan.
+  for(const cutoff of [72,38,135]){
+    search(cutoff);
+    if(found.some(list=>list.length>1))return 'ambiguous';
+    if(found.every(list=>list.length))break;
+  }
+  if(!found[0].length&&!found[1].length)return 'neither';
+  if(!found[0].length)return 'noReference';
+  if(!found[1].length)return 'noTarget';
+  for(const pair of found){
+    const p=pair[0],reason=sample(p.x,p.y,p.r);
+    if(reason)return reason;
+    const rgb=points[points.length-1].rgb;
+    for(let c=0;c<3;c++){
+      const outer=p.ring.map(i=>pixels[i+c]).sort((a,b)=>a-b);
+      if(Math.abs(outer[Math.floor(outer.length/2)]-rgb[c])>12)return 'uneven';
+    }
+  }
+  return '';
+}
+
+function sample(x,y,r){
+  const side=2*r+1,n=side*side;
+  if(x<r||y<r||x+r>=photo.width||y+r>=photo.height)return 'border';
+  const otherPoint=points[0];
+  const pixels=ctx.getImageData(x-r,y-r,side,side).data;
+  const sum=[0,0,0],square=[0,0,0],blocks=Array.from({length:9},()=>[0,0,0,0]);
+  let clipped=0;
+  for(let i=0;i<n;i++){
+    const j=i*4, block=blocks[Math.floor(i%side*3/side)+3*Math.floor(Math.floor(i/side)*3/side)];
+    if(pixels[j+3]!==255)return 'uneven';
+    if(Math.min(pixels[j],pixels[j+1],pixels[j+2])<=5||Math.max(pixels[j],pixels[j+1],pixels[j+2])>=250)clipped++;
+    for(let c=0;c<3;c++){const v=pixels[j+c];sum[c]+=v;square[c]+=v*v;block[c]+=v;}
+    block[3]++;
+  }
+  if(clipped>n*.02)return 'dark';
+  for(let c=0;c<3;c++){
+    const means=blocks.map(b=>b[c]/b[3]);
+    if(square[c]/n-(sum[c]/n)**2>14*14||Math.max(...means)-Math.min(...means)>18)return 'uneven';
+  }
+  const rgb=sum.map(v=>Math.round(v/n)),lo=Math.min(...rgb),hi=Math.max(...rgb);
+  if(lo<32||hi>242||hi>lo*1.6)return 'dark';
+  const brightness=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
+  if(otherPoint){
+    const other=otherPoint.brightness;
+    if(Math.max(other,brightness)>Math.min(other,brightness)*1.35)return 'mismatch';
+  }
+  points.push({x,y,rgb,brightness});
+  return '';
+}
+$('send').onclick=async()=>{
+  if(!token||step!=='pick'||!complete()||sent.has(key))return;
+  const body=points[0].rgb.concat(points[1].rgb).join(',');
+  step='sending';issue='';draw();
+  const current=request=new AbortController();
+  const timeout=setTimeout(()=>current.abort(),8000);
+  try{
+    const response=await fetch('/measure',{method:'POST',credentials:'omit',mode:'same-origin',cache:'no-store',redirect:'error',
+      headers:{'Content-Type':'text/plain','X-LumaPair':token},body,signal:current.signal});
+    if(current!==request)return;
+    if(response.ok){sent.add(key);clearPhoto();step='done';}
+    else if(response.status===409){step='pick';issue='busy';}
+    else{token='';clearPhoto();step='invalid';}
+  }catch(_){
+    if(current!==request)return;
+    step='pick';issue='offline';
+  }finally{
+    clearTimeout(timeout);
+    if(current===request){request=null;draw();}
+  }
+};
+window.addEventListener('pagehide',()=>{
+  if(request)request.abort();
+  request=null;token='';sent.clear();clearPhoto();step='invalid';draw();
+});
+draw();
+</script>
+</body>
+</html>

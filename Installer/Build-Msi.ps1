@@ -8,10 +8,10 @@ param(
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$version = '1.5.0'
+$version = '1.6.0'
 # Change ProductCode for major upgrades. Keep the machine component GUIDs
 # stable as long as their resources and key paths stay in the same locations.
-$productCode = '{B52B7C17-9D3A-4239-B109-312390ED263D}'
+$productCode = '{BEEE4378-2788-45B2-A66D-A51E02EAE531}'
 $upgradeCode = '{6E7575D9-C20F-4D0A-B6C2-793E102EE1E5}'
 $componentCode = '{EE89C9E8-165B-485F-A717-E77A074B3277}'
 $agentCode = '{994CE6D5-7BB9-4266-A6A2-7E0ED2EDA202}'

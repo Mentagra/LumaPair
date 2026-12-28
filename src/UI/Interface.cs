@@ -482,6 +482,16 @@ namespace LumaPair
                 device.Children.Add(Glyph(panel.BuiltIn ? "\uE7F8" : "\uE7F4",source));
                 var name = new StackPanel { VerticalAlignment=VerticalAlignment.Center };
                 string displayName = DisplayName(panel);
+                if (!panel.BuiltIn && Config.ValidId(panel.Id)) {
+                    var id=panel.Id;
+                    var rgb=new Button { Content="RGB", ToolTip=L.Text("RGB balance"),
+                        Style=(Style)Window.FindResource(typeof(Button)),Padding=new Thickness(7,4,7,4),
+                        VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(5,0,4,0) };
+                    AutomationProperties.SetName(rgb,L.Text("RGB balance")+" · "+displayName);
+                    rgb.Click+=delegate { EditRgb(id,Window); };
+                    DockPanel.SetDock(rgb,Dock.Right);
+                    device.Children.Add(rgb);
+                }
                 name.Children.Add(NameControl(panel,displayName));
                 var detail = Text(!String.IsNullOrEmpty(panel.Error) ? L.Message(panel.Error) : L.Message(panel.Connection),12,false);
                 detail.TextWrapping = TextWrapping.Wrap;
@@ -560,6 +570,7 @@ namespace LumaPair
         internal void Render(View next)
         {
             view = next;
+            if (rgbEditor!=null) rgbEditor.OnView();
             bool switched = !next.Dark && !next.Conflict && !next.RestoringAttached
                 && c.SwitchWorkspace(next.Panels);
             if (switched) rowKey=choiceKey="";
@@ -717,6 +728,7 @@ namespace LumaPair
                 L.Text("MonitorOff controls these screens. LumaPair waits for the service to stop. To switch to LumaPair, stop MonitorOff in Windows Services. LumaPair leaves other apps unchanged."));
             section(L.Text("Brightness sync"),L.Text("Choose a source and enable sync for the screens you want to follow it. Turn on the switch at the top right. In manual mode, use the shared slider."));
             section(L.Text("Screen map"),L.Text("Click a screen’s percentage to see how its brightness is calculated or adjust its calibration."));
+            section(L.Text("RGB balance"),L.Text("RGB balance changes the monitor’s own settings. Match by eye or use a colorimeter for precise results."));
             section(L.Text("Last screen adjusted"),L.Text("Use the brightness keys or a monitor’s own controls. Other selected screens follow within a few seconds."));
             section(L.Text("Custom names and restoring the source"),L.Text("Click a screen name to rename it in LumaPair. Clear the field to restore its original name. After a manual adjustment, click Restore source to follow your previous source at its current brightness."));
             section(L.Text("Timed pause"),L.Text("Click Set pause duration at the bottom of the window or in the tray menu. Control resumes automatically. Click Resume to return early. The top switch pauses indefinitely."));

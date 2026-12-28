@@ -1,55 +1,55 @@
-## LumaPair 1.5.0 · Brightness automation
+## LumaPair 1.6.0 · RGB balance and Color Match
 
-[Windows installer · 276 KiB](https://github.com/Mentagra/LumaPair/releases/download/v1.5.0/LumaPair-1.5.0-x64.msi) · [Portable EXE · 398 KiB](https://github.com/Mentagra/LumaPair/releases/download/v1.5.0/LumaPair.exe) · [SHA-256](https://github.com/Mentagra/LumaPair/releases/download/v1.5.0/SHA256SUMS.txt) · [User guide](https://github.com/Mentagra/LumaPair/blob/v1.5.0/docs/guide.en.md)
+[Windows installer · 332 KiB](https://github.com/Mentagra/LumaPair/releases/download/v1.6.0/LumaPair-1.6.0-x64.msi) · [Portable EXE · 512.5 KiB](https://github.com/Mentagra/LumaPair/releases/download/v1.6.0/LumaPair.exe) · [SHA-256](https://github.com/Mentagra/LumaPair/releases/download/v1.6.0/SHA256SUMS.txt) · [User guide](https://github.com/Mentagra/LumaPair/blob/v1.6.0/docs/guide.en.md)
 
-Use **Presets → Automation** to set up a desk, schedule or app profile. For example, keep the laptop as the source during the day, lower the brightness of the linked displays at a scheduled time in the evening, and give your photo editor its own level.
+If white looks warmer on one monitor, open **Screens → RGB** beside the external display. Choose a reference screen and compare the same white and gray patches side by side. Only the selected external monitor receives RGB adjustments.
 
-### Eight new controls
+### Match colors by eye
 
-1. **Workspaces** recall the source and linked screens when the same set of displays reconnects. Disconnecting the setup restores your previous settings.
-2. **App profiles** adjust linked displays while a chosen app is in the foreground. The app takes priority over the schedule. Moving the slider turns automatic brightness off until you resume it from the tray or Automation.
-3. **Smooth transitions** spread changes over 0.5–10 seconds. Limits still take effect immediately.
-4. **Weekly schedules** support multiple intervals per day, overnight periods and gradual changes between two levels.
-5. **Saved groups** apply a brightness level to a named set of screens in one step.
-6. **Presentation and cinema** suspends idle dimming and blanking for 15–240 minutes. Lid, lock and Windows sleep rules stay active.
-7. **Brightness ranges** set a minimum and maximum for each linked screen. A stricter active limit can override the minimum.
-8. **Monitor controls** on the screen map adjust contrast, volume and HDMI or DisplayPort inputs on supported displays. Switching inputs requires confirmation. You may need the monitor buttons to switch back.
+- Choose **Neutral**, **Warm**, **Cool** or **Reading**. Fine-tune each channel with sliders or adjust the tint in small steps.
+- Select **Preview for 20 seconds** to try the draft on the monitor. Select **Keep changes** to confirm. **Revert**, closing the editor or letting the timer expire asks LumaPair to restore the previous values.
+- The original and saved balances stay on this PC, separate from brightness profiles. If a preview is interrupted, reconnect the display in the same color mode, select **Refresh** and check **Previous RGB**. LumaPair never applies RGB automatically at startup or reconnection.
 
-### Coming from 1.2.2?
+### Color Match
 
-This update also adds a compact tray panel, mouse wheel controls, editable shortcuts, light and dark themes, a screen map, five-point calibration and per-screen power rules. You can follow the last screen adjusted, inspect the current brightness, run diagnostics, export or import a profile, and check for updates on demand.
+- **Phone camera (experimental).** Scan the QR code and fit both colored frames fully in one photo. The phone identifies the pink reference frame and turquoise target frame, then samples their gray centers. If detection fails, it retries and shows guidance. Click either chart on the PC to return to the controls.
+- **Before and after.** Check the markers and tap **Send RGB values to the PC**. Review the suggested correction on the PC, start a **45-second preview**, then take a fresh photo from the same position and send the new readings. A clear improvement unlocks **Keep changes**. Otherwise LumaPair tries to restore the previous gains.
+- **Eyedropper.** Compare the RGB and HEX values of two digital pixels. Identical pixel values can look different on different panels.
+- **ICC profiles.** Compare the white points of the Windows display profiles. When both provide sufficient data, try a small correction with the standard preview. The profiles stay unchanged.
 
-A slow display now has its own timeout. Closing the lid can interrupt a pending read. Background polling slows down on battery after 30 seconds of stable operation.
+**Privacy.** The browser processes photos on your phone and sends six numbers with a session key when you confirm. The local HTTP connection is unencrypted. Use a trusted private network and keep the QR code private. Sessions expire after ten minutes. The phone page supports English and Russian.
 
-**Upgrade** — Quit LumaPair from the tray, run the MSI over the existing installation and open LumaPair from Start. Your settings carry over. Keep the service selected if you use it. New schedules and app profiles start empty. Smooth transitions are off by default.
+**Compatibility.** The monitor must expose all three RGB gains over DDC/CI. Some monitors require a custom color mode. Phone processing, lighting and reflections can affect the estimate. For accurate measurements, use a colorimeter.
 
-Windows 10/11 x64 with .NET Framework 4.8. The downloads are unsigned. [Verify the files](https://github.com/Mentagra/LumaPair/blob/v1.5.0/SECURITY.md#checking-downloads). Exported profiles may contain app names and schedules. Keep them private.
+**Upgrade.** Quit LumaPair from the tray, run the MSI over your current installation and reopen LumaPair from Start. Your settings carry over. Keep the service selected if you use it.
+
+Windows 10/11 x64 with .NET Framework 4.8. The downloads are unsigned. [Verify the files](https://github.com/Mentagra/LumaPair/blob/v1.6.0/SECURITY.md#checking-downloads).
 
 ---
 
-## LumaPair 1.5.0 · Автоматизация яркости
+## LumaPair 1.6.0 · Баланс RGB и Color Match
 
-[Установщик Windows · 276 КиБ](https://github.com/Mentagra/LumaPair/releases/download/v1.5.0/LumaPair-1.5.0-x64.msi) · [EXE без установки · 398 КиБ](https://github.com/Mentagra/LumaPair/releases/download/v1.5.0/LumaPair.exe) · [SHA-256](https://github.com/Mentagra/LumaPair/releases/download/v1.5.0/SHA256SUMS.txt) · [Руководство](https://github.com/Mentagra/LumaPair/blob/v1.5.0/docs/guide.ru.md)
+[Установщик Windows · 332 КиБ](https://github.com/Mentagra/LumaPair/releases/download/v1.6.0/LumaPair-1.6.0-x64.msi) · [EXE без установки · 512,5 КиБ](https://github.com/Mentagra/LumaPair/releases/download/v1.6.0/LumaPair.exe) · [SHA-256](https://github.com/Mentagra/LumaPair/releases/download/v1.6.0/SHA256SUMS.txt) · [Руководство](https://github.com/Mentagra/LumaPair/blob/v1.6.0/docs/guide.ru.md)
 
-Откройте **Режимы → Автоматизация**. Например, днём можно синхронизировать экраны с ноутбуком, вечером снижать яркость по расписанию, а для работы в фоторедакторе задать отдельный уровень.
+Если белый цвет на одном экране кажется теплее, откройте **Экраны → RGB** у внешнего монитора. Выберите эталонный экран и сравните одинаковые белые и серые поля. Настройки RGB изменятся только на выбранном внешнем мониторе.
 
-### Восемь новых возможностей
+### Подбор на глаз
 
-1. **Рабочие места** запоминают источник яркости и связанные экраны. При подключении того же набора мониторов LumaPair узнает рабочее место, а при отключении вернёт прежние настройки.
-2. **Профили приложений** меняют яркость связанных экранов, пока активно окно выбранной программы. Профиль важнее расписания. Ручное движение ползунка отключает автояркость. Включить её снова можно из трея или в разделе «Автоматизация».
-3. **Плавные переходы** меняют яркость за 0,5–10 секунд. Ограничения действуют сразу.
-4. **Расписание на неделю** поддерживает несколько интервалов в день, переход через полночь и постепенное изменение яркости между двумя уровнями.
-5. **Сохранённые группы** позволяют одним действием применить выбранную яркость к нескольким экранам.
-6. **Презентация и кино** на 15–240 минут отключает затемнение и гашение при бездействии. Правила крышки, блокировки и сна Windows остаются в силе.
-7. **Диапазон яркости** задаёт минимум и максимум для каждого связанного экрана. Более строгое ограничение может снизить яркость ниже минимума.
-8. **Управление монитором** на карте экранов позволяет менять контрастность, громкость и вход HDMI или DisplayPort, если монитор поддерживает эти команды. Переключение входа нужно подтвердить. Для возврата могут понадобиться кнопки монитора.
+- Выберите режим **Нейтральный**, **Тёплый**, **Холодный** или **Чтение**. Настройте каналы ползунками или меняйте оттенок небольшими шагами.
+- Нажмите **Предпросмотр на 20 с**, чтобы попробовать новые значения на мониторе. Для подтверждения нажмите **Сохранить изменения**. При нажатии **Вернуть**, закрытии редактора или по истечении времени LumaPair попытается восстановить прежние значения.
+- Исходный и сохранённый баланс остаются на этом компьютере отдельно от профилей яркости. Если предпросмотр прервался, подключите монитор в прежнем цветовом режиме, нажмите **Обновить** и проверьте **Прежние RGB**. При запуске и переподключении LumaPair не меняет RGB автоматически.
 
-### Обновляетесь с 1.2.2?
+### Color Match
 
-В эту версию также вошли мини-панель в трее, управление колесом мыши, настройка горячих клавиш, светлая и тёмная темы, карта экранов, калибровка по пяти точкам и отдельные правила гашения для каждого монитора. Можно синхронизировать яркость по последнему изменённому экрану, посмотреть причины текущего уровня, запустить диагностику, перенести профиль и проверить обновления по запросу.
+- **Камера телефона (экспериментально).** Отсканируйте QR-код и снимите обе цветные рамки целиком в одном кадре. Телефон найдёт малиновую рамку эталона и бирюзовую рамку настраиваемого экрана, затем измерит серые поля в центре. При сбое он повторит поиск и покажет подсказку. Чтобы вернуться к настройкам, нажмите на любую рамку на ПК.
+- **Сравнение до и после.** Проверьте метки и нажмите **Отправить значения RGB на ПК**. На компьютере оцените поправку и запустите **Предпросмотр на 45 секунд**. С того же места сделайте новый снимок и отправьте повторный замер. При заметном улучшении станет доступна кнопка **Сохранить изменения**. Иначе LumaPair попытается вернуть прежние значения.
+- **Пипетка.** Сравните значения RGB и HEX двух цифровых пикселей. Даже при одинаковых числах цвет может выглядеть по-разному.
+- **Профили ICC.** Сравните точки белого в профилях экранов Windows. Если в обоих профилях хватает данных, можно попробовать небольшую поправку в обычном предпросмотре. Профили останутся без изменений.
 
-У каждого монитора теперь своё время ожидания ответа. Закрытие крышки может прервать опрос. При работе от батареи через 30 секунд стабильной работы фоновые проверки идут вдвое реже.
+**Конфиденциальность.** Браузер обрабатывает снимки на телефоне и по вашей команде отправляет на компьютер шесть чисел с ключом сеанса. Локальное соединение HTTP работает без шифрования. Используйте доверенную частную сеть и никому не передавайте QR-код. Сеанс завершается через десять минут. Страница на телефоне доступна на русском и английском языках.
 
-**Как обновиться** — выйдите из LumaPair через трей, запустите MSI поверх установленной версии и откройте приложение из меню «Пуск». Настройки сохранятся. Если используете службу, оставьте её включённой в мастере. Новые расписания и профили приложений изначально пустые, плавные переходы выключены.
+**Совместимость.** Монитор должен поддерживать управление всеми тремя каналами RGB через DDC/CI. На некоторых моделях нужно включить пользовательский режим цвета. На оценку влияют освещение, блики и обработка снимка телефоном. Для точных измерений понадобится колориметр.
 
-Для Windows 10/11 x64 с .NET Framework 4.8. У файлов нет цифровой подписи издателя. [Как проверить файлы](https://github.com/Mentagra/LumaPair/blob/v1.5.0/SECURITY.md#проверка-файлов). Экспортированный профиль может содержать названия программ и расписания. Не публикуйте его.
+**Как обновиться.** Выйдите из LumaPair через трей, запустите MSI поверх текущей версии и откройте приложение из меню «Пуск». Настройки сохранятся. Если используете службу, оставьте её включённой в мастере.
+
+Для Windows 10/11 x64 с .NET Framework 4.8. У файлов нет цифровой подписи издателя. [Как проверить файлы](https://github.com/Mentagra/LumaPair/blob/v1.6.0/SECURITY.md#проверка-файлов).

@@ -40,10 +40,12 @@ try {
         $properties.ProductCode -ne '{588CC36C-8D8E-4D3B-A592-593566A710D0}' -and
         $properties.ProductCode -ne '{1220177E-7655-4D30-9E0D-E710F66103C4}' -and
         $properties.ProductCode -ne '{91B2B9DB-FE2B-4A11-9C51-A8875D0D914A}' -and
+        $properties.ProductCode -ne '{B52B7C17-9D3A-4239-B109-312390ED263D}' -and
         $properties.UpgradeCode -eq '{6E7575D9-C20F-4D0A-B6C2-793E102EE1E5}' -and
         $prior.UpgradeCode -eq $properties.UpgradeCode -and [version]$prior.VersionMin -lt [version]'1.2.2' -and
         [version]'1.4.0' -lt [version]$prior.VersionMax -and
         [version]'1.4.1' -lt [version]$prior.VersionMax -and
+        [version]'1.5.0' -lt [version]$prior.VersionMax -and
         [version]'1.3.0' -lt [version]$prior.VersionMax -and $prior.VersionMax -eq $version -and
         $prior.Attributes -eq '0') 'Previous machine-wide versions are in the major upgrade range'
     Assert-Installer ($later.UpgradeCode -eq $properties.UpgradeCode -and $later.VersionMin -eq $version -and

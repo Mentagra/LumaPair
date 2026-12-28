@@ -363,3 +363,71 @@ S362	Wybierz unikatową nazwę. Maksymalnie 16 wpisów.
 S363	Wyłączone
 S364	Włącz
 S365	Wyłącz
+S366	Balans RGB
+S367	Ekran wzorcowy
+S368	Regulowany ekran
+S369	Porównaj białe i szare pola na obu ekranach. Zmieni się tylko regulowany ekran.
+S370	Przed porównaniem włącz SDR i wyłącz oświetlenie nocne na obu ekranach.
+S371	Wybierz inny ekran w trybie „Rozszerz”.
+S372	Sterowanie RGB jest niedostępne. Sprawdź DDC/CI i tryb kolorów użytkownika w menu monitora.
+S373	Czerwony
+S374	Zielony
+S375	Niebieski
+S376	Neutralny
+S377	Ciepły
+S378	Chłodny
+S379	Cieplej
+S380	Chłodniej
+S381	Więcej zieleni
+S382	Więcej magenty
+S383	Zapisany balans
+S384	Pierwotne wartości RGB
+S385	Podgląd przez 20 sekund
+S386	Zachowaj zmiany
+S387	Cofnij
+S388	Cofanie zmian…
+S389	Cofnięcie za
+S390	Zapisano balans RGB dla tego monitora.
+S391	Podgląd zakończony. Przywrócono poprzednie wartości.
+S392	Sprawdź monitor. Nie udało się potwierdzić poprzednich wartości RGB.
+S393	Ustawienia monitora się zmieniły. Odśwież dane i spróbuj ponownie.
+S394	Wcześniejszy podgląd został przerwany. Sprawdź wartości lub przywróć poprzednie ustawienia RGB.
+S395	Poprzednie wartości RGB
+S396	Wybierz ustawienie lub dostosuj kanały. Przed zapisaniem sprawdź efekt w podglądzie.
+S397	Precyzyjna regulacja
+S398	Porównaj kolory
+S399	Podgląd jest niedostępny. Włącz LumaPair i wybudź oba ekrany.
+S400	Te wartości są zapisywane na tym komputerze i stosowane tylko ręcznie.
+S401	Nie wyłączaj ekranu do końca podglądu.
+S402	Nie zastosowano podglądu. Wybierz własny tryb RGB w menu monitora i kliknij Odśwież.
+S403	Balans RGB zmienia ustawienia samego monitora. Dopasuj kolory na oko lub użyj kolorymetru, aby uzyskać dokładny wynik.
+S404	Aparat telefonu
+S405	Pipeta
+S406	Profile ICC
+S407	Utwórz kod QR
+S408	Zakończ sesję
+S409	Korzystaj tylko z zaufanej sieci Wi-Fi. Lokalne połączenie HTTP nie jest szyfrowane. Wysyłanych jest tylko sześć wartości RGB.
+S410	Otwórz link z kodu QR. Sfotografuj oba szare kwadraty razem. Kliknij ramkę, aby tu wrócić. Sesja trwa 10 minut.
+S411	Brak połączenia z siecią lokalną. Sprawdź Wi-Fi i rozpocznij nową sesję.
+S412	Różnica kolorów
+S413	Przed
+S414	Po
+S415	Przed włączeniem podglądu sprawdź proponowane wartości RGB na tym komputerze.
+S416	Podgląd przez 45 sekund
+S417	Teraz ponownie sfotografuj te same pola.
+S418	Brak wyraźnej poprawy. Przywracanie poprzednich ustawień.
+S419	Kolory są bardziej zbliżone. Zachowaj wynik, jeśli Ci odpowiada.
+S420	Przy tej dokładności korekta jest zbędna.
+S421	Zrób zdjęcie ponownie. Sprawdź oświetlenie i upewnij się, że widać obie ramki w całości.
+S422	Pobierz wzorzec
+S423	Pobierz próbkę
+S424	Przesuń wskaźnik na wybrany ekran. Pobranie próbki za
+S425	Pipeta odczytuje tylko cyfrowe wartości pikseli. Nie mierzy światła emitowanego przez ekran.
+S426	Punkt bieli
+S427	To tylko szacunek na podstawie profili ICC. Profile mogą nie odzwierciedlać bieżących ustawień monitora.
+S428	Użyj oszacowania ICC
+S429	Profile zawierają za mało danych do korekty.
+S430	Względne różnice RGB są przybliżone. Im mniejsza wartość, tym lepiej.
+S431	Nowe porównanie
+S432	Jeśli strona wygasła, rozpocznij nową sesję z telefonem.
+S433	Ujmij obie kolorowe ramki na jednym zdjęciu. Telefon automatycznie znajdzie ich środki.

@@ -363,3 +363,71 @@ S362	Wählen Sie einen eindeutigen Namen. Maximal 16 Einträge.
 S363	Deaktiviert
 S364	Einschalten
 S365	Ausschalten
+S366	RGB-Balance
+S367	Referenzbildschirm
+S368	Anzupassender Bildschirm
+S369	Gleichen Sie die weißen und grauen Flächen nach Augenmaß ab. Nur der anzupassende Bildschirm ändert sich.
+S370	Aktivieren Sie vor dem Vergleich auf beiden Bildschirmen SDR und deaktivieren Sie den Nachtmodus.
+S371	Wählen Sie im Modus „Erweitern“ einen anderen Bildschirm.
+S372	Keine RGB-Steuerung verfügbar. Prüfen Sie DDC/CI und den benutzerdefinierten Farbmodus im Monitormenü.
+S373	Rot
+S374	Grün
+S375	Blau
+S376	Neutral
+S377	Warm
+S378	Kühl
+S379	Wärmer
+S380	Kühler
+S381	Mehr Grün
+S382	Mehr Magenta
+S383	Gespeicherte Balance
+S384	Ursprüngliche RGB-Werte
+S385	20 Sekunden Vorschau
+S386	Beibehalten
+S387	Zurücksetzen
+S388	Wird zurückgesetzt…
+S389	Zurücksetzen in
+S390	Die RGB-Balance für diesen Monitor wurde gespeichert.
+S391	Vorschau beendet. Die vorherigen Werte wurden wiederhergestellt.
+S392	Prüfen Sie den Monitor. Die vorherigen RGB-Werte konnten nicht bestätigt werden.
+S393	Die Monitoreinstellungen haben sich geändert. Aktualisieren Sie die Werte und versuchen Sie es erneut.
+S394	Eine frühere Vorschau wurde unterbrochen. Prüfen Sie die Werte oder stellen Sie die vorherigen RGB-Einstellungen wieder her.
+S395	Vorherige RGB-Werte
+S396	Wählen Sie eine Voreinstellung oder passen Sie die Kanäle an. Prüfen Sie vor dem Speichern die Vorschau.
+S397	Feinabstimmung
+S398	Farben vergleichen
+S399	Vorschau nicht verfügbar. Aktivieren Sie LumaPair und wecken Sie beide Bildschirme auf.
+S400	Diese Werte werden auf diesem PC gespeichert und nur manuell angewendet.
+S401	Lassen Sie den Bildschirm bis zum Ende der Vorschau eingeschaltet.
+S402	Vorschau nicht angewendet. Wählen Sie im Monitormenü einen benutzerdefinierten RGB-Modus und klicken Sie auf „Aktualisieren“.
+S403	Die RGB-Balance ändert die Einstellungen am Monitor selbst. Gleichen Sie die Farben nach Augenmaß ab oder verwenden Sie für genaue Ergebnisse ein Kolorimeter.
+S404	Handykamera
+S405	Pipette
+S406	ICC-Profile
+S407	QR-Code erstellen
+S408	Sitzung beenden
+S409	Verwenden Sie nur vertrauenswürdiges WLAN. Die lokale HTTP-Verbindung ist unverschlüsselt. Nur sechs RGB-Werte werden gesendet.
+S410	Öffnen Sie den Link im QR-Code. Fotografieren Sie beide grauen Quadrate zusammen. Ein Klick auf einen Rahmen führt hierher zurück. Die Sitzung dauert 10 Minuten.
+S411	Keine lokale Verbindung. Prüfen Sie das WLAN und starten Sie eine neue Sitzung.
+S412	Farbunterschied
+S413	Vorher
+S414	Nachher
+S415	Prüfen Sie vor der Vorschau die vorgeschlagenen RGB-Werte auf diesem PC.
+S416	Vorschau für 45 Sekunden
+S417	Fotografieren Sie jetzt dieselben Felder erneut.
+S418	Keine deutliche Verbesserung. Die bisherigen Einstellungen werden wiederhergestellt.
+S419	Die Farben stimmen besser überein. Behalten Sie das Ergebnis, wenn es für Sie passt.
+S420	Bei dieser Genauigkeit ist keine Anpassung nötig.
+S421	Nehmen Sie ein neues Foto auf. Prüfen Sie die Beleuchtung und erfassen Sie beide Rahmen vollständig.
+S422	Referenz erfassen
+S423	Ziel erfassen
+S424	Bewegen Sie den Mauszeiger auf den ausgewählten Bildschirm. Messung in
+S425	Die Pipette erfasst nur digitale Pixelwerte. Sie kann das vom Bildschirm ausgestrahlte Licht nicht messen.
+S426	Weißpunkt
+S427	Schätzung anhand der ICC-Profile. Diese entsprechen eventuell nicht den aktuellen Monitoreinstellungen.
+S428	ICC-Schätzung nutzen
+S429	Die Profildaten reichen für eine Korrektur nicht aus.
+S430	Die relativen RGB-Abweichungen sind Näherungswerte. Je kleiner, desto besser.
+S431	Neuer Vergleich
+S432	Starten Sie die Sitzung mit dem Handy neu, falls die Seite abgelaufen ist.
+S433	Fotografieren Sie beide farbigen Rahmen zusammen. Das Smartphone erkennt die Mittelpunkte automatisch.

@@ -363,3 +363,71 @@ S362	Benzersiz bir ad seçin. En fazla 16 kayıt eklenebilir.
 S363	Kapalı
 S364	Aç
 S365	Kapat
+S366	RGB dengesi
+S367	Referans ekran
+S368	Ayarlanacak ekran
+S369	Beyaz ve gri alanları gözle eşleştirin. Yalnızca ayarladığınız ekran değişir.
+S370	Karşılaştırmadan önce her iki ekranda da SDR’yi açıp Gece ışığını kapatın.
+S371	“Genişlet” modunda başka bir ekran seçin.
+S372	RGB denetimleri kullanılamıyor. Monitör menüsünde DDC/CI ayarını ve özel renk modunu kontrol edin.
+S373	Kırmızı
+S374	Yeşil
+S375	Mavi
+S376	Nötr
+S377	Sıcak
+S378	Soğuk
+S379	Daha sıcak
+S380	Daha soğuk
+S381	Daha yeşil
+S382	Daha eflatun
+S383	Kayıtlı denge
+S384	İlk RGB değerleri
+S385	20 saniye önizle
+S386	Değişiklikleri koru
+S387	Geri al
+S388	Geri alınıyor…
+S389	Geri almaya kalan süre
+S390	Bu monitörün RGB dengesi kaydedildi.
+S391	Önizleme sona erdi. Önceki değerler geri yüklendi.
+S392	Monitörü kontrol edin. Önceki RGB değerleri doğrulanamadı.
+S393	Monitör ayarları değişti. Yenileyip tekrar deneyin.
+S394	Önceki önizleme kesintiye uğradı. Değerleri kontrol edin veya önceki RGB ayarlarını geri yükleyin.
+S395	Önceki RGB değerleri
+S396	Bir ön ayar seçin veya kanalları ayarlayın. Kaydetmeden önce değişiklikleri önizleyin.
+S397	İnce ayar
+S398	Renkleri karşılaştır
+S399	Önizleme kullanılamıyor. LumaPair’i açın ve her iki ekranı da uyandırın.
+S400	Bu değerler bu bilgisayarda saklanır ve yalnızca elle uygulanır.
+S401	Önizleme sona erene kadar ekranı açık tutun.
+S402	Önizleme uygulanmadı. Monitör menüsünden özel RGB modunu seçin ve Yenile’ye tıklayın.
+S403	RGB dengesi monitörün kendi ayarlarını değiştirir. Renkleri gözle eşleştirin veya hassas sonuçlar için bir kolorimetre kullanın.
+S404	Telefon kamerası
+S405	Damlalık
+S406	ICC profilleri
+S407	QR kodu oluştur
+S408	Oturumu bitir
+S409	Yalnızca güvenilir Wi-Fi ağlarını kullanın. Yerel HTTP bağlantısı şifrelenmez. Yalnızca altı RGB değeri gönderilir.
+S410	QR kodundaki bağlantıyı açın. İki gri kareyi aynı fotoğrafa alın. Buraya dönmek için bir çerçeveye tıklayın. Oturum 10 dakika sürer.
+S411	Yerel bağlantı yok. Wi-Fi bağlantısını kontrol edip yeni bir oturum başlatın.
+S412	Renk farkı
+S413	Önce
+S414	Sonra
+S415	Önizlemeyi başlatmadan önce önerilen RGB değerlerini bu bilgisayarda inceleyin.
+S416	45 saniyelik önizleme
+S417	Şimdi aynı renk örneklerini yeniden fotoğraflayın.
+S418	Belirgin bir iyileşme yok. Önceki ayarlara dönülüyor.
+S419	Renkler birbirine daha yakın. Sonuç size uygun görünüyorsa kaydedin.
+S420	Bu hassasiyet düzeyinde ayar gerekmiyor.
+S421	Fotoğrafı yeniden çekin. Aydınlatmayı kontrol edin ve iki çerçeveyi de tam olarak kadraja alın.
+S422	Referanstan örnek al
+S423	Hedeften örnek al
+S424	İşaretçiyi seçilen ekrana taşıyın. Örnek almaya kalan süre
+S425	Damlalık yalnızca dijital piksel değerlerini okur. Ekranın yaydığı ışığı ölçemez.
+S426	Beyaz noktası
+S427	Bu tahmin yalnızca ICC profillerine dayanır. Profiller monitörün geçerli ayarlarını yansıtmayabilir.
+S428	ICC tahminini kullan
+S429	Düzeltme için profil verileri yetersiz.
+S430	Göreli RGB farkları yaklaşık değerlerdir. Değer ne kadar düşükse sonuç o kadar iyidir.
+S431	Yeni karşılaştırma
+S432	Sayfanın süresi dolarsa telefon oturumunu yeniden başlatın.
+S433	İki renkli çerçeveyi tek fotoğrafa sığdırın. Telefon merkezlerini otomatik olarak bulur.

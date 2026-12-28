@@ -63,7 +63,7 @@ namespace LumaPair
                 }
                 else if (args.Length == 3 && args[1]=="probe" && Config.ValidId(args[2]))
                     payload = Displays.Probe(args[2]).Encode();
-                else if (args.Length == 8 && args[1]=="monitor" && Config.ValidId(args[2])) {
+                else if (args.Length >= 4 && args[1]=="monitor" && Config.ValidId(args[2])) {
                     MonitorCommand command = MonitorCommand.Parse(args);
                     if (command == null) return 2;
                     MonitorReply reply = Displays.Control(args[2], command);
@@ -169,8 +169,11 @@ namespace LumaPair
         internal static MonitorReply Control(string id, MonitorCommand command, Func<bool> stale)
         {
             if (command == null || !Config.ValidId(id) || stale()) return null;
-            var reply = MonitorReply.Decode(Run("monitor " + id + " " + command.Arguments(), 8000, false, stale));
-            return !stale() && reply.Confirmed == (command.Code != 0) ? reply : null;
+            // Leave room for guarded rollback of a partially applied triplet.
+            // The engine's original deadline and urgent cancellation still apply.
+            int timeout = command.TargetRgb!=null ? 10500 : 8000;
+            var reply = MonitorReply.Decode(Run("monitor " + id + " " + command.Arguments(), timeout, false, stale));
+            return !stale() && command.Accepts(reply) ? reply : null;
         }
 
         static string Run(string arguments, int milliseconds, bool restore = false, Func<bool> stale = null)
