@@ -21,6 +21,23 @@ for (const path of ['', 'ru/']) {
   assert.equal(app.name, 'LumaPair')
   assert.equal(app.url, origin + path)
   assert.equal(app.softwareVersion, release.tag_name.slice(1))
+  const notes = `https://github.com/Mentagra/LumaPair/releases/tag/${release.tag_name}`
+  assert.equal(app.releaseNotes, notes)
+  assert(page.includes(`<a href="${notes}">${path ? 'Что нового' : 'Release notes'}</a>`))
+  const [major,minor] = app.softwareVersion.split('.').map(Number)
+  const hasAutomation = major > 1 || (major === 1 && minor >= 5)
+  assert.equal(page.includes('id="automation"'), hasAutomation)
+  assert.equal(page.includes('src="images/automation.png"'), hasAutomation)
+  assert.equal(page.includes(path ? 'Вернуть автояркость' : 'Resume automatic brightness'), hasAutomation)
+  if (hasAutomation) {
+    const panel = page.match(/<section [^>]*id="automation"[^>]*>([\s\S]*?)<\/section>/)[1]
+    assert(panel.includes(path ? 'Режимы → Автоматизация' : 'Presets → Automation'))
+    assert(panel.includes(`href="${notes}"`))
+    const image = readFileSync(join(output,path,'images/automation.png'))
+    assert.deepEqual(image,readFileSync(new URL(`../docs/images/${path?'':'en/'}automation.png`,import.meta.url)))
+    assert.equal(image.readUInt32BE(16),802)
+    assert.equal(image.readUInt32BE(20),697)
+  }
   assert.equal(app.screenshot, origin + path + 'images/screens.png')
   assert.equal(app.image, origin + 'media/cover-' + lang + '.png')
   assert.equal(app.isAccessibleForFree, true)
@@ -78,4 +95,4 @@ try {
     assert.match(String(test.stderr),/Expected a stable|Invalid release asset/)
   }
 } finally { rmSync(temp,{recursive:true,force:true}) }
-console.log('Passed page links, hashes, images, 9 locale scenarios and 6 invalid releases.')
+console.log('Passed page links, release notes, feature availability, hashes, images, 9 locale scenarios and 6 invalid releases.')

@@ -13,6 +13,9 @@ const data = JSON.parse(readFileSync(input, 'utf8'))
 const tag = data.tag_name
 if (!/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(tag) || data.draft !== false || data.prerelease !== false)
   throw Error('Expected a stable GitHub release')
+// A merge to main can deploy before the new Windows release is published.
+const [major, minor] = tag.slice(1).split('.').map(Number)
+const hasAutomation = major > 1 || (major === 1 && minor >= 5)
 function file(name) {
   const url = `${repo}/releases/download/${tag}/${name}`
   const assets = data.assets.filter(a => a.name === name)
@@ -72,8 +75,21 @@ for (const [lang,t] of Object.entries({en,ru})) {
   copy(cover)
   for (const [key] of t.panels)
     copy(`../docs/images/${russian?'':'en/'}${key}.png`, `${path}images/${key}.png`)
+  const questions = [...t.questions, ...(hasAutomation ? t.automation.questions : [t.standby]),
+    [t.privacyQuestion, hasAutomation ? t.automation.privacy : t.privacyAnswer]]
+  let automation = ''
+  if (hasAutomation) {
+    const a = t.automation
+    copy(`../docs/images/${russian?'':'en/'}automation.png`, `${path}images/automation.png`)
+    automation = `<section class="wrap block automation" id="automation" aria-labelledby="automation-title">
+<div><div class="kicker">${a.kicker}</div><h2 id="automation-title">${a.title}</h2>
+<dl>${a.examples.map(([title,detail])=>`<dt>${title}</dt><dd>${detail}</dd>`).join('\n')}</dl>
+<a class="more" href="${application.releaseNotes}">${a.notes} · ${tag}${icon('right')}</a></div>
+<div class="preview"><a href="images/automation.png"><img src="images/automation.png" width="802" height="697" loading="lazy" alt="${a.alt}"></a></div>
+</section>`
+  }
   const brand = `<a class="brand" href="#top" aria-label="LumaPair"><img src="${p}media/icon.png" alt="" width="38" height="38">Luma<span>Pair</span></a>`
-  const nav = `<a href="#features">${t.features}</a><a href="#compatibility">${t.compatibility}</a><a href="#faq">${t.faq}</a>`
+  const nav = `<a href="${hasAutomation?'#automation':'#features'}">${t.features}</a><a href="#compatibility">${t.compatibility}</a><a href="#faq">${t.faq}</a>`
   const meta = s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;')
   save(path+'index.html',`<!doctype html>
 <html lang="${lang}" id="top">
@@ -137,6 +153,7 @@ for (const [lang,t] of Object.entries({en,ru})) {
 </div>
 </section>
 <ul class="benefits wrap">${t.benefits.map((s,i)=>`<li>${icon(['offline','privacy','lang','service'][i])}${s}</li>`).join('')}</ul>
+${automation}
 <section id="features" class="wrap block">
 <div class="kicker">${t.kicker}</div><h2>${t.intro}</h2>
 <div class="explore">
@@ -162,7 +179,7 @@ ${t.panels.map(([key,,,alt],idx)=>`<a href="images/${key}.png" id="view-${key}" 
 <section class="wrap block columns" id="faq">
 <div><h2>${t.faq}</h2><a class="more" href="${repo}/issues/new/choose">${t.issue}${icon('right')}</a></div>
 <div class="questions">
-${t.questions.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('\n')}
+${questions.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('\n')}
 <details id="verify"><summary>${t.verify}</summary><p>${t.verifyText}</p>
 ${[msi,exe].map(a=>`<b>${a.name}</b><code>${a.sha}</code>`).join('')}
 <p><a href="${sums.url}">${t.hashes}</a> · <a href="${repo}/blob/main/SECURITY.md#${russian?'проверка-файлов':'checking-downloads'}">${t.instructions}</a></p></details>

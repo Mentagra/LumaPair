@@ -88,6 +88,11 @@ output{width:48px;text-align:right;font-weight:650;font-variant-numeric:tabular-
 .kicker{font-size:15px;font-weight:650;color:var(--purple);margin-bottom:12px}
 h2{font-size:clamp(34px,3.55vw,48px);line-height:1.12;margin-bottom:24px}
 .explore,.columns{display:grid;grid-template-columns:42% 52%;justify-content:space-between;align-items:center}
+.block.automation{display:grid;grid-template-columns:49% 46%;justify-content:space-between;align-items:center;padding-bottom:0}
+.automation dl{margin:0}
+.automation dt{font-size:17px;font-weight:650;margin-top:17px}
+.automation dd{margin:4px 0 0;font-size:15px;color:var(--muted)}
+.automation .preview{grid-area:1/1;background:linear-gradient(130deg,#ffe7cd,#e6dfff)}
 .explore{margin-top:45px}
 .compact,.caption{display:none}
 .choices button{display:flex;gap:17px;padding:17px;text-align:left;border-radius:15px;width:100%;line-height:1.5;color:var(--muted);font-size:15px}
@@ -164,6 +169,8 @@ footer span:not(.brand span){margin-right:auto}
   .benefits li{font-size:15px}
   .block{padding-block:56px}
   .explore,.columns,#faq{grid-template-columns:100%;gap:28px}
+  .block.automation{grid-template-columns:100%;gap:28px}
+  .automation .preview{grid-area:auto}
   .explore{margin-top:20px}
   .choices button{font-size:16px}
   .choices strong{font-size:18px}
