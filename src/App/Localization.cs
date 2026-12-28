@@ -103,6 +103,7 @@ namespace LumaPair
         {
             var xml = new XmlDocument { XmlResolver = null };
             xml.Load(input);
+            Theme.Apply(xml);
             // Translate only presentation attributes. Names, bindings and user data stay untouched.
             foreach (XmlAttribute a in xml.SelectNodes("//@Content|//@Text|//@ToolTip|//@AutomationProperties.Name")) {
                 string translated;

@@ -1,4 +1,4 @@
-﻿param([switch]$NoMsi, [string]$OutDir = (Join-Path $PSScriptRoot 'dist'), [switch]$TestNativeKeys)
+param([switch]$NoMsi, [string]$OutDir = (Join-Path $PSScriptRoot 'dist'), [switch]$TestNativeKeys)
 $ErrorActionPreference = 'Stop'
 $framework = Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319'
 $csc = Join-Path $framework 'csc.exe'
@@ -11,9 +11,20 @@ $gen = Join-Path $work 'Icon.exe'
 $ui = Join-Path $work 'Main.xaml.gz'
 $tests = Join-Path $work 'Tests.exe'
 $exe = Join-Path $OutDir 'LumaPair.exe'
-$msi = Join-Path $OutDir 'LumaPair-1.2.2-x64.msi'
+$msi = Join-Path $OutDir 'LumaPair-1.5.0-x64.msi'
 $code = @(
     'src\App\Model.cs'
+    'src\App\Workspaces.cs'
+    'src\Automation\WeeklySchedule.cs'
+    'src\Automation\Scenes.cs'
+    'src\Hardware\MonitorCommands.cs'
+    'src\UI\MonitorControls.cs'
+    'src\UI\WorkspaceEditor.cs'
+    'src\UI\ScheduleEditor.cs'
+    'src\UI\AutomationEditor.cs'
+    'src\App\Calibration.cs'
+    'src\App\ProfileFile.cs'
+    'src\App\UpdateCheck.cs'
     'src\App\LegacyUpgrade.cs'
     'src\Service\Policy.cs'
     'src\Service\PolicyPipe.cs'
@@ -21,17 +32,32 @@ $code = @(
     'src\App\Localization.cs'
     'src\Automation\Sensors.cs'
     'src\Hardware\Displays.cs'
+    'src\Hardware\Probe.cs'
     'src\Hardware\Transport.cs'
     'src\Automation\Engine.cs'
+    'src\Automation\AdaptiveSync.cs'
+    'src\UI\Theme.cs'
     'src\UI\Interface.cs'
+    'src\UI\ProfileActions.cs'
     'src\UI\Modes.cs'
     'src\UI\QuickActions.cs'
+    'src\UI\TrayPanel.cs'
+    'src\UI\DisplayMap.cs'
+    'src\UI\WheelInput.cs'
     'src\UI\Hotkeys.cs'
+    'src\UI\ShortcutEditor.cs'
+    'src\UI\PowerEditor.cs'
+    'src\UI\CalibrationEditor.cs'
     'src\App\Program.cs'
 ) | ForEach-Object { Join-Path $PSScriptRoot $_ }
-$testCode = 'RuleTests.cs','PolicyTests.cs','LegacyUpgradeTests.cs','ControllerTests.cs','DisplaysTests.cs','HotkeyTests.cs','LanguageTests.cs','ModeShortcutTests.cs','Tests.cs' |
+$testCode = 'RuleTests.cs','PolicyTests.cs','LegacyUpgradeTests.cs','ControllerTests.cs','PowerTests.cs','DisplaysTests.cs','HotkeyTests.cs','LanguageTests.cs','ThemeTests.cs','ModeShortcutTests.cs','TrayTests.cs','WheelTests.cs','AdaptiveTests.cs','CalibrationTests.cs','ProfileTests.cs','Tests.cs' |
+    ForEach-Object { Join-Path $PSScriptRoot ('tests\' + $_) }
+$testCode += Join-Path $PSScriptRoot 'tests\ProbeTests.cs'
+$testCode += Join-Path $PSScriptRoot 'tests\MapTests.cs'
+$testCode += 'MonitorControlTests.cs','WorkspaceTests.cs','ScheduleTests.cs','SceneTests.cs' |
     ForEach-Object { Join-Path $PSScriptRoot ('tests\' + $_) }
 $common = @('/nologo','/codepage:65001','/platform:x64','/optimize+','/warnaserror+','/debug-','/r:System.Management.dll','/r:System.ServiceProcess.dll','/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Xaml.dll')
+$common += '/r:System.Net.Http.dll'
 $common += 'WindowsBase','PresentationCore','PresentationFramework' | ForEach-Object { '/r:'+(Join-Path $framework ('WPF\'+$_.ToString()+'.dll')) }
 & $csc /nologo /optimize+ /r:System.Drawing.dll "/out:$gen" (Join-Path $PSScriptRoot 'assets\Icon.cs')
 if ($LASTEXITCODE) {throw 'Icon compiler failed'}
@@ -79,7 +105,7 @@ foreach ($file in $catalogs) {
     } finally { $gzip.Dispose() }
     $common += "/resource:$output,locale.$($file.BaseName)"
 }
-& $csc $common /target:exe /main:LumaPair.Tests "/out:$tests" $code $testCode
+& $csc $common /target:exe /main:LumaPair.Tests "/out:$tests" "/resource:$PSScriptRoot\tests\fixtures\profile-1.4.1.json,legacy-profile" $code $testCode
 if ($LASTEXITCODE) {throw 'Test compilation failed'}
 if ($TestNativeKeys) { & $tests $work --native-keys }
 else { & $tests $work }

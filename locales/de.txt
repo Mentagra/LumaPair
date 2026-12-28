@@ -121,7 +121,7 @@ S120	Mit Windows starten
 S121	Bei der Anmeldung. Die App bleibt im Infobereich.
 S122	Windows hat den Zugriff auf den Autostart eingeschränkt.
 S123	Beim Schließen in den Infobereich minimieren
-S124	Ein Klick auf das Symbol neben der Uhr öffnet das Fenster.
+S124	Rechtsklick auf das Symbol öffnet das Menü.
 S125	Auch im Akkubetrieb ausschalten
 S126	Ergänzt die Regel fürs Zuklappen. Der Energiesparmodus von Windows hat Vorrang.
 S127	Zugeklappt am Netz wach bleiben
@@ -150,7 +150,7 @@ S149	Ausschalten durch Regeln zulassen —
 S150	Gemeinsame Helligkeit
 S151	In der Pause ist der Regler gesperrt. Klicken Sie auf „Fortsetzen“, um die Displays wieder zu steuern.
 S152	Wählen Sie die Displays in der Spalte „Sync“ aus.
-S153	Der Regler steuert die gewählten Displays. Ein Versatz von +5 macht aus 40 % genau 45 %.
+S153	Klicken Sie auf den Prozentwert eines Bildschirms, um die Helligkeitsberechnung zu sehen oder die Kalibrierung anzupassen.
 S154	Ohne Versatz folgen die Displays der Helligkeit der Quelle. Der Regler aktiviert den manuellen Modus.
 S155	Version
 S156	Dem Autor im E-Mail-Programm schreiben
@@ -172,7 +172,7 @@ S171	Klicken Sie auf den Monitornamen, um ihn in LumaPair zu ändern. Leeren Sie
 S172	Pause mit Zeitlimit
 S173	Klicken Sie unten im Fenster oder im Infobereich auf „Pausendauer wählen“. Die Steuerung wird automatisch fortgesetzt. Mit „Fortsetzen“ beenden Sie die Pause früher. Der obere Schalter pausiert die Steuerung auf unbestimmte Zeit.
 S174	Tastenkürzel im Infobereich
-S175	Aktivieren Sie unter „Modi“ die systemweiten Tastenkürzel. Ctrl+Alt+Page Up und Ctrl+Alt+Page Down ändern die Helligkeit, Ctrl+Alt+1–4 wählen einen Modus. Während der Pause werden die Kürzel freigegeben.
+S175	Unter „Modi“ können Sie globale Tastenkürzel aktivieren und anpassen. Während einer Pause gibt LumaPair sie frei.
 S176	Modi und Versatz
 S177	Der Versatz verändert die Helligkeit eines Displays um die gewählten Prozentpunkte. Danach gilt der niedrigste aktive Grenzwert. Timer und Inaktivitätsregel begrenzen die Helligkeit vorübergehend, ohne den Regler zu verschieben.
 S178	Schnellaktionen
@@ -243,3 +243,123 @@ S242	Beenden Sie die alte Version von LumaPair im Infobereich. Öffnen Sie dann 
 S243	Das Update konnte nicht abgeschlossen werden.
 S244	Verbindung wird hergestellt…
 S245	Der Monitor geht von selbst an.
+S246	Infobereich
+S247	Kompaktansicht mit einem Klick öffnen
+S248	Über dem Symbol scrollen, um die Helligkeit zu ändern
+S249	Alt + Mausrad regelt den Bildschirm unter dem Zeiger
+S250	Helligkeitsanzeige einblenden
+S251	Der gemeinsame Regler setzt Einzelwerte zurück.
+S252	Mausradsteuerung nicht verfügbar.
+S253	Anpassen
+S254	Wählen Sie ein Feld und drücken Sie Strg+Alt, Strg+Umschalt oder Alt+Umschalt zusammen mit einem Buchstaben, einer Ziffer, F1–F11, +, − oder einer Navigationstaste.
+S255	Zurücksetzen
+S256	Verwenden Sie für jede Aktion ein eigenes Tastenkürzel.
+S257	Die Verfügbarkeit wird beim Aktivieren der globalen Tastenkürzel geprüft.
+S258	Design
+S259	Wie in Windows
+S260	Hell
+S261	Dunkel
+S262	Hoher Kontrast
+S263	Sprache
+S264	Bildschirmkarte
+S265	Diagnose
+S266	Warum diese Helligkeit?
+S267	Prüfen
+S268	Einzelhelligkeit
+S269	Gruppe
+S270	Wählen Sie einen Bildschirm für die Einstellungen.
+S271	Die Anordnung ist unbekannt oder überlappt. Es wird eine Liste angezeigt.
+S272	Gemeldete Helligkeit
+S273	Dieser Bildschirm gibt die gemeinsame Helligkeit vor.
+S274	Zielhelligkeit
+S275	Es wird nur gelesen. Eine Antwort garantiert nicht, dass der Monitor Änderungen annimmt.
+S276	Prüfung läuft…
+S277	Kontrast
+S278	Lautstärke
+S279	Eingangsquelle
+S280	Keine Antwort
+S281	Helligkeit kalibrieren
+S282	Legen Sie für jede Stufe der Quelle die Helligkeit dieses Bildschirms fest. Die Vorschau berücksichtigt Korrektur und aktuelle Begrenzung. Änderungen gelten erst nach dem Speichern.
+S283	Vorschau
+S284	Jede Stufe muss mindestens so hoch wie die vorherige sein.
+S285	Zuletzt angepasster Bildschirm
+S286	Nutzen Sie die Helligkeitstasten oder die Tasten am Monitor. Die anderen ausgewählten Bildschirme folgen nach wenigen Sekunden.
+S287	Dieser Bildschirm ist die Quelle. Die Kurve gilt nur bei Steuerung über einen anderen Bildschirm oder den gemeinsamen Regler.
+S288	Nur unter „Regeln“ aktivierte Regeln gelten. Der Monitor schaltet sich ein, wenn seine letzte Regel endet.
+S289	Unter „Regeln“ deaktiviert
+S290	Globale Einstellung
+S291	Standby
+S292	Vollständig ausschalten
+S293	Wählen Sie mindestens ein Ereignis aus.
+S294	Profil exportieren
+S295	Profil importieren
+S296	Nach Updates suchen
+S297	Die Datei enthält Bildschirmnamen und Kennungen. Bewahren Sie sie sicher auf.
+S298	Helligkeit und Regeln gelten sofort. Autostart, Pausen und Timer bleiben unverändert.
+S299	Profil konnte nicht exportiert werden.
+S300	Profil gespeichert.
+S301	Wählen Sie eine gültige LumaPair-JSON-Datei mit bis zu 256 KB.
+S302	Profil konnte nicht übernommen werden. Prüfen Sie Tastenkürzel und Schreibrechte.
+S303	Profil ersetzen
+S304	Aktuelles Profil ersetzen?
+S305	GitHub wird geprüft…
+S306	GitHub konnte nicht geprüft werden. Versuchen Sie es später erneut.
+S307	Sie haben die neueste Version.
+S308	Ein Update ist verfügbar. Release auf GitHub öffnen?
+S309	Ja
+S310	Nein
+S311	Automatisierung
+S312	App-Profile
+S313	Automatische Helligkeit
+S314	App-Profile haben Vorrang vor dem Wochenplan. Wenn Sie einen Regler verschieben, werden diese Regeln deaktiviert.
+S315	Sanfte Übergänge
+S316	Helligkeitsbereich
+S317	Präsentation und Kino
+S318	Bei Inaktivität weder dimmen noch ausschalten. Regeln für das Zuklappen und Sperren bleiben aktiv.
+S319	Dateiname der App
+S320	EXE auswählen
+S321	Wenn diese App im Vordergrund ist, wird die gewählte Helligkeit auf den verknüpften Bildschirmen eingestellt. Nur der Dateiname wird gespeichert.
+S322	Geben Sie einen gültigen EXE-Dateinamen ein. Sie können bis zu 40 Apps speichern.
+S323	Minimum
+S324	Maximum
+S325	Das Minimum darf nicht größer als das Maximum sein.
+S326	Limits für die Stromversorgung und den Timer können die Helligkeit unter das Minimum senken.
+S327	Keine Apps gespeichert
+S328	Automatische Helligkeit fortsetzen
+S329	Monitorsteuerung
+S330	Übernehmen
+S331	Eingang wechseln
+S332	Nur die vom Monitor gemeldeten Einstellungen sind verfügbar.
+S333	Keine unterstützten Einstellungen gefunden. Prüfen Sie DDC/CI im Monitormenü.
+S334	Änderung bestätigt.
+S335	Änderung nicht bestätigt. Prüfen Sie den Monitor und klicken Sie auf „Aktualisieren“.
+S336	Das Bild kann verschwinden. LumaPair kann den Eingang nicht automatisch zurückschalten. Verwenden Sie dazu die Tasten am Monitor. Fortfahren?
+S337	Wochenplan
+S338	Die Helligkeit ändert sich schrittweise nach Ortszeit. Zeiträume über Mitternacht beginnen an den ausgewählten Tagen.
+S339	Noch keine Zeiträume.
+S340	Zeitraum hinzufügen
+S341	Zeitraum bearbeiten
+S342	Diesen Zeitraum löschen?
+S343	Bearbeiten
+S344	Löschen
+S345	Stunden
+S346	Minuten
+S347	Anfangshelligkeit
+S348	Endhelligkeit
+S349	Wählen Sie mindestens einen Tag aus.
+S350	Zeiträume dürfen sich auch im deaktivierten Zustand nicht überschneiden.
+S351	Arbeitsplätze
+S352	Gespeicherte Gruppen
+S353	Speichern und anwenden
+S354	Neu
+S355	Ursprüngliche Einstellungen verwenden
+S356	Löschen bestätigen
+S357	Name
+S358	Automatisch anwenden
+S359	Wählen Sie synchronisierte Bildschirme aus. Beim Anwenden einer Gruppe wird auf manuelle Steuerung umgeschaltet.
+S360	Ein Arbeitsplatz gilt nur, wenn genau die gespeicherten Bildschirme angeschlossen sind.
+S361	Pro Bildschirmkombination ist nur ein automatischer Arbeitsplatz möglich.
+S362	Wählen Sie einen eindeutigen Namen. Maximal 16 Einträge.
+S363	Deaktiviert
+S364	Einschalten
+S365	Ausschalten

@@ -18,7 +18,7 @@ body:
     id: version
     attributes:
       label: LumaPair and Windows versions · Версии LumaPair и Windows
-      placeholder: LumaPair 1.2.2, Windows 11
+      placeholder: LumaPair 1.5.0, Windows 11
     validations:
       required: true
   - type: input

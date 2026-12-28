@@ -10,8 +10,8 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyCompany("LumaPair")]
 [assembly: AssemblyProduct("LumaPair")]
 [assembly: AssemblyDescription("Brightness sync and monitor control")]
-[assembly: AssemblyVersion("1.2.2.0")]
-[assembly: AssemblyFileVersion("1.2.2.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyFileVersion("1.5.0.0")]
 [assembly: System.Runtime.InteropServices.DefaultDllImportSearchPaths(System.Runtime.InteropServices.DllImportSearchPath.System32)]
 
 namespace LumaPair
@@ -20,11 +20,12 @@ namespace LumaPair
     {
         readonly Application app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         readonly DispatcherTimer saveTimer = new DispatcherTimer { Interval=TimeSpan.FromMilliseconds(300) };
-        readonly Config config;
+        Config config;
         readonly Engine engine;
         Interface ui;
         readonly Hotkeys hotkeys;
         readonly Forms.NotifyIcon tray;
+        readonly WheelInput wheel;
         Forms.ContextMenuStrip menu;
         readonly System.Drawing.Icon icon;
         readonly RegisteredWaitHandle activation;
@@ -34,8 +35,9 @@ namespace LumaPair
         {
             config = Prefs.Load();
             L.Select(config.Language);
-            hotkeys = new Hotkeys(n => ui.Adjust(n), i => ui.ApplyPreset(i));
-            ui = CreateInterface();
+            hotkeys = new Hotkeys(n => ui.QuickAdjust(n), i => ui.QuickPreset(i));
+            Theme.Select(Theme.Read(config.ThemeChoice));
+            ui = CreateInterface(config);
             app.SessionEnding += delegate { exiting=true; };
             app.Exit += delegate { exiting=true; hotkeys.Dispose(); };
             app.DispatcherUnhandledException += delegate(object sender, DispatcherUnhandledExceptionEventArgs e) {
@@ -45,11 +47,20 @@ namespace LumaPair
                     "LumaPair",MessageBoxButton.OK,MessageBoxImage.Warning);
                 Exit();
             };
+            Microsoft.Win32.SystemEvents.UserPreferenceChanged += PreferenceChanged;
             saveTimer.Tick += delegate { Flush(); };
             menu = CreateMenu();
             icon = System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
             tray = new Forms.NotifyIcon { Icon = icon, Text="LumaPair", ContextMenuStrip=menu, Visible=true };
+            wheel = new WheelInput(tray, n => { if (!exiting && config.TrayWheel) ui.QuickAdjust(n); },
+                (device,n) => { if (!exiting && config.ScreenWheel) ui.WheelOnDisplay(device,n); });
+            wheel.AvailabilityChanged = ok => { if (!exiting) ui.RefreshFlyouts(ok); };
             tray.MouseClick += delegate(object sender, Forms.MouseEventArgs e) {
+                if (e.Button != Forms.MouseButtons.Left || exiting) return;
+                if (!config.QuickTray) Open();
+                else ui.Popup(Open);
+            };
+            tray.MouseDoubleClick += delegate(object sender, Forms.MouseEventArgs e) {
                 if (e.Button == Forms.MouseButtons.Left) Open();
             };
             activation = ThreadPool.RegisterWaitForSingleObject(activate,
@@ -63,56 +74,140 @@ namespace LumaPair
 
         void TrayStatus(View v)
         {
+            UpdateTray();
             string text = "LumaPair · " + (v.Conflict ? L.Text("Waiting for MonitorOff") : !config.Enabled ? ui.PauseLabel() :
                     v.Dark ? L.Text("Monitors off") : v.Level < 0 ? L.Text("No source") : v.Level+" %");
             tray.Text = text.Length <= 63 ? text : text.Substring(0,62)+"…";
         }
 
-        Interface CreateInterface()
+        Interface CreateInterface(Config profile)
         {
             bool? startup = null;
             try { startup = Prefs.AutoStart; } catch (Exception) { }
-            var result = new Interface(config,startup,Save,SetStartup,Exit,hotkeys.Configure,PolicyClient.Installed);
+            // Rendering a candidate can discover devices or encounter unavailable
+            // keys. Those changes must not reach the old profile or running agent.
+            var result = new Interface(profile,startup,scan => { if (profile == config) Save(scan); },SetStartup,Exit,
+                enable => hotkeys.Configure(enable,profile.Shortcuts),PolicyClient.Installed);
             result.Window.Closing += Closing;
-            result.LanguageChanged = delegate {
-                Save(false);
-                app.Dispatcher.BeginInvoke(new Action(ChangeLanguage));
-            };
+            result.RequestProbe = (id,cancel,done) => engine.Diagnose(id,cancel,
+                report => { if (!exiting) app.Dispatcher.BeginInvoke(new Action(() => done(report))); });
+            result.RequestControl = (id,command,cancel,done) => engine.Control(id,command,cancel,
+                reply => { if (!exiting) app.Dispatcher.BeginInvoke(new Action(() => done(reply))); });
+            result.LanguageChanged = delegate { Save(false); QueueAppearance("LanguageChoice"); };
+            result.ThemeChanged = delegate { Save(false); QueueAppearance("ThemeChoice"); };
+            result.ImportProfile = next => result == ui && ApplyProfile(next);
             return result;
         }
 
-        void ChangeLanguage()
+        bool ApplyProfile(Config next)
+        {
+            if (exiting) return false;
+            bool hadKeys = hotkeys.Enabled;
+            ProfileFile.KeepSession(next,config); // a pause can expire during confirmation
+            try {
+                // A new editor initially believes it owns no keys. Explicitly
+                // release old bindings even if the imported profile disables them.
+                if (hotkeys.Configure(false).Length != 0) throw new InvalidOperationException();
+                L.Select(next.Language);
+                Theme.Select(Theme.Read(next.ThemeChoice));
+                Rebuild(next,null);
+                return true;
+            } catch (Exception) {
+                L.Select(config.Language);
+                Theme.Select(Theme.Read(config.ThemeChoice));
+                if (hotkeys.Configure(hadKeys,config.Shortcuts).Length != 0)
+                    ui.RetryKeys();
+                return false;
+            }
+        }
+
+        void PreferenceChanged(object sender, Microsoft.Win32.UserPreferenceChangedEventArgs args)
+        {
+            // The system event may arrive on a worker thread or while a modal editor is open.
+            QueueAppearance(null);
+        }
+
+        void QueueAppearance(string focus)
         {
             if (exiting) return;
+            app.Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(delegate { ChangeAppearance(focus); }));
+        }
+
+        bool deferred;
+        void ChangeAppearance(string focus)
+        {
+            if (exiting || deferred) return;
+            foreach (Window dialog in ui.Window.OwnedWindows) {
+                if (!dialog.IsVisible || !dialog.ShowActivated) continue;
+                deferred = true;
+                dialog.Closed += delegate { deferred = false; QueueAppearance(focus); };
+                return;
+            }
             string previous = L.Current;
             L.Select(config.Language);
-            if (previous == L.Current) return;
-            // Keep the controller, timers in the profile and registered hotkeys intact.
+            if (!Theme.Select(Theme.Read(config.ThemeChoice)) && previous == L.Current) return;
+            Rebuild(config,focus);
+        }
+
+        void Rebuild(Config next, string focus)
+        {
             var old = ui;
             var window = old.Window;
             var bounds = window.RestoreBounds;
-            ui = CreateInterface();
-            app.MainWindow = ui.Window;
-            if (!bounds.IsEmpty && bounds.Width > 0 && bounds.Height > 0) {
-                ui.Window.WindowStartupLocation = WindowStartupLocation.Manual;
-                ui.Window.Left = bounds.Left;
-                ui.Window.Top = bounds.Top;
-                ui.Window.Width = bounds.Width;
-                ui.Window.Height = bounds.Height;
-            }
-            ui.Window.WindowState = window.WindowState;
-            if (old.LastView != null) {
-                ui.Render(old.LastView);
-                TrayStatus(old.LastView);
-            }
-            ui.Show("App");
             var previousMenu = menu;
-            tray.ContextMenuStrip = menu = CreateMenu();
+            bool activate = window.IsActive;
+            bool importing = next != config;
+            bool requestedKeys = next.Hotkeys;
+            var replacement = CreateInterface(next);
+            Forms.ContextMenuStrip nextMenu = null;
+            try {
+                var target = replacement.Window;
+                if (!bounds.IsEmpty && bounds.Width > 0 && bounds.Height > 0) {
+                    target.WindowStartupLocation = WindowStartupLocation.Manual;
+                    target.Left = bounds.Left;
+                    target.Top = bounds.Top;
+                    target.Width = bounds.Width;
+                    target.Height = bounds.Height;
+                }
+                target.WindowState = window.WindowState;
+                if (old.LastView != null) replacement.Render(old.LastView);
+                if (importing && requestedKeys && !next.Hotkeys) throw new InvalidOperationException();
+                replacement.Show(old.ActivePage);
+                replacement.Get<System.Windows.Controls.ScrollViewer>("Page").ScrollToVerticalOffset(
+                    old.Get<System.Windows.Controls.ScrollViewer>("Page").VerticalOffset);
+                nextMenu = CreateMenu();
+                Action publish = delegate {
+                    if (window.IsVisible) {
+                        target.ShowActivated = activate;
+                        target.Show();
+                    }
+                    tray.ContextMenuStrip = nextMenu;
+                    app.MainWindow = target;
+                };
+                if (importing) ProfileFile.Commit(config,next,Prefs.Save,publish);
+                else publish();
+            } catch {
+                tray.ContextMenuStrip = previousMenu;
+                app.MainWindow = window;
+                if (nextMenu != null) nextMenu.Dispose();
+                replacement.Window.Closing -= Closing;
+                replacement.Window.Close();
+                throw;
+            }
+            config = next;
+            ui = replacement;
+            menu = nextMenu;
+            if (importing) {
+                saveTimer.Stop();
+                engine.Configure(config,true);
+            }
             previousMenu.Dispose();
-            if (window.IsVisible) ui.Window.Show();
+            old.CloseFlyouts();
             window.Closing -= Closing;
             window.Close();
-            ui.Get<System.Windows.Controls.ComboBox>("LanguageChoice").Focus();
+            if (ui.LastView != null) TrayStatus(ui.LastView);
+            else UpdateTray();
+            if (activate && focus != null) ui.Get<System.Windows.Controls.ComboBox>(focus).Focus();
         }
 
         Forms.ContextMenuStrip CreateMenu()
@@ -132,11 +227,19 @@ namespace LumaPair
             var names = Interface.PresetNames;
             for (int i = 0; i < names.Length; i++) {
                 int index = i;
-                presets.DropDownItems.Add(names[i],null,delegate { ui.ApplyPreset(index); });
+                presets.DropDownItems.Add(names[i],null,delegate { ui.QuickPreset(index); });
             }
             menu.Items.Add(presets);
             var restore = new Forms.ToolStripMenuItem(L.Text("Restore source"),null,delegate { ui.ReturnToSource(); });
             menu.Items.Add(restore);
+            var resumeRules = new Forms.ToolStripMenuItem(L.Text("Resume automatic brightness"),null,delegate {
+                config.FollowRules=true;
+                Save(false);
+            });
+            menu.Items.Add(resumeRules);
+            var cinema = new Forms.ToolStripMenuItem();
+            cinema.Click += delegate { ui.TogglePresentation(config.Presenting(DateTime.UtcNow.Ticks) ? 0 : 60); };
+            menu.Items.Add(cinema);
             menu.Items.Add(L.Text("Refresh screens"),null,delegate { engine.Refresh(); });
             menu.Items.Add(new Forms.ToolStripSeparator());
             menu.Items.Add(L.Text("Quit"),null,delegate { Exit(); });
@@ -144,13 +247,18 @@ namespace LumaPair
                 ui.CheckPause(DateTime.UtcNow.Ticks);
                 pause.Visible = config.Enabled && !ui.Conflict;
                 restore.Visible = ui.CanReturn;
-                presets.Enabled = ui.CanApplyMode();
+                resumeRules.Visible=config.Enabled && !ui.Conflict && !config.FollowRules && config.HasBrightnessRules;
+                cinema.Enabled=config.Enabled && !ui.Conflict;
+                cinema.Checked=config.Presenting(DateTime.UtcNow.Ticks);
+                cinema.Text=L.Text("Presentation and cinema")+" · "+(cinema.Checked?L.Text("Turn off"):Interface.Duration(60));
+                presets.Enabled = ui.QuickAvailable;
                 for (int i = 0; i < config.Presets.Length; i++)
                     presets.DropDownItems[i].Text = names[i] + "    " + config.Presets[i] + " %";
                 toggle.Enabled = !ui.Conflict || config.Enabled;
                 toggle.Text = config.Enabled ? L.Text("Pause") :
                     config.PauseEnd > 0 ? L.Text("Resume now   ·") + "   " + ui.PauseLabel() : L.Text("Resume");
             };
+            Theme.StyleMenu(menu);
             return menu;
         }
 
@@ -159,6 +267,13 @@ namespace LumaPair
             saveTimer.Stop();
             saveTimer.Start();
             engine.Configure(config,scan);
+            UpdateTray();
+        }
+
+        void UpdateTray()
+        {
+            bool ok = wheel.Configure(config.TrayWheel && ui.QuickAvailable, ui.WheelDevices());
+            ui.RefreshFlyouts(ok);
         }
         void Flush()
         {
@@ -176,6 +291,7 @@ namespace LumaPair
         void Open()
         {
             if (exiting) return;
+            ui.HidePanel();
             if (!ui.Window.IsVisible) { ui.Window.Show(); engine.Refresh(); }
             if (ui.Window.WindowState == WindowState.Minimized) ui.Window.WindowState = WindowState.Normal;
             ui.Window.Activate();
@@ -191,6 +307,7 @@ namespace LumaPair
         {
             if (exiting) return;
             exiting = true;
+            ui.CloseFlyouts();
             ui.Window.Hide();
             tray.Visible=false;
             app.Shutdown();
@@ -198,7 +315,9 @@ namespace LumaPair
         public void Dispose()
         {
             exiting=true;
+            Microsoft.Win32.SystemEvents.UserPreferenceChanged -= PreferenceChanged;
             activation.Unregister(null);
+            wheel.Dispose();
             hotkeys.Dispose();
             tray.Dispose();
             menu.Dispose();

@@ -121,7 +121,7 @@ S120	Iniciar con Windows
 S121	Al iniciar sesión, la aplicación quedará en la bandeja del sistema.
 S122	Windows ha restringido el acceso al inicio automático.
 S123	Minimizar en la bandeja al cerrar
-S124	Para abrir la ventana, haz clic en el icono junto al reloj.
+S124	Haz clic derecho en el icono para ver el menú.
 S125	Apagar también con batería
 S126	Amplía la regla de la tapa. La suspensión de Windows tiene prioridad.
 S127	Evitar la suspensión con tapa cerrada y adaptador conectado
@@ -150,7 +150,7 @@ S149	Permitir el apagado por eventos —
 S150	Brillo común
 S151	El deslizador está desactivado durante la pausa. Pulsa «Reanudar» para volver a controlar las pantallas.
 S152	Elige en «Sincr.» las pantallas que quieras ajustar.
-S153	El deslizador ajusta el brillo de las pantallas seleccionadas. Con un ajuste de +5, el 40 % pasa al 45 %.
+S153	Haz clic en el porcentaje de una pantalla para ver cómo se calcula el brillo o ajustar la calibración.
 S154	Con un ajuste de cero, las pantallas siguen el brillo de la fuente. Mover el deslizador activa el modo manual.
 S155	Versión
 S156	Escribir al autor con la aplicación de correo
@@ -172,7 +172,7 @@ S171	Haz clic en el nombre del monitor para cambiarlo en LumaPair. Borra el text
 S172	Pausa temporal
 S173	Pulsa «Pausa temporal» al pie de la ventana o en el menú de la bandeja del sistema. El control se reanudará automáticamente. Para volver antes, pulsa «Reanudar». El interruptor superior permite pausar sin límite de tiempo.
 S174	Atajos globales
-S175	Activa los atajos globales en «Modos». Ctrl+Alt+Page Up y Page Down ajustan el brillo. Ctrl+Alt+1–4 elige un modo. Durante la pausa, los atajos quedan libres.
+S175	Activa o personaliza los atajos globales en Modos. LumaPair los libera durante la pausa.
 S176	Modos y ajustes
 S177	El ajuste suma o resta puntos porcentuales al brillo de cada pantalla. Luego se aplica el límite más bajo. El temporizador y la inactividad limitan el brillo temporalmente sin mover el deslizador.
 S178	Acciones rápidas
@@ -243,3 +243,123 @@ S242	Cierra la versión anterior de LumaPair desde la bandeja del sistema y vuel
 S243	No se pudo completar la actualización.
 S244	Conectando…
 S245	El monitor se enciende solo.
+S246	Acceso rápido
+S247	Abrir el panel compacto con un clic
+S248	Ajustar el brillo con la rueda sobre el icono
+S249	Alt + rueda ajusta la pantalla bajo el puntero
+S250	Mostrar el indicador de brillo
+S251	El ajuste común restablece los niveles individuales.
+S252	El control con la rueda no está disponible.
+S253	Personalizar
+S254	Selecciona un campo y pulsa Ctrl+Alt, Ctrl+Mayús o Alt+Mayús junto con una letra, un número, F1–F11, +, − o una tecla de navegación.
+S255	Restablecer
+S256	Elige un atajo distinto para cada acción.
+S257	La disponibilidad se comprueba al activar los atajos globales.
+S258	Tema
+S259	Como en Windows
+S260	Claro
+S261	Oscuro
+S262	Alto contraste
+S263	Idioma
+S264	Mapa de pantallas
+S265	Diagnóstico
+S266	¿Por qué este brillo?
+S267	Comprobar
+S268	Brillo individual
+S269	Grupo
+S270	Selecciona una pantalla para ver sus ajustes.
+S271	Las pantallas se superponen o se desconoce su posición. Se muestra una lista.
+S272	Brillo indicado
+S273	Esta pantalla establece el brillo común.
+S274	Brillo objetivo
+S275	Solo lectura. Una respuesta no garantiza que el monitor acepte cambios.
+S276	Comprobando…
+S277	Contraste
+S278	Volumen
+S279	Entrada de vídeo
+S280	Sin respuesta
+S281	Calibración del brillo
+S282	Ajusta el brillo de esta pantalla para cada nivel de la fuente. La vista previa incluye la corrección y el límite actual. Los cambios se aplican al guardar.
+S283	Vista previa
+S284	Cada nivel debe ser igual o superior al anterior.
+S285	Última pantalla ajustada
+S286	Usa las teclas de brillo o los botones del monitor. Las demás pantallas seleccionadas se ajustarán en unos segundos.
+S287	Esta pantalla es la fuente. La curva se aplica cuando otra pantalla o el control común ajustan su brillo.
+S288	Solo se aplican las reglas activadas en Eventos. El monitor se enciende al finalizar su última regla.
+S289	Desactivado en Eventos
+S290	Usar el ajuste global
+S291	En espera
+S292	Apagado completo
+S293	Selecciona al menos un evento.
+S294	Exportar perfil
+S295	Importar perfil
+S296	Buscar actualizaciones
+S297	El archivo contiene nombres e identificadores de pantallas. No lo compartas.
+S298	El brillo y las reglas se aplican de inmediato. El inicio, la pausa y el temporizador no cambian.
+S299	No se pudo exportar el perfil.
+S300	Perfil guardado.
+S301	Elige un archivo JSON de LumaPair válido de hasta 256 KB.
+S302	No se pudo aplicar el perfil. Comprueba los atajos y los permisos de escritura.
+S303	Reemplazar perfil
+S304	¿Reemplazar el perfil actual?
+S305	Consultando GitHub…
+S306	No se pudo consultar GitHub. Inténtalo más tarde.
+S307	Tienes la última versión.
+S308	Hay una actualización. ¿Abrir la página de la versión en GitHub?
+S309	Sí
+S310	No
+S311	Automatización
+S312	Perfiles de aplicaciones
+S313	Brillo automático
+S314	Los perfiles de aplicaciones tienen prioridad sobre el horario semanal. Al mover un control deslizante, se desactivan estas reglas.
+S315	Transiciones suaves
+S316	Rango de brillo
+S317	Presentación y cine
+S318	Evita que las pantallas se atenúen o apaguen por inactividad. Las reglas de tapa y bloqueo siguen activas.
+S319	Nombre del archivo de la aplicación
+S320	Elegir EXE
+S321	Cuando esta aplicación esté en primer plano, las pantallas vinculadas usarán el nivel elegido. Solo se guarda el nombre del archivo.
+S322	Introduce un nombre de archivo EXE válido. Puedes guardar hasta 40 aplicaciones.
+S323	Mínimo
+S324	Máximo
+S325	El mínimo no puede superar el máximo.
+S326	Los límites de energía y del temporizador pueden reducir el brillo por debajo de este rango.
+S327	No hay aplicaciones guardadas
+S328	Reanudar brillo automático
+S329	Controles del monitor
+S330	Aplicar
+S331	Cambiar entrada
+S332	Solo están disponibles los controles que indica este monitor.
+S333	No se encontraron controles compatibles. Comprueba DDC/CI en el menú del monitor.
+S334	Cambio confirmado.
+S335	Cambio sin confirmar. Comprueba el monitor y actualiza los datos.
+S336	La imagen puede desaparecer. LumaPair no puede volver a la entrada anterior automáticamente. Usa los botones del monitor para volver. ¿Continuar?
+S337	Horario semanal
+S338	El brillo cambia gradualmente según la hora local. Los intervalos que cruzan la medianoche empiezan los días seleccionados.
+S339	Aún no hay intervalos.
+S340	Añadir intervalo
+S341	Editar intervalo
+S342	¿Eliminar este intervalo?
+S343	Editar
+S344	Eliminar
+S345	Horas
+S346	Minutos
+S347	Brillo inicial
+S348	Brillo final
+S349	Selecciona al menos un día.
+S350	Los intervalos no pueden solaparse, aunque estén desactivados.
+S351	Espacios de trabajo
+S352	Grupos guardados
+S353	Guardar y aplicar
+S354	Nuevo
+S355	Usar los ajustes originales
+S356	Confirmar eliminación
+S357	Nombre
+S358	Aplicar automáticamente
+S359	Elige las pantallas sincronizadas. Al aplicar un grupo se activa el control manual.
+S360	El espacio de trabajo solo se aplica si las pantallas conectadas coinciden exactamente.
+S361	Solo se admite un espacio de trabajo automático por combinación de pantallas.
+S362	Elige un nombre único. Máximo de 16 entradas.
+S363	Desactivado
+S364	Activar
+S365	Desactivar

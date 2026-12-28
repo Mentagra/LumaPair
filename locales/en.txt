@@ -121,7 +121,7 @@ S120	Start with Windows
 S121	Start in the system tray when you sign in.
 S122	Windows restricted access to startup settings.
 S123	Close to the system tray
-S124	Click the icon next to the clock to reopen the window.
+S124	Right-click the tray icon for the full menu.
 S125	Turn off monitors on battery too
 S126	Extends the lid rule. Windows sleep settings take priority.
 S127	Stay awake with the lid closed when plugged in
@@ -150,7 +150,7 @@ S149	Allow power-off rules —
 S150	Shared brightness
 S151	The slider is disabled while paused. Click Resume to control your screens again.
 S152	Select screens in the Sync column.
-S153	The slider adjusts selected screens. An offset of +5 turns 40 % into 45 %.
+S153	Click a screen’s percentage to see how its brightness is calculated or adjust its calibration.
 S154	With zero offset, screens match the source. Move the slider to switch to manual control.
 S155	Version
 S156	Email the author
@@ -172,7 +172,7 @@ S171	Click a screen name to rename it in LumaPair. Clear the field to restore it
 S172	Timed pause
 S173	Click Set pause duration at the bottom of the window or in the tray menu. Control resumes automatically. Click Resume to return early. The top switch pauses indefinitely.
 S174	Global shortcuts
-S175	Turn on global shortcuts in Presets. Use Ctrl+Alt+Page Up or Page Down for brightness and Ctrl+Alt+1–4 for presets. LumaPair releases these shortcuts while paused.
+S175	Enable or customize global shortcuts in Presets. Pausing LumaPair releases them.
 S176	Presets and offsets
 S177	Offsets adjust individual screens by a number of percentage points. The lowest active limit applies after the offset. The timer and idle dimming temporarily cap brightness without moving the slider.
 S178	Quick actions
@@ -243,3 +243,123 @@ S242	Close the old LumaPair from the tray, then reopen the new version to finish
 S243	Could not finish the update.
 S244	Connecting…
 S245	The monitor wakes by itself.
+S246	Tray controls
+S247	Open compact controls on a single click
+S248	Scroll over the tray icon to adjust brightness
+S249	Alt + wheel adjusts the screen under the pointer
+S250	Show brightness indicator
+S251	A shared adjustment resets individual levels.
+S252	Mouse wheel control is unavailable.
+S253	Customize
+S254	Select a field and press Ctrl+Alt, Ctrl+Shift or Alt+Shift with a letter, digit, F1–F11, +, − or a navigation key.
+S255	Reset to defaults
+S256	Use a different shortcut for each action.
+S257	Availability is checked when global shortcuts become active.
+S258	Theme
+S259	Match Windows
+S260	Light
+S261	Dark
+S262	High contrast
+S263	Language
+S264	Screen map
+S265	Diagnostics
+S266	Why this brightness?
+S267	Run check
+S268	Individual brightness
+S269	Group
+S270	Select a screen to see its settings.
+S271	Showing a list because the layout is unavailable or overlaps.
+S272	Reported brightness
+S273	This screen sets the shared brightness.
+S274	Target brightness
+S275	Read-only check. A response does not guarantee that the monitor accepts changes.
+S276	Checking…
+S277	Contrast
+S278	Volume
+S279	Input source
+S280	No response
+S281	Brightness calibration
+S282	Match each source level to this screen. Preview includes the offset and current limit. Changes apply only after saving.
+S283	Preview
+S284	Each level must be at least as high as the previous one.
+S285	Last screen adjusted
+S286	Use the brightness keys or a monitor’s own controls. Other selected screens follow within a few seconds.
+S287	This screen is the source. Its curve applies only when it receives brightness.
+S288	Only rules enabled in Events apply. This monitor wakes when its last rule ends.
+S289	Disabled in Events
+S290	Use global setting
+S291	Standby
+S292	Full power-off
+S293	Select at least one event.
+S294	Export profile
+S295	Import profile
+S296	Check for updates
+S297	This file includes screen names and identifiers. Keep it private.
+S298	Brightness and rules apply immediately. Startup, pauses and timers stay unchanged.
+S299	Could not export the profile.
+S300	Profile saved.
+S301	Choose a valid LumaPair JSON file up to 256 KB.
+S302	Could not apply the profile. Check shortcuts and write permissions.
+S303	Replace profile
+S304	Replace the current profile?
+S305	Checking GitHub…
+S306	Could not check GitHub. Try again later.
+S307	You have the latest version.
+S308	An update is available. Open the release on GitHub?
+S309	Yes
+S310	No
+S311	Automation
+S312	App profiles
+S313	Automatic brightness
+S314	App profiles take priority over the weekly schedule. Moving a slider turns these rules off.
+S315	Smooth transitions
+S316	Brightness range
+S317	Presentation and cinema
+S318	Skip idle dimming and blanking. Lid and lock rules stay on.
+S319	Application file name
+S320	Choose EXE
+S321	When this app is in front, set linked displays to the chosen level. Only the file name is saved.
+S322	Enter a valid EXE name. You can save up to 40 apps.
+S323	Minimum
+S324	Maximum
+S325	The minimum must not exceed the maximum.
+S326	Power and timer limits can lower brightness below this range.
+S327	No saved apps
+S328	Resume automatic brightness
+S329	Monitor controls
+S330	Apply
+S331	Switch input
+S332	Only controls reported by this monitor are available.
+S333	No supported controls found. Check DDC/CI in the monitor menu.
+S334	Change confirmed.
+S335	Change not confirmed. Check the monitor and refresh.
+S336	The image may disappear. LumaPair cannot switch back automatically. Use the monitor buttons to return. Continue?
+S337	Weekly schedule
+S338	Brightness changes gradually in local time. Overnight intervals start on the selected days.
+S339	No intervals yet.
+S340	Add interval
+S341	Edit interval
+S342	Delete this interval?
+S343	Edit
+S344	Delete
+S345	Hours
+S346	Minutes
+S347	Start brightness
+S348	End brightness
+S349	Select at least one day.
+S350	Intervals cannot overlap, even when switched off.
+S351	Workspaces
+S352	Saved groups
+S353	Save and apply
+S354	New
+S355	Use original settings
+S356	Confirm deletion
+S357	Name
+S358	Apply automatically
+S359	Select synced screens. Applying a group switches to manual control.
+S360	A workspace applies only when the connected screens match exactly.
+S361	Only one automatic workspace per screen setup.
+S362	Choose a unique name. Maximum 16 entries.
+S363	Disabled
+S364	Turn on
+S365	Turn off

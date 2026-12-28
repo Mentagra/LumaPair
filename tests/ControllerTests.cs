@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace LumaPair
 {
-    internal static class ControllerTests
+    internal static partial class ControllerTests
     {
         // All I/O methods are overridden. Scans, controller state and the
         // simulated persistent restore list must never share mutable objects.
@@ -21,6 +21,7 @@ namespace LumaPair
             internal HashSet<string> Saved = new HashSet<string>();
             internal Controller Loop;
             internal int Scans, Reads, ExternalReads, Checks, Saves, PowerState = 4;
+            internal bool CancelScan, CancelExternal;
             internal bool ScanTimeout, WriteTimeout, PowerTimeout, SaveFailure, Unsafe, MissingDesk, EmptyScan, HoldFailure;
             internal string Refusal = "";
 
@@ -46,6 +47,7 @@ namespace LumaPair
             internal override List<Panel> Scan()
             {
                 ++Scans;
+                if (CancelScan) throw new OperationCanceledException();
                 if (ScanTimeout) throw new TimeoutException();
                 if (EmptyScan) return new List<Panel>();
                 var result = new List<Panel> { Laptop.Copy() };
@@ -64,6 +66,7 @@ namespace LumaPair
             internal override int ReadExternal(string id)
             {
                 ++ExternalReads;
+                if (CancelExternal) throw new OperationCanceledException();
                 Unsafe |= id != Spare.Id;
                 return Spare.Percent;
             }
@@ -115,6 +118,7 @@ namespace LumaPair
         {
             Brightness(expect);
             Offsets(expect);
+            IndividualLevels(expect);
             TimedLimits(expect);
             Reconnect(expect);
             InterruptedPower(expect);
@@ -124,9 +128,11 @@ namespace LumaPair
             WakeLoop(expect);
             LidStartup(expect);
             Blackout(expect);
+            DisplayPower(expect);
             Restore(expect);
             Failures(expect);
             Cadence(expect);
+            InterruptReadsAndSaveBattery(expect);
             Recheck(expect);
         }
 
@@ -261,6 +267,35 @@ namespace LumaPair
             expect(f.Levels.Count == 7, "paused and stale steps do not write");
             f.At(5600);
             expect(f.Desk.Percent == 43 && f.Levels.Count == 8 && !f.Unsafe, "manual sync only to linked target");
+        }
+
+        static void IndividualLevels(Action<bool, string> expect)
+        {
+            var f = new Fake();
+            var c = f.C;
+            c.Source = "manual";
+            c.Manual = 70;
+            c.Linked.Add(f.Laptop.Id);
+            c.SetOffset(f.Desk.Id, 7);
+            f.At(0, true);
+            f.Levels.Clear();
+            c.Individual[f.Desk.Id] = 23;
+            c.Individual[f.Spare.Id] = 61;
+            f.At(400);
+            expect(f.Levels.SequenceEqual(new[]{23}) && f.Desk.Percent == 23 && f.Laptop.Percent == 70 &&
+                f.Spare.Percent == 10 && !f.Unsafe, "one independent target, skip unlinked screen");
+            var copy = c.Copy();
+            c.Individual[f.Desk.Id] = 90;
+            expect(copy.Individual[f.Desk.Id] == 23, "independent levels isolated between engine revisions");
+            c.TimerEnd = DateTime.MaxValue.Ticks;
+            c.TimerCap = 35;
+            expect(f.At(800).Cap == 35 && f.Desk.Percent == 35, "timer still limits an individual level");
+            c.TimerEnd = 0;
+            c.Individual.Clear();
+            expect(f.At(1200).Cap == 100 && f.Desk.Percent == 77, "shared level restores original offset");
+            f.Desk.DeviceName = "DISPLAY2";
+            var decoded = Transport.Decode(Transport.Encode(new List<Panel>{ f.Desk }));
+            expect(decoded.Single().DeviceName == f.Desk.DeviceName, "current desktop name available for pointer targeting");
         }
 
         static void Offsets(Action<bool, string> expect)
@@ -667,6 +702,51 @@ namespace LumaPair
             expect(f.Modes.Count == 3, "later wake attempts wait 60 seconds");
             f.Refusal = "";
             expect(f.At(79000).Pending == 0 && f.Modes.Count == 4, "late reconnection completes wake");
+        }
+
+        static void InterruptReadsAndSaveBattery(Action<bool,string> expect)
+        {
+            var f = new Fake();
+            f.S.Supply = 0;
+            f.C.Source = f.Spare.Id;
+            f.At(0);
+            f.At(30000);
+            f.At(33000);
+            expect(f.ExternalReads == 1, "stable battery source halves polling frequency");
+            f.Spare.Percent = 63;
+            f.At(36000);
+            expect(f.ExternalReads == 2 && f.Desk.Percent == 63, "battery fallback observes hardware buttons");
+            f.At(39000);
+            expect(f.ExternalReads == 3, "return to normal cadence after input");
+            f.At(70000);
+            f.S.Supply = 1;
+            f.At(71000);
+            f.At(74000);
+            expect(f.ExternalReads == 5, "AC resumes regular polling");
+            f.CancelExternal = true;
+            bool interrupted = false;
+            try { f.At(77000); } catch (OperationCanceledException) { interrupted = true; }
+            f.S.Lid = 0;
+            var off = f.At(77001);
+            expect(interrupted && off.Panels.Count == 3 && off.Dark && f.Modes.SequenceEqual(new[]{4}),
+                "cancel a stale read before lid-off without losing displays");
+            f.S.Lid = 1;
+            f.At(77100);
+            expect(f.Modes.SequenceEqual(new[]{4,1}), "fast lid reopening wakes once");
+            f = new Fake();
+            f.At(0);
+            f.CancelScan = true;
+            interrupted = false;
+            try { f.At(10,true); } catch (OperationCanceledException) { interrupted = true; }
+            f.S.Lid = 0;
+            expect(interrupted && f.At(11).Panels.Count == 3 && f.Modes.Count == 1, "interrupted discovery retains inventory");
+            f = new Fake();
+            f.S.Supply = 0;
+            f.At(0);
+            f.At(32000);
+            f.Laptop.Percent = 19;
+            f.At(32100,false,true);
+            expect(f.Reads == 2 && f.Desk.Percent == 19, "WMI input beats battery fallback");
         }
 
         static void Cadence(Action<bool, string> expect)

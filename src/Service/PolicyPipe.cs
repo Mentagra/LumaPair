@@ -14,7 +14,7 @@ namespace LumaPair
     internal static class PolicyPipe
     {
         internal const string Name = "LumaPair.Policy.1";
-        const int MaxBytes = 65536;
+        internal const int MaxBytes = 65536;
 
         internal static NamedPipeServerStream Listen(string name)
         {

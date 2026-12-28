@@ -1,17 +1,86 @@
 using System;
 using System.ComponentModel;
+using System.Globalization;
+using System.Linq;
 using System.Runtime.InteropServices;
+using System.Windows.Input;
 using System.Windows.Interop;
 
 namespace LumaPair
 {
+    // Immutable so that worker snapshots never share a mutable editor buffer.
+    // Each value uses the same virtual key and modifier layout as WM_HOTKEY.
+    internal sealed class ShortcutSet
+    {
+        internal const int Count = 6;
+        internal static readonly ShortcutSet Default = new ShortcutSet(new uint[] {
+            0x210003, 0x220003, 0x310003, 0x320003, 0x330003, 0x340003
+        });
+        readonly uint[] values;
+
+        ShortcutSet(uint[] keys) { values = (uint[])keys.Clone(); }
+        internal uint this[int index] { get { return values[index]; } }
+        internal uint[] Draft() { return (uint[])values.Clone(); }
+        internal string[] Encode()
+        {
+            return values.Select(v => v.ToString("X8",CultureInfo.InvariantCulture)).ToArray();
+        }
+
+        internal static ShortcutSet Decode(string[] stored)
+        {
+            if (stored == null || stored.Length != Count) return Default;
+            uint[] keys = new uint[Count];
+            for (int i=0; i<Count; i++)
+                if (stored[i] == null || stored[i].Length != 8 ||
+                    !UInt32.TryParse(stored[i],NumberStyles.AllowHexSpecifier,CultureInfo.InvariantCulture,out keys[i]))
+                    return Default;
+            return Create(keys) ?? Default;
+        }
+
+        internal static ShortcutSet Create(uint[] keys)
+        {
+            if (keys == null || keys.Length != Count || !keys.All(Valid) || keys.Distinct().Count() != Count)
+                return null;
+            return keys.SequenceEqual(Default.values) ? Default : new ShortcutSet(keys);
+        }
+
+        internal static bool Valid(uint chord)
+        {
+            uint mods = chord & 0xffff, key = chord >> 16;
+            // Two modifiers avoid taking over text input, Windows shortcuts and our own
+            // local Alt+1–4 / Ctrl+1–4. F12 is reserved for debuggers.
+            if (mods != 3 && mods != 5 && mods != 6) return false;
+            return (key >= 0x21 && key <= 0x28) || (key >= 0x30 && key <= 0x39) ||
+                (key >= 0x41 && key <= 0x5a) || (key >= 0x60 && key <= 0x69) ||
+                (key >= 0x70 && key <= 0x7a) ||
+                key == 0x6b || key == 0x6d || key == 0xbb || key == 0xbd;
+        }
+
+        internal static string Name(uint chord)
+        {
+            int key = (int)(chord >> 16);
+            string prefix = (chord & 0xffff) == 3 ? "Ctrl+Alt+" : (chord & 0xffff) == 5 ? "Alt+Shift+" : "Ctrl+Shift+";
+            string name;
+            switch (key) {
+                case 0x21: name = "PageUp"; break;
+                case 0x22: name = "PageDown"; break;
+                case 0x6b: name = "Num+"; break;
+                case 0x6d: name = "Num−"; break;
+                case 0xbb: name = "+"; break;
+                case 0xbd: name = "−"; break;
+                default: name = key >= 0x30 && key <= 0x39 ? ((char)key).ToString() :
+                    KeyInterop.KeyFromVirtualKey(key).ToString(); break;
+            }
+            return prefix + name;
+        }
+    }
+
     // Owned by the UI thread. A paused or disabled controller reserves no keys.
     internal sealed class Hotkeys : IDisposable
     {
         const int HotkeyMessage = 0x0312, AlreadyRegistered = 1409;
-        const uint ControlAlt = 0x0002 | 0x0001, NoRepeat = 0x4000;
-        static readonly uint[] Keys = { 0x21, 0x22, 0x31, 0x32, 0x33, 0x34 };
-        static readonly string[] Names = { "PageUp", "PageDown", "1", "2", "3", "4" };
+        const uint NoRepeat = 0x4000;
+        ShortcutSet active;
         readonly Action<int> adjust, preset;
         readonly Func<HwndSourceHook, IWindow> create;
         readonly HwndSourceHook hook;
@@ -74,26 +143,39 @@ namespace LumaPair
             hook = Receive;
         }
 
-        internal bool Enabled { get { return !disposed && registered == Keys.Length; } }
+        internal bool Enabled { get { return !disposed && registered == ShortcutSet.Count; } }
 
         internal string Configure(bool enable)
         {
+            return Configure(enable, ShortcutSet.Default);
+        }
+
+        internal string Configure(bool enable, ShortcutSet shortcuts)
+        {
             if (disposed) return enable ? L.Text("Keyboard shortcut handling has stopped.") : "";
             if (!enable) return Release();
-            if (Enabled) return "";
+            if (Enabled && active == shortcuts) return "";
+            if (Enabled) {
+                string error = Release();
+                if (error.Length != 0) return error;
+            }
+            active = shortcuts;
 
             // Rotate the registration IDs so late messages from a prior activation
             // cannot match even if Windows reuses the same HWND.
             int next = 1 + (Guid.NewGuid().GetHashCode() & 0x7fff);
-            firstId = next == firstId ? next + 1 : next;
+            // A chord may move to a different action in the next group. Keep the
+            // entire ID range disjoint even when two actions swap their bindings.
+            firstId = Math.Abs(next-firstId) < ShortcutSet.Count ? next+ShortcutSet.Count*2 : next;
             try {
                 window = create(hook);
                 if (window == null || window.Handle == IntPtr.Zero)
                     return L.Text("Could not create a window for global shortcuts.");
-                for (; registered < Keys.Length; ++registered) {
-                    int error = window.Register(firstId + registered, ControlAlt | NoRepeat, Keys[registered]);
+                for (; registered < ShortcutSet.Count; ++registered) {
+                    uint chord = active[registered];
+                    int error = window.Register(firstId + registered, (chord & 0xffff) | NoRepeat, chord >> 16);
                     if (error == 0) continue;
-                    string name = "Ctrl+Alt+" + Names[registered];
+                    string name = ShortcutSet.Name(chord);
                     return error == AlreadyRegistered
                         ? L.Text("Shortcut") + " " + name + " " + L.Text("is in use. LumaPair global shortcuts are off.")
                         : L.Text("Windows could not register") + " " + name + " " + L.Text("(code") + " " + error + ").";
@@ -117,7 +199,7 @@ namespace LumaPair
             int index = (int)(id - firstId);
             // WM_HOTKEY packs the virtual key above the actual modifier bits.
             // MOD_NOREPEAT is a registration option, not a pressed key.
-            if (lParam.ToInt64() != ((Keys[index] << 16) | ControlAlt)) return IntPtr.Zero;
+            if (lParam.ToInt64() != active[index]) return IntPtr.Zero;
             handled = true;
             if (index < 2) adjust(index == 0 ? 1 : -1);
             else preset(index - 2);

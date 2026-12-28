@@ -14,8 +14,11 @@ namespace LumaPair
         internal static readonly int[] PauseMinutes = { 5, 15, 30, 60, 120 };
         readonly DispatcherTimer pauseTimer = new DispatcherTimer();
         readonly Func<bool,string> configureKeys;
-        bool keysRequested;
+        bool keysRequested, editingKeys;
         string keyError = "";
+        ShortcutSet displayedKeys;
+        bool displayedActive;
+        string keySummary;
         TextBlock keyHint;
         CheckBox keySwitch;
 
@@ -23,9 +26,11 @@ namespace LumaPair
         {
             var pause = Get<Button>("Pause");
             var menu = new ContextMenu { PlacementTarget = pause, Placement = PlacementMode.Top };
+            menu.Background = Color("#FFFFFF");
+            menu.BorderBrush = Color("#DBDCEE");
             foreach (int n in PauseMinutes) {
                 int minutes = n;
-                var item = new MenuItem { Header = Duration(minutes), Padding = new Thickness(9,5,14,5) };
+                var item = new MenuItem { Style=(Style)Window.FindResource("PauseItem"), Header = Duration(minutes), Padding = new Thickness(9,5,14,5) };
                 item.Click += delegate { PauseFor(minutes); };
                 menu.Items.Add(item);
             }
@@ -46,14 +51,52 @@ namespace LumaPair
             });
             keyHint = new TextBlock { Style = (Style)Window.FindResource("Sub") };
             keySwitch.ToolTip = L.Text("On some keyboard layouts these shortcuts may conflict with AltGr.");
-            Get<StackPanel>("ModeOptions").Children.Add(ModeRow("\uE765", L.Text("Global shortcuts"), keyHint, keySwitch, true));
+            var edit = new Button { Content = L.Text("Customize"), Margin = new Thickness(0,0,14,0) };
+            AutomationProperties.SetName(edit,L.Text("Global shortcuts") + " · " + L.Text("Customize"));
+            edit.Click += delegate { EditShortcuts(); };
+            var actions = new StackPanel { Orientation=Orientation.Horizontal, VerticalAlignment=VerticalAlignment.Center };
+            actions.Children.Add(edit);
+            actions.Children.Add(keySwitch);
+            Get<StackPanel>("ModeOptions").Children.Add(ModeRow("\uE765", L.Text("Global shortcuts"), keyHint, actions, true));
+        }
+
+        bool CanRegisterKeys()
+        {
+            return c.Hotkeys && QuickAvailable;
+        }
+
+        string ShortcutSummary()
+        {
+            if (c.Shortcuts == ShortcutSet.Default)
+                return L.Text("Ctrl+Alt+PgUp / PgDn for brightness. Ctrl+Alt+1–4 for presets.");
+            return "↑ " + ShortcutSet.Name(c.Shortcuts[0]) + "    ↓ " + ShortcutSet.Name(c.Shortcuts[1]) + "\n" +
+                String.Join("   ·   ",presetLabels.Select((label,i) => label + "  " + ShortcutSet.Name(c.Shortcuts[i+2])));
+        }
+
+        void ShortcutHints()
+        {
+            if (displayedKeys == c.Shortcuts && displayedActive == keysRequested) return;
+            displayedKeys = c.Shortcuts;
+            displayedActive = keysRequested;
+            keySummary = ShortcutSummary();
+            for (int i=0; i<presetLabels.Length; ++i) {
+                string hint = AutomationProperties.GetName(presetButtons[i]) + "  ·  " +
+                    AutomationProperties.GetAcceleratorKey(presetButtons[i]);
+                if (keysRequested) hint += "  ·  " + ShortcutSet.Name(c.Shortcuts[i+2]);
+                presetButtons[i].ToolTip = quickButtons[i].ToolTip = hint;
+            }
+        }
+
+        internal void RetryKeys()
+        {
+            keysRequested = false;
+            UpdateKeys();
         }
 
         void UpdateKeys()
         {
             if (keyHint == null) return;
-            bool requested = c.Hotkeys && CanApplyMode() && !view.BlockKeys && !view.Dark &&
-                view.Panels.Any(p => p.Usable && c.Linked.Contains(p.Id));
+            bool requested = !editingKeys && CanRegisterKeys();
             if (requested != keysRequested) {
                 // Avoid repeated registration attempts on each hardware refresh.
                 keysRequested = requested;
@@ -64,9 +107,10 @@ namespace LumaPair
                     save(false);
                 }
             }
+            ShortcutHints();
             keyHint.Text = !String.IsNullOrEmpty(keyError) ? keyError :
                 c.Hotkeys && !requested ? L.Text("Shortcuts are released while screen control is unavailable.") :
-                L.Text("Ctrl+Alt+PgUp / PgDn for brightness. Ctrl+Alt+1–4 for presets.");
+                keySummary;
             keyHint.Foreground = Color(String.IsNullOrEmpty(keyError) ? "#606880" : "#A45219");
         }
 
@@ -116,9 +160,11 @@ namespace LumaPair
 
         int CurrentLevel()
         {
+            if (view!=null && view.Automatic && c.FollowRules) return view.Level;
             if (c.Source == "manual") return c.Manual;
             if (view == null) return -1;
-            string id = c.Resolve(view.Panels);
+            string id = view.ActiveSource(c);
+            if (id == null) return -1;
             Panel source = view.Panels.Find(p => p.Usable && p.Id == id);
             return source == null ? -1 : source.Percent;
         }
@@ -126,6 +172,8 @@ namespace LumaPair
         void ChooseSource(string value)
         {
             if (value == c.Source) return;
+            ManualOverride();
+            c.Individual.Clear();
             if (value == "manual") {
                 c.LastSource = c.Source;
                 int level = CurrentLevel();
@@ -139,8 +187,9 @@ namespace LumaPair
         Panel PreviousSource()
         {
             if (view == null || c.Source != "manual") return null;
-            if (c.LastSource != "auto") return view.Panels.Find(p => p.Id == c.LastSource && p.Usable);
-            var candidates = view.Panels.Where(p => p.BuiltIn && p.Usable).Take(2).ToArray();
+            if (c.LastSource == Config.Adaptive) return view.Panels.FirstOrDefault(CanAdjust);
+            if (c.LastSource != "auto") return view.Panels.Find(p => p.Id == c.LastSource && view.Live(p));
+            var candidates = view.Panels.Where(p => p.BuiltIn && view.Live(p)).Take(2).ToArray();
             return candidates.Length == 1 ? candidates[0] : null;
         }
 
@@ -162,7 +211,8 @@ namespace LumaPair
             var source = PreviousSource();
             var back = Get<Button>("ReturnSource");
             back.Visibility = source == null ? Visibility.Collapsed : Visibility.Visible;
-            if (source != null) back.ToolTip = L.Text("Follow screen «") + DisplayName(source) + "»";
+            if (source != null) back.ToolTip = c.LastSource == Config.Adaptive ? L.Text("Last screen adjusted") :
+                L.Text("Follow screen «") + DisplayName(source) + "»";
         }
 
         string DisplayName(Panel panel)
@@ -190,6 +240,7 @@ namespace LumaPair
                     WindowStartupLocation=WindowStartupLocation.CenterOwner, SizeToContent=SizeToContent.WidthAndHeight
                 };
                 dialog.Content = NameEditor(panel, delegate { dialog.DialogResult = true; });
+                Theme.StyleWindow(dialog);
                 dialog.ShowDialog();
             };
             return edit;
@@ -202,7 +253,7 @@ namespace LumaPair
             heading.TextWrapping = TextWrapping.Wrap;
             parent.Children.Add(heading);
             var field = new TextBox {
-                MaxLength=32, Text=c.Alias(panel.Id), FontSize=15, Padding=new Thickness(9,6,9,6),
+                Style=(Style)Window.FindResource(typeof(TextBox)), MaxLength=32, Text=c.Alias(panel.Id), FontSize=15, Padding=new Thickness(9,6,9,6),
                 Margin=new Thickness(0,13,0,4), BorderBrush=Color("#7764D8"), CaretBrush=Color("#5344B4")
             };
             AutomationProperties.SetName(field,L.Text("Screen name in LumaPair"));
@@ -228,7 +279,7 @@ namespace LumaPair
             };
             actions.Children.Add(submit);
             parent.Children.Add(actions);
-            return new Border { Background=System.Windows.Media.Brushes.White, Width=394,
+            return new Border { Background=Color("#FFFFFF"), Width=394,
                 Padding=new Thickness(22,20,22,18), Child=parent };
         }
     }

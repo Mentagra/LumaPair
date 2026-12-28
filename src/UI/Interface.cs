@@ -30,16 +30,15 @@ namespace LumaPair
         bool filling;
         View view;
         internal View LastView { get { return view; } }
-        internal Action LanguageChanged;
+        internal Action LanguageChanged, ThemeChanged;
+        internal string ActivePage { get; private set; }
         string rowKey = "", choiceKey = "";
         internal bool Conflict { get { return view != null && view.Conflict; } }
         internal T Get<T>(string name) where T : FrameworkElement { return (T)Window.FindName(name); }
 
         internal static Brush Color(string value)
         {
-            var brush = (SolidColorBrush)new BrushConverter().ConvertFromString(value);
-            brush.Freeze();
-            return brush;
+            return Theme.Brush(value);
         }
 
         internal Interface(Config config, bool? startup, Action<bool> save, Func<bool,bool> setStartup, Action exit,
@@ -51,6 +50,7 @@ namespace LumaPair
             using (Stream raw = Assembly.GetExecutingAssembly().GetManifestResourceStream("ui"))
             using (var input = new GZipStream(raw, CompressionMode.Decompress))
                 Window = L.ReadWindow(input);
+            Theme.StyleWindow(Window);
             Rect area = SystemParameters.WorkArea;
             if (area.Height > 12) Window.Height = Math.Min(Window.Height,area.Height - 12);
             if (area.Width > 12) Window.Width = Math.Min(Window.Width,area.Width - 12);
@@ -95,6 +95,8 @@ namespace LumaPair
                 save(true);
             };
             Get<Button>("Exit").Click += delegate { exit(); };
+            Get<Button>("OpenMap").Click += delegate { Inspect(null,false); };
+            Get<Button>("Diagnose").Click += delegate { Inspect(null,true); };
             Get<Button>("SelectMonitors").Click += delegate {
                 Show("Screens");
                 Get<ScrollViewer>("Page").ScrollToEnd();
@@ -102,12 +104,14 @@ namespace LumaPair
             Get<Button>("Help").Click += delegate { Help(); };
             Get<TextBlock>("Version").Text = "LumaPair   " + VersionText + "   ·   Windows x64";
             Get<Button>("About").Click += delegate {
-                new Window {
+                var dialog = new Window {
                     Owner=Window, Language=Window.Language, FlowDirection=Window.FlowDirection, Title = L.Text("About"), Icon = Window.Icon, Content = AboutContent(),
                     WindowStartupLocation = WindowStartupLocation.CenterOwner, ResizeMode = ResizeMode.NoResize,
                     FontFamily = Window.FontFamily, SizeToContent = SizeToContent.WidthAndHeight,
                     ShowInTaskbar = false
-                }.ShowDialog();
+                };
+                Theme.StyleWindow(dialog);
+                dialog.ShowDialog();
             };
             Get<CheckBox>("Enabled").Click += delegate { Toggle(); };
             Get<Button>("Decrease").Click += delegate { Adjust(-1); };
@@ -132,18 +136,42 @@ namespace LumaPair
             picker.Items.Add(L.Text("Use Windows language"));
             foreach (var name in L.Names) picker.Items.Add(name);
             picker.SelectedIndex = Array.IndexOf(L.Codes,c.Language) + 1;
-            picker.PreviewMouseWheel += delegate(object sender, MouseWheelEventArgs e) {
-                if (picker.IsDropDownOpen) return;
+            var theme = Get<ComboBox>("ThemeChoice");
+            theme.Items.Add(L.Text("Match Windows"));
+            theme.Items.Add(L.Text("Light"));
+            theme.Items.Add(L.Text("Dark"));
+            theme.SelectedIndex = c.ThemeChoice;
+            theme.IsEnabled = !Theme.HighContrast;
+            if (Theme.HighContrast) {
+                theme.Opacity = 1;
+                theme.Items.Add(L.Text("High contrast"));
+                theme.SelectedIndex = 3;
+            }
+            theme.SelectionChanged += delegate {
+                if (theme.SelectedIndex < 0 || theme.SelectedIndex > 2 || theme.SelectedIndex == c.ThemeChoice) return;
+                c.ThemeChoice = theme.SelectedIndex;
+                if (ThemeChanged != null) ThemeChanged();
+            };
+            Get<DockPanel>("Preferences").SizeChanged += delegate(object sender,SizeChangedEventArgs e) {
+                Get<TextBlock>("AppTitle").Visibility = e.NewSize.Width < 705 ? Visibility.Collapsed : Visibility.Visible;
+            };
+            MouseWheelEventHandler scroll = delegate(object sender, MouseWheelEventArgs e) {
+                if (((ComboBox)sender).IsDropDownOpen) return;
                 e.Handled = true;
                 var page = Get<ScrollViewer>("Page");
                 page.ScrollToVerticalOffset(page.VerticalOffset - e.Delta * .4);
             };
-            picker.PreviewKeyDown += delegate(object sender, KeyEventArgs e) {
-                if (!picker.IsDropDownOpen && (e.Key == Key.Up || e.Key == Key.Down)) {
-                    picker.IsDropDownOpen = true;
+            picker.PreviewMouseWheel += scroll;
+            theme.PreviewMouseWheel += scroll;
+            KeyEventHandler select = delegate(object sender, KeyEventArgs e) {
+                var field = (ComboBox)sender;
+                if (!field.IsDropDownOpen && (e.Key == Key.Up || e.Key == Key.Down)) {
+                    field.IsDropDownOpen = true;
                     e.Handled = true;
                 }
             };
+            picker.PreviewKeyDown += select;
+            theme.PreviewKeyDown += select;
             picker.SelectionChanged += delegate {
                 if (picker.SelectedIndex < 0) return;
                 string next = picker.SelectedIndex == 0 ? "system" : L.Codes[picker.SelectedIndex-1];
@@ -152,6 +180,7 @@ namespace LumaPair
                 if (LanguageChanged != null) LanguageChanged();
             };
             BuildOptions(startup, setStartup, service);
+            BuildFiles();
             BuildModes();
             BuildActions();
             Show("Screens");
@@ -160,6 +189,7 @@ namespace LumaPair
 
         internal void Show(string name)
         {
+            ActivePage = name;
             foreach (string section in Sections)
                 Get<StackPanel>(section).Visibility = section == name ? Visibility.Visible : Visibility.Collapsed;
             Get<RadioButton>(name + "Tab").IsChecked = true;
@@ -188,6 +218,8 @@ namespace LumaPair
 
         void SetManualLevel(int level)
         {
+            ManualOverride();
+            c.Individual.Clear();
             bool switched = c.Source != "manual";
             if (switched) c.LastSource = c.Source;
             c.Manual = level;
@@ -204,7 +236,8 @@ namespace LumaPair
             toggle.IsChecked = c.Enabled;
             Get<TextBlock>("OnLabel").Text = Conflict ? L.Text("Waiting") : c.Enabled ? L.Text("On") : L.Text("Paused");
             var slider = Get<Slider>("Level");
-            bool any = view != null && view.Panels.Any(p => c.Linked.Contains(p.Id));
+            bool any = view != null && view.Panels.Any(p => c.Linked.Contains(p.Id) &&
+                !view.AwaitingWake(p.Id) && view.PowerReason(p.Id)==PowerEvent.None);
             slider.IsEnabled = c.Enabled && !Conflict && any;
             slider.Opacity = slider.IsEnabled ? 1.0 : 0.45;
             slider.ToolTip = Conflict ? L.Text("MonitorOff is controlling brightness") :
@@ -218,6 +251,10 @@ namespace LumaPair
             increase.ToolTip = increase.IsEnabled ? L.Text("Increase brightness by one step") + "  ·  +" + c.Step + " %" : slider.ToolTip;
             UpdateModes();
             UpdateActions();
+            if (keysRequested && increase.IsEnabled) {
+                increase.ToolTip += "  ·  " + ShortcutSet.Name(c.Shortcuts[0]);
+                decrease.ToolTip += "  ·  " + ShortcutSet.Name(c.Shortcuts[1]);
+            }
         }
 
         sealed class OptionSwitch : CheckBox
@@ -303,7 +340,8 @@ namespace LumaPair
             action.Click += delegate { sw.Activate(); };
             sw.IsEnabledChanged += delegate { action.IsEnabled=sw.IsEnabled; };
             row.Children.Add(action);
-            parent.Children.Add(Row(row,parent.Children.Count != 0,13));
+            parent.Children.Add(Row(row,parent.Children.Count != 0,
+                group == "StartupRules" || group == "PowerRules" ? 11 : 13));
             return sw;
         }
 
@@ -316,7 +354,7 @@ namespace LumaPair
             var status = new TextBlock { Name="ServiceStatus", Style=(Style)Window.FindResource("Sub") };
             details.Children.Add(status);
             row.Children.Add(details);
-            Get<StackPanel>("StartupRules").Children.Add(Row(row,false,13));
+            Get<StackPanel>("StartupRules").Children.Add(Row(row,false,11));
             var normal = status.Foreground;
             var warning = Color("#AA4708");
             updates.Add(delegate {
@@ -352,7 +390,7 @@ namespace LumaPair
                     startup == true,b => { if (!setStartup(b)) launch.IsChecked = !b; });
                 launch.IsEnabled = startup.HasValue;
             }
-            Option("StartupRules","\uE896",L.Text("Close to the system tray"),L.Text("Click the icon next to the clock to reopen the window."),c.ToTray,b=>c.ToTray=b);
+            Option("StartupRules","\uE896",L.Text("Close to the system tray"),L.Text("Right-click the tray icon for the full menu."),c.ToTray,b=>c.ToTray=b,TraySettingsButton());
             Option("PowerRules","\uE7F8",L.Text("Turn off monitors on battery too"),L.Text("Extends the lid rule. Windows sleep settings take priority."),c.BatteryLid,b=>c.BatteryLid=b);
             Option("PowerRules","\uE945",L.Text("Stay awake with the lid closed when plugged in"),L.Text("Requires the lid rule. Set the lid action to “Do nothing” in Windows."),c.Hold,b=>c.Hold=b);
             Option("PowerRules","\uE7E8",L.Text("Fully power off monitors"),deepNote,c.Deep,b=>c.Deep=b);
@@ -390,6 +428,8 @@ namespace LumaPair
                 choices.Add(p.Id);
                 box.Items.Add(Short(DisplayName(p)) + "   ·   " + L.Message(p.Connection));
             }
+            choices.Add(Config.Adaptive);
+            box.Items.Add(L.Text("Last screen adjusted"));
             if (!choices.Contains(c.Source)) {
                 choices.Add(c.Source);
                 box.Items.Add(L.Text("Selected screen unavailable"));
@@ -413,12 +453,13 @@ namespace LumaPair
         }
         void Rows(List<Panel> displays)
         {
-            string master = c.Resolve(displays);
-            string key = String.Join("|",displays.Select(p => p.Id+p.Usable+p.Name+p.Connection+p.Error))+master;
+            string master = view.ActiveSource(c);
+            bool adaptiveMode = c.Source == Config.Adaptive;
+            string key = String.Join("|",displays.Select(p => p.Id+view.Live(p)+p.Name+p.Connection+p.Error))+master+adaptiveMode;
             if (rowKey == key) {
                 foreach (var panel in displays) {
                     TextBlock level;
-                    if (levels.TryGetValue(panel.Id,out level) && panel.Usable) level.Text = panel.Percent+" %";
+                    if (levels.TryGetValue(panel.Id,out level) && view.Live(panel)) level.Text = panel.Percent+" %";
                 }
                 return;
             }
@@ -446,13 +487,23 @@ namespace LumaPair
                 detail.TextWrapping = TextWrapping.Wrap;
                 detail.Margin = new Thickness(0,2,4,0);
                 if (!panel.Usable) detail.Foreground = Color("#A45219");
+                if (source && adaptiveMode) {
+                    detail.Text = L.Text("Source")+"   ·   "+detail.Text;
+                    detail.Foreground = Color("#5A48C9");
+                }
                 name.Children.Add(detail);
                 device.Children.Add(name);
                 Cell(grid,0,device);
-                var level = Text(panel.Usable ? panel.Percent+" %" : "—",15,true);
+                var level = Text(view.Live(panel) ? panel.Percent+" %" : "—",15,true);
                 levels[panel.Id] = level;
-                Cell(grid,1,level);
-                if (source) {
+                var explain = new Button { Content=level, ToolTip=L.Text("Why this brightness?"),
+                    Style=(Style)Window.FindResource(typeof(Button)), Padding=new Thickness(5,3,5,3),
+                    BorderThickness=new Thickness(0), Background=Brushes.Transparent };
+                level.Foreground=Color("#5A48C9");
+                AutomationProperties.SetName(explain,L.Text("Why this brightness?")+" "+displayName);
+                explain.Click += delegate { Inspect(panel.Id,false); };
+                Cell(grid,1,explain);
+                if (source && !adaptiveMode) {
                     Cell(grid,2,Text("—",14,false));
                     var badge = Text(L.Text("Source"),12,true);
                     badge.Foreground = Color("#5A48C9");
@@ -465,7 +516,8 @@ namespace LumaPair
                     offset.IsEnabled = Config.ValidId(panel.Id) && c.Linked.Contains(panel.Id);
                     Cell(grid,2,offset);
                     var sync = Switch(c.Linked.Contains(panel.Id),L.Text("Sync brightness —") + " "+displayName, b => {
-                        if (b) c.Linked.Add(panel.Id); else c.Linked.Remove(panel.Id);
+                        if (b) c.Linked.Add(panel.Id);
+                        else { c.Linked.Remove(panel.Id); c.Individual.Remove(panel.Id); }
                         offset.IsEnabled = b;
                         Label();
                     });
@@ -478,7 +530,7 @@ namespace LumaPair
                         if (b) c.Blackout.Add(panel.Id); else c.Blackout.Remove(panel.Id);
                     });
                     off.IsEnabled = Config.ValidId(panel.Id);
-                    Cell(grid,4,off);
+                    Cell(grid,4,PowerControls(panel,off,displayName));
                 }
                 rows.Children.Add(Row(grid,true,13));
             }
@@ -486,14 +538,19 @@ namespace LumaPair
 
         void StandbyNotice(TextBlock status)
         {
-            if (status.Inlines.LastInline is Hyperlink) return;
+            var panel = view.Panels.Find(p => !p.BuiltIn && p.Id == view.StandbyDisplay && Config.ValidId(p.Id));
+            var current = status.Inlines.LastInline as Hyperlink;
+            if (current != null && Object.Equals(current.Tag,panel == null ? null : panel.Id)) return;
             status.Text = L.Text("The monitor wakes by itself.") + " ";
             string arrow = Window.FlowDirection == FlowDirection.RightToLeft ? " ← " : " → ";
-            var link = new Hyperlink(new Run(L.Text("Settings") + arrow + L.Text("Fully power off monitors"))) {
+            string target = panel == null ? L.Text("Settings") + arrow + L.Text("Fully power off monitors") : L.Text("Power-off rules");
+            var link = new Hyperlink(new Run(target)) {
+                Tag=panel == null ? null : panel.Id,
                 Foreground=Color("#5844BF"),
                 ToolTip=new TextBlock { Text=deepNote, MaxWidth=320, TextWrapping=TextWrapping.Wrap }
             };
             link.Click += delegate {
+                if (panel != null) { EditPower(panel,Window); return; }
                 Show("App");
                 Get<ScrollViewer>("Page").ScrollToEnd();
             };
@@ -503,8 +560,11 @@ namespace LumaPair
         internal void Render(View next)
         {
             view = next;
-            bool first = c.Known.Count == 0;
-            bool learned = c.Learn(next.Panels);
+            bool switched = !next.Dark && !next.Conflict && !next.RestoringAttached
+                && c.SwitchWorkspace(next.Panels);
+            if (switched) rowKey=choiceKey="";
+            bool first = !switched && c.Known.Count == 0;
+            bool learned = c.Learn(next.Panels) || switched;
             if (first && learned && c.Source == "auto" && !next.Panels.Any(p=>p.BuiltIn) &&
                 next.Panels.Any(p=>p.Usable)) {
                 c.Source = "manual";
@@ -523,22 +583,34 @@ namespace LumaPair
                     Get<TextBlock>("Value").Text = level < 0 ? "—" : level+" %";
                 }
                 Get<TextBlock>("HeroTitle").Text = manual ? L.Text("Shared brightness") : L.Text("Source brightness");
+                if (next.Automatic && c.FollowRules)
+                    Get<TextBlock>("HeroTitle").Text = next.ProgramRule ? L.Text("App profiles") : L.Text("Weekly schedule");
                 Get<TextBlock>("ScreenTip").Text = !c.Enabled && !Conflict ?
                     L.Text("The slider is disabled while paused. Click Resume to control your screens again.") :
-                    !Conflict && !slider.IsEnabled ? L.Text("Select screens in the Sync column.") : manual ?
-                    L.Text("The slider adjusts selected screens. An offset of +5 turns 40 % into 45 %.") :
-                    L.Text("With zero offset, screens match the source. Move the slider to switch to manual control.");
+                    !Conflict && !slider.IsEnabled ? L.Text("Select screens in the Sync column.") :
+                    c.Source == Config.Adaptive ? L.Text("Use the brightness keys or a monitor’s own controls. Other selected screens follow within a few seconds.") :
+                    L.Text("Click a screen’s percentage to see how its brightness is calculated or adjust its calibration.");
                 bool issue = !String.IsNullOrEmpty(next.Error);
-                bool standby = next.StandbyWarning && !c.Deep && c.Enabled && !issue && !Conflict && String.IsNullOrEmpty(keyError);
+                bool standby = next.StandbyWarning && c.EffectiveMode(next.StandbyDisplay) == 4 &&
+                    (next.StandbyDisplay == null || c.Blackout.Contains(next.StandbyDisplay)) && c.Enabled && !issue && !Conflict && String.IsNullOrEmpty(keyError);
                 Get<System.Windows.Shapes.Ellipse>("StatusDot").Fill = Color(issue || standby || next.Conflict || (c.Enabled && (level < 0 || !String.IsNullOrEmpty(keyError))) ? "#D98C37" :
                     c.Enabled ? "#2AA583" : "#9DA5B7");
                 var status = Get<TextBlock>("Status");
                 if (standby) StandbyNotice(status);
                 else status.Text = issue ? L.Message(next.Error) : !c.Enabled && !Conflict ? PauseLabel() :
                     !String.IsNullOrEmpty(keyError) && !Conflict ? keyError : L.Message(next.Status);
+                if (!standby && !issue && c.Enabled && !next.Conflict && !next.Dark && !next.BlockKeys &&
+                    String.IsNullOrEmpty(keyError)) {
+                    var active = new[]{c.ActiveWorkspace,c.ActiveGroup,
+                        next.Presenting ? L.Text("Presentation and cinema") : null,
+                        !c.FollowRules && c.HasBrightnessRules ? L.Text("Automatic brightness")+" · "+L.Text("Disabled") : null};
+                    string summary=String.Join("  ·  ",active.Where(x=>!String.IsNullOrEmpty(x)));
+                    if (summary.Length>0) status.Text=summary;
+                }
                 foreach (var change in updates) change();
             } finally { filling=false; }
             if (learned) save(false);
+            if (inspector != null) inspector.Refresh();
         }
 
         internal Border AboutContent()
@@ -560,7 +632,7 @@ namespace LumaPair
                 Content = L.Text("Close"), IsCancel = true, IsDefault = true, HorizontalAlignment = HorizontalAlignment.Right,
                 Margin = new Thickness(0,18,0,0), Style = (Style)Window.FindResource(typeof(Button))
             });
-            return new Border { Background = Brushes.White, Width = 360, Padding = new Thickness(22,20,22,18), Child = body };
+            return new Border { Background = Color("#FFFFFF"), Width = 360, Padding = new Thickness(22,20,22,18), Child = body };
         }
 
         StackPanel AuthorDetails()
@@ -622,8 +694,9 @@ namespace LumaPair
         {
             var dialog = new Window { Owner=Window, Language=Window.Language, FlowDirection=Window.FlowDirection, Title=L.Text("LumaPair  ·  Help"), Width=512, Height=520,
                 MaxHeight=SystemParameters.WorkArea.Height-20, ResizeMode=ResizeMode.NoResize,
-                WindowStartupLocation=WindowStartupLocation.CenterOwner, Background=Brushes.White,
+                WindowStartupLocation=WindowStartupLocation.CenterOwner, Background=Color("#FFFFFF"),
                 FontFamily=Window.FontFamily, ShowInTaskbar=false, Content=HelpContent() };
+            Theme.StyleWindow(dialog);
             dialog.ShowDialog();
         }
 
@@ -643,9 +716,16 @@ namespace LumaPair
             if (Conflict) section(L.Text("MonitorOff is running"),
                 L.Text("MonitorOff controls these screens. LumaPair waits for the service to stop. To switch to LumaPair, stop MonitorOff in Windows Services. LumaPair leaves other apps unchanged."));
             section(L.Text("Brightness sync"),L.Text("Choose a source and enable sync for the screens you want to follow it. Turn on the switch at the top right. In manual mode, use the shared slider."));
+            section(L.Text("Screen map"),L.Text("Click a screen’s percentage to see how its brightness is calculated or adjust its calibration."));
+            section(L.Text("Last screen adjusted"),L.Text("Use the brightness keys or a monitor’s own controls. Other selected screens follow within a few seconds."));
             section(L.Text("Custom names and restoring the source"),L.Text("Click a screen name to rename it in LumaPair. Clear the field to restore its original name. After a manual adjustment, click Restore source to follow your previous source at its current brightness."));
             section(L.Text("Timed pause"),L.Text("Click Set pause duration at the bottom of the window or in the tray menu. Control resumes automatically. Click Resume to return early. The top switch pauses indefinitely."));
-            section(L.Text("Global shortcuts"),L.Text("Turn on global shortcuts in Presets. Use Ctrl+Alt+Page Up or Page Down for brightness and Ctrl+Alt+1–4 for presets. LumaPair releases these shortcuts while paused.") + " " +
+            section(L.Text("Settings") + " → " + L.Text("Tray controls"),
+                L.Text("Scroll over the tray icon to adjust brightness") + ". " +
+                L.Text("A shared adjustment resets individual levels.") + " " +
+                L.Text("Right-click the tray icon for the full menu."));
+            section(L.Text("Global shortcuts"),L.Text("Enable or customize global shortcuts in Presets. Pausing LumaPair releases them.") + " " +
+                ShortcutSummary() + " " +
                 L.Text("On some keyboard layouts these shortcuts may conflict with AltGr."));
             section(L.Text("Presets and offsets"),L.Text("Offsets adjust individual screens by a number of percentage points. The lowest active limit applies after the offset. The timer and idle dimming temporarily cap brightness without moving the slider."));
             section(L.Text("Quick actions"),L.Text("In the window, press Alt+1–4 for presets or Ctrl+1–4 to switch tabs. Use + and − or scroll over the slider to adjust brightness by one step. Press F5 to refresh screens."));
@@ -660,7 +740,7 @@ namespace LumaPair
             actions.Children.Add(AuthorDetails());
             var footer = new Border { Background=Color("#FAFAFD"), BorderBrush=Color("#E4E6EF"),
                 BorderThickness=new Thickness(0,1,0,0), Padding=new Thickness(26,10,26,10), Child=actions };
-            var panel = new DockPanel { Background=Brushes.White };
+            var panel = new DockPanel { Background=Color("#FFFFFF") };
             DockPanel.SetDock(footer,Dock.Bottom);
             panel.Children.Add(footer);
             panel.Children.Add(new ScrollViewer { Content=content, VerticalScrollBarVisibility=ScrollBarVisibility.Auto });

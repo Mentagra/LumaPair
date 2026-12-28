@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="224" height="54" viewBox="0 0 224 54" role="img" aria-label="Скачать MSI, Установщик · 184 КиБ">
+<svg xmlns="http://www.w3.org/2000/svg" width="224" height="54" viewBox="0 0 224 54" role="img" aria-label="Скачать MSI, Установщик · 276 КиБ">
   <rect width="224" height="54" rx="12" fill="#ffaf3c"/>
   <g fill="none" stroke="#302264" stroke-linecap="round" stroke-width="2.1" stroke-linejoin="round">
     <path d="M26 15v15m-6-6 6 6 6-6M16 31v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4"/>
   </g>
   <g font-family="Segoe UI,Arial,sans-serif" fill="#291e53">
     <text x="51" y="23" font-size="16" font-weight="700">Скачать MSI</text>
-    <text x="51" y="41" font-size="12.5">Установщик · 184 КиБ</text>
+    <text x="51" y="41" font-size="12.5">Установщик · 276 КиБ</text>
   </g>
 </svg>

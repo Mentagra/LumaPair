@@ -121,7 +121,7 @@ S120	Uruchamiaj wraz z systemem Windows
 S121	Po zalogowaniu aplikacja pozostanie w obszarze powiadomień.
 S122	System Windows ograniczył dostęp do autostartu.
 S123	Po zamknięciu ukrywaj w obszarze powiadomień
-S124	Aby otworzyć okno, kliknij ikonę obok zegara.
+S124	Kliknij ikonę prawym przyciskiem, aby otworzyć menu.
 S125	Wyłączaj także przy zasilaniu z baterii
 S126	Dotyczy zamknięcia pokrywy. Uśpienie przez system Windows ma pierwszeństwo.
 S127	Nie usypiaj po zamknięciu pokrywy na zasilaczu
@@ -150,7 +150,7 @@ S149	Zezwól na wyłączanie przy zdarzeniach —
 S150	Wspólna jasność
 S151	Suwak jest nieaktywny podczas pauzy. Kliknij „Wznów”, aby znów sterować ekranami.
 S152	Wybierz ekrany w kolumnie „Synchr.”.
-S153	Suwak zmienia jasność zaznaczonych ekranów. Korekta +5 zmienia 40 % na 45 %.
+S153	Kliknij wartość procentową ekranu, aby sprawdzić sposób obliczania jasności lub dostosować kalibrację.
 S154	Przy zerowej korekcie ekrany powtarzają jasność źródła. Suwak włącza tryb ręczny.
 S155	Wersja
 S156	Napisz do autora w aplikacji pocztowej
@@ -172,7 +172,7 @@ S171	Kliknij nazwę monitora, aby zmienić ją w LumaPair. Wyczyść pole, aby p
 S172	Pauza na określony czas
 S173	Kliknij „Ustaw czas pauzy” u dołu okna lub w menu ikony obok zegara. Sterowanie wznowi się automatycznie. Aby wrócić wcześniej, kliknij „Wznów”. Górny przełącznik wstrzymuje sterowanie bezterminowo.
 S174	Skróty w tle
-S175	Na karcie „Tryby” włącz skróty systemowe. Ctrl+Alt+Page Up i Ctrl+Alt+Page Down zmieniają jasność, a Ctrl+Alt+1–4 wybierają tryb. Podczas pauzy skróty są zwalniane.
+S175	W zakładce Tryby włącz lub dostosuj globalne skróty klawiszowe. LumaPair zwalnia je na czas wstrzymania.
 S176	Tryby i korekty
 S177	Korekta zmienia jasność danego ekranu o wybraną liczbę punktów procentowych. Następnie stosowany jest najniższy aktywny limit. Minutnik i tryb bezczynności czasowo ograniczają jasność bez przesuwania suwaka.
 S178	Szybkie działania
@@ -243,3 +243,123 @@ S242	Zamknij starszą wersję LumaPair w obszarze powiadomień, a następnie pon
 S243	Nie udało się dokończyć aktualizacji.
 S244	Łączenie…
 S245	Monitor sam się wybudza.
+S246	Szybki dostęp
+S247	Otwieraj mały panel jednym kliknięciem
+S248	Zmieniaj jasność kółkiem nad ikoną w zasobniku
+S249	Alt + kółko reguluje ekran pod kursorem
+S250	Pokaż wskaźnik jasności
+S251	Wspólny suwak resetuje indywidualne poziomy.
+S252	Sterowanie kółkiem jest niedostępne.
+S253	Dostosuj
+S254	Wybierz pole i naciśnij Ctrl+Alt, Ctrl+Shift lub Alt+Shift wraz z literą, cyfrą, klawiszem F1–F11, +, − lub klawiszem nawigacyjnym.
+S255	Przywróć domyślne
+S256	Wybierz inny skrót dla każdej czynności.
+S257	Dostępność skrótów globalnych jest sprawdzana przy ich aktywacji.
+S258	Motyw
+S259	Jak w Windows
+S260	Jasny
+S261	Ciemny
+S262	Wysoki kontrast
+S263	Język
+S264	Mapa ekranów
+S265	Diagnostyka
+S266	Skąd taka jasność?
+S267	Sprawdź
+S268	Jasność ekranu
+S269	Grupa
+S270	Wybierz ekran, aby zobaczyć jego ustawienia.
+S271	Położenie jest nieznane lub ekrany nakładają się. Wyświetlono listę.
+S272	Zgłoszona jasność
+S273	Ten ekran wyznacza wspólną jasność.
+S274	Docelowa jasność
+S275	Tylko odczyt. Odpowiedź nie gwarantuje przyjęcia zmian przez monitor.
+S276	Sprawdzanie…
+S277	Kontrast
+S278	Głośność
+S279	Wejście wideo
+S280	Brak odpowiedzi
+S281	Kalibracja jasności
+S282	Ustaw jasność tego ekranu dla każdego poziomu źródła. Podgląd uwzględnia korektę i bieżący limit. Zmiany zostaną zastosowane po zapisaniu.
+S283	Podgląd
+S284	Każdy poziom musi być równy poprzedniemu lub wyższy.
+S285	Ostatnio regulowany ekran
+S286	Użyj klawiszy jasności lub przycisków monitora. Pozostałe wybrane ekrany dostosują się w ciągu kilku sekund.
+S287	Ten ekran jest źródłem. Krzywa zostanie użyta, gdy jasność będzie ustawiana z innego ekranu lub wspólnym suwakiem.
+S288	Obowiązują tylko reguły włączone w sekcji Zdarzenia. Monitor włączy się, gdy przestanie obowiązywać ostatnia z jego reguł.
+S289	Wyłączone w sekcji Zdarzenia
+S290	Użyj ustawienia globalnego
+S291	Tryb czuwania
+S292	Całkowite wyłączenie
+S293	Wybierz co najmniej jedno zdarzenie.
+S294	Eksportuj profil
+S295	Importuj profil
+S296	Sprawdź aktualizacje
+S297	Plik zawiera nazwy i identyfikatory ekranów. Przechowuj go w bezpiecznym miejscu.
+S298	Jasność i reguły zostaną zastosowane od razu. Autostart, pauza i minutnik pozostaną bez zmian.
+S299	Nie udało się wyeksportować profilu.
+S300	Zapisano profil.
+S301	Wybierz prawidłowy plik JSON LumaPair o rozmiarze do 256 KB.
+S302	Nie udało się zastosować profilu. Sprawdź skróty i uprawnienia do zapisu.
+S303	Zastąp profil
+S304	Zastąpić bieżący profil?
+S305	Sprawdzanie w GitHub…
+S306	Nie udało się połączyć z GitHub. Spróbuj później.
+S307	Masz najnowszą wersję.
+S308	Dostępna jest aktualizacja. Otworzyć stronę wydania w GitHub?
+S309	Tak
+S310	Nie
+S311	Automatyzacja
+S312	Profile aplikacji
+S313	Automatyczna jasność
+S314	Profile aplikacji mają pierwszeństwo przed harmonogramem tygodniowym. Przesunięcie suwaka wyłącza te reguły.
+S315	Płynne przejścia
+S316	Zakres jasności
+S317	Prezentacja i kino
+S318	Nie przyciemniaj ani nie wyłączaj ekranów z powodu bezczynności. Reguły zamknięcia pokrywy i blokady pozostają aktywne.
+S319	Nazwa pliku aplikacji
+S320	Wybierz EXE
+S321	Gdy aplikacja jest na pierwszym planie, powiązane ekrany używają wybranej jasności. Zapisywana jest tylko nazwa pliku.
+S322	Wpisz prawidłową nazwę pliku EXE. Można zapisać do 40 aplikacji.
+S323	Minimum
+S324	Maksimum
+S325	Minimum nie może przekraczać maksimum.
+S326	Limity zasilania i minutnika mogą obniżyć jasność poniżej tego zakresu.
+S327	Brak zapisanych aplikacji
+S328	Wznów automatyczną jasność
+S329	Sterowanie monitorem
+S330	Zastosuj
+S331	Zmień wejście
+S332	Dostępne są tylko ustawienia zgłoszone przez monitor.
+S333	Nie znaleziono obsługiwanych ustawień. Sprawdź DDC/CI w menu monitora.
+S334	Zmiana potwierdzona.
+S335	Nie potwierdzono zmiany. Sprawdź monitor i odśwież dane.
+S336	Obraz może zniknąć. LumaPair nie może automatycznie przywrócić poprzedniego wejścia. Aby wrócić, użyj przycisków monitora. Kontynuować?
+S337	Harmonogram tygodniowy
+S338	Jasność zmienia się stopniowo według czasu lokalnego. Przedziały obejmujące północ zaczynają się w wybrane dni.
+S339	Nie dodano jeszcze przedziałów.
+S340	Dodaj przedział
+S341	Edytuj przedział
+S342	Usunąć ten przedział?
+S343	Edytuj
+S344	Usuń
+S345	Godziny
+S346	Minuty
+S347	Jasność początkowa
+S348	Jasność końcowa
+S349	Wybierz co najmniej jeden dzień.
+S350	Przedziały nie mogą się nakładać, nawet jeśli są wyłączone.
+S351	Stanowiska
+S352	Zapisane grupy
+S353	Zapisz i zastosuj
+S354	Nowy wpis
+S355	Użyj pierwotnych ustawień
+S356	Potwierdź usunięcie
+S357	Nazwa
+S358	Zastosuj automatycznie
+S359	Wybierz synchronizowane ekrany. Zastosowanie grupy włącza sterowanie ręczne.
+S360	Stanowisko jest stosowane tylko wtedy, gdy zestaw podłączonych ekranów jest dokładnie taki jak zapisany.
+S361	Tylko jedno automatyczne stanowisko dla danego zestawu ekranów.
+S362	Wybierz unikatową nazwę. Maksymalnie 16 wpisów.
+S363	Wyłączone
+S364	Włącz
+S365	Wyłącz
