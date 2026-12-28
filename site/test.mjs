@@ -5,12 +5,20 @@ import {tmpdir} from 'node:os'
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {runInNewContext} from 'node:vm'
+import {guides} from './guides.mjs'
 const [input, output] = process.argv.slice(2)
 const release = JSON.parse(readFileSync(input,'utf8'))
 const origin = 'https://mentagra.github.io/LumaPair/'
+const sitemap = readFileSync(join(output,'sitemap.xml'),'utf8')
+const routes = ['',...guides.map(g=>`guides/${g.slug}/`)]
+const mapped = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), m=>m[1])
+const urls = routes.flatMap(route=>[origin+route,origin+'ru/'+route])
+assert.deepEqual(mapped.toSorted(),urls.toSorted())
+assert.equal(sitemap.match(/<xhtml:link /g).length,urls.length*3)
 for (const path of ['', 'ru/']) {
   const page = readFileSync(join(output,path,'index.html'),'utf8')
   const lang = path ? 'ru' : 'en'
+  for (const {slug} of guides) assert(page.includes(`href="guides/${slug}/"`))
   assert(page.includes(`<html lang="${lang}"`))
   assert(page.includes(`rel="canonical" href="${origin+path}"`))
   assert(page.includes(`content="${origin}media/cover-${lang}.png"`))
@@ -68,6 +76,15 @@ for (const path of ['', 'ru/']) {
 }
 
 const script = readFileSync(join(output,'locale.js'),'utf8')
+for (const route of routes.slice(1)) {
+  const article = readFileSync(join(output,route,'index.html'),'utf8')
+  const ru = article.match(/data-ru="([^"]+)"/)[1]
+  const url = origin+route+'?demo=1#help'
+  let result
+  runInNewContext(script,{URL,navigator:{language:'ru-RU'},location:{href:url,replace:target=>{result=target.href}},
+    document:{documentElement:{lang:'en',dataset:{ru}}},localStorage:{getItem(){return null}}})
+  assert.equal(result,origin+'ru/'+route+'?demo=1#help')
+}
 for (const [path,lang,choice,expected] of [
   ['','ru-RU',null,'ru/'],['','en-GB',null,''],['','es-ES',null,''],
   ['','ru','en',''],['','en','ru','ru/'],['?lang=en','ru','ru',''],
@@ -95,4 +112,7 @@ try {
     assert.match(String(test.stderr),/Expected a stable|Invalid release asset/)
   }
 } finally { rmSync(temp,{recursive:true,force:true}) }
-console.log('Passed page links, release notes, feature availability, hashes, images, 9 locale scenarios and 6 invalid releases.')
+const guideChecks = spawnSync(process.execPath,[fileURLToPath(new URL('./test-guides.mjs',import.meta.url)),output],{encoding:'utf8'})
+assert.equal(guideChecks.status,0,guideChecks.stderr)
+console.log(guideChecks.stdout.trim())
+console.log('Passed sitemap, page links, release notes, feature availability, hashes, images, 14 locale scenarios and 6 invalid releases.')

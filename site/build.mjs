@@ -3,6 +3,7 @@ import {resolve, dirname, join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {en,ru} from './content.mjs'
 import {icon} from './icons.mjs'
+import {guides, buildGuides} from './guides.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 const repo = 'https://github.com/Mentagra/LumaPair'
@@ -89,7 +90,8 @@ for (const [lang,t] of Object.entries({en,ru})) {
 </section>`
   }
   const brand = `<a class="brand" href="#top" aria-label="LumaPair"><img src="${p}media/icon.png" alt="" width="38" height="38">Luma<span>Pair</span></a>`
-  const nav = `<a href="${hasAutomation?'#automation':'#features'}">${t.features}</a><a href="#compatibility">${t.compatibility}</a><a href="#faq">${t.faq}</a>`
+  const howTo = russian ? 'Инструкции' : 'Guides'
+  const nav = `<a href="${hasAutomation?'#automation':'#features'}">${t.features}</a><a href="#guides">${howTo}</a><a href="#compatibility">${t.compatibility}</a><a href="#faq">${t.faq}</a>`
   const meta = s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;')
   save(path+'index.html',`<!doctype html>
 <html lang="${lang}" id="top">
@@ -137,7 +139,7 @@ for (const [lang,t] of Object.entries({en,ru})) {
 <a class="button primary" href="${msi.url}">${icon('windows')}<span>${t.download}<small>${msi.size} ${unit} · ${t.free}</small></span></a>
 <a class="button" href="${exe.url}">${icon('download')}<span>${t.standalone}<small>${exe.size} ${unit} · x64</small></span></a>
 </div>
-<div class="meta"><a href="${repo}/releases/tag/${tag}">${t.release}</a><span>·</span><a href="#verify">${t.check}</a></div>
+<div class="meta"><a href="${repo}/releases/tag/${tag}">${t.release}</a><span>·</span><a href="#verify">${t.check}</a><span>·</span><a href="#guides">${howTo}</a></div>
 </div>
 <div class="demo" role="group" aria-label="${t.demo}">
 <div class="desk" aria-hidden="true">
@@ -176,6 +178,12 @@ ${t.panels.map(([key,,,alt],idx)=>`<a href="images/${key}.png" id="view-${key}" 
 <a class="more" href="${repo}/issues/new?template=compatibility.yml">${t.feedback}${icon('right')}</a>
 <small>${t.privacy}</small></div>
 </div></section>
+<section class="wrap block" id="guides" aria-labelledby="guide-list-title">
+<div><div class="kicker">${howTo}</div>
+<h2 id="guide-list-title">${russian?'Настройте свои экраны':'Set up your displays'}</h2>
+<p>${russian?'Выберите задачу. В каждой инструкции есть пошаговая настройка и способы решить частые проблемы.':'Choose a task for step-by-step instructions and fixes for common issues.'}</p></div>
+<ul>${guides.map(({slug, [lang]:entry})=>`<li><a href="guides/${slug}/">${icon('right')}<span>${meta(entry.short)}</span></a></li>`).join('\n')}</ul>
+</section>
 <section class="wrap block columns" id="faq">
 <div><h2>${t.faq}</h2><a class="more" href="${repo}/issues/new/choose">${t.issue}${icon('right')}</a></div>
 <div class="questions">
@@ -191,5 +199,15 @@ ${[msi,exe].map(a=>`<b>${a.name}</b><code>${a.sha}</code>`).join('')}
 <a href="${repo}">GitHub</a><a href="#top" aria-label="${t.top}">${icon('up')}</a></footer>
 </body></html>`)
 }
+buildGuides({save,copy,tag})
+const routes = ['', ...guides.map(g=>`guides/${g.slug}/`)]
 save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}</loc></url><url><loc>${base}ru/</loc></url></urlset>`)
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${routes.flatMap(path=>['','ru/'].map(prefix=>`  <url>
+    <loc>${base}${prefix}${path}</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="${base}${path}" />
+    <xhtml:link rel="alternate" hreflang="ru" href="${base}ru/${path}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${base}${path}" />
+  </url>`)).join('\n')}
+</urlset>
+`)

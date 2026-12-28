@@ -13,7 +13,7 @@
     url.searchParams.delete('lang')
     history.replaceState(null, '', url)
   } else if (current === 'en' && (choice === 'ru' || (!choice && /^ru\b/i.test(navigator.language)))) {
-    const target = new URL('ru/', url)
+    const target = new URL(document.documentElement.dataset?.ru || 'ru/', url)
     target.search = url.search
     target.hash = url.hash
     location.replace(target)
