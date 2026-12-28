@@ -1,13 +1,15 @@
 import {readFileSync} from 'node:fs'
 import {icon} from './icons.mjs'
 import {en, ru} from './content.mjs'
+import {colorGuide} from './color-guide.mjs'
+import {hasColorMatch} from './color-match.mjs'
 
 const base = 'https://mentagra.github.io/LumaPair/'
 const repo = 'https://github.com/Mentagra/LumaPair'
 const dellMenu = 'https://downloads.dell.com/manuals/all-products/esuprt_electronics_accessories/esuprt_electronics_accessories_monitors/dell-u2422he-monitor_user%27s-guide2_en-us.pdf#page=4'
 
 // "short" is also used for the homepage and navigation between guides.
-export const guides = [
+const coreGuides = [
   {
     slug:'laptop-brightness-keys', image:'screens',
     en:{
@@ -225,6 +227,10 @@ export const guides = [
   }
 ]
 
+export function guidesFor(tag) {
+  return hasColorMatch(tag) ? [colorGuide,...coreGuides] : coreGuides
+}
+
 const labels = {
   en: {
     ...en, steps:'Steps', related:'More guides', help:'Troubleshooting',
@@ -249,13 +255,16 @@ function page(guide, lang, tag, size) {
   const ruPath = ru ? './' : root + 'ru/' + path
   const other = ru ? 'en' : 'ru'
   const canonical = base + (ru ? 'ru/' : '') + path
-  const image = `images/${guide.image}.png`
+  const image = guide.illustration ? root + guide.illustration : home + `images/${guide.image}.png`
+  // Link previews use a full-size PNG even for the vector diagram.
+  const social = guide.illustration ? {src:root+`media/cover-${lang}.png`, width:1280, height:640, alt:t.headline+' '+t.accent}
+                                    : {src:image,...size,alt:g.alt}
   const escape = value => value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
   const title = escape(g.title) + ' · LumaPair'
   const meta = {
     '@context':'https://schema.org', '@type':'TechArticle', headline:g.title,
     description:g.description, inLanguage:lang, url:canonical, mainEntityOfPage:canonical,
-    image:new URL(home + image, canonical).href,
+    image:new URL(social.src, canonical).href,
     author:{'@type':'Person', name:t.author, alternateName:'Mentagra'}
   }
   const brand = `<a class="brand" href="${home}" aria-label="LumaPair"><img src="${root}media/icon.png" alt="" width="38" height="38">Luma<span>Pair</span></a>`
@@ -278,9 +287,9 @@ function page(guide, lang, tag, size) {
 <meta property="og:description" content="${escape(g.description)}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:image" content="${meta.image}">
-<meta property="og:image:width" content="${size.width}">
-<meta property="og:image:height" content="${size.height}">
-<meta property="og:image:alt" content="${escape(g.alt)}">
+<meta property="og:image:width" content="${social.width}">
+<meta property="og:image:height" content="${social.height}">
+<meta property="og:image:alt" content="${escape(social.alt)}">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">${JSON.stringify(meta).replaceAll('<','\\u003c')}</script>
 <link rel="icon" href="${root}media/icon.png">
@@ -308,7 +317,7 @@ function page(guide, lang, tag, size) {
 <div><h2>${g.heading}</h2>
 <ol>${g.steps.map(text=>`<li>${text}</li>`).join('\n')}</ol></div>
 <figure>
-<div class="preview"><a href="${home}${image}" title="${t.enlarge}"><img src="${home}${image}" alt="${escape(g.alt)}" width="${size.width}" height="${size.height}"></a></div>
+<div class="preview"><a href="${image}"${guide.illustration?'':` title="${t.enlarge}"`}><img src="${image}" alt="${escape(g.alt)}" width="${size.width}" height="${size.height}"></a></div>
 <figcaption>${g.caption}</figcaption>
 </figure>
 </section>
@@ -319,7 +328,7 @@ function page(guide, lang, tag, size) {
 </article>
 <section class="guide-links" id="related"><div class="wrap">
 <h2>${t.related}</h2>
-<ul>${guides.filter(item=>item!==guide).map(item=>`<li><a href="../${item.slug}/">${item[lang].short}${icon('right')}</a></li>`).join('\n')}</ul>
+<ul>${guidesFor(tag).filter(item=>item!==guide).map(item=>`<li><a href="../${item.slug}/">${item[lang].short}${icon('right')}</a></li>`).join('\n')}</ul>
 <div class="guide-resources">
 <a class="more" href="${repo}/blob/main/docs/guide.${lang}.md">${t.guide}${icon('right')}</a>
 <a class="more" href="${repo}/issues/new?template=compatibility.yml">${t.support}${icon('right')}</a>
@@ -338,7 +347,11 @@ export function buildGuides({save, copy, tag}) {
     const ru = lang === 'ru'
     const prefix = ru ? 'ru/' : ''
     const available = new Set(labels[lang].panels.map(([image])=>image))
-    for (const guide of guides) {
+    for (const guide of guidesFor(tag)) {
+      if (guide.illustration) {
+        save(`${prefix}guides/${guide.slug}/index.html`, page(guide, lang, tag, {width:720, height:500}))
+        continue
+      }
       const source = `../docs/images/${ru?'':'en/'}${guide.image}.png`
       if (!available.has(guide.image)) {
         copy(source, `${prefix}images/${guide.image}.png`)

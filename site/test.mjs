@@ -5,9 +5,10 @@ import {tmpdir} from 'node:os'
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 import {runInNewContext} from 'node:vm'
-import {guides} from './guides.mjs'
+import {guidesFor} from './guides.mjs'
 const [input, output] = process.argv.slice(2)
 const release = JSON.parse(readFileSync(input,'utf8'))
+const guides = guidesFor(release.tag_name)
 const origin = 'https://mentagra.github.io/LumaPair/'
 const sitemap = readFileSync(join(output,'sitemap.xml'),'utf8')
 const routes = ['',...guides.map(g=>`guides/${g.slug}/`)]
@@ -27,6 +28,7 @@ for (const path of ['', 'ru/']) {
   const app = JSON.parse(json[1])
   assert.equal(app['@type'], 'SoftwareApplication')
   assert.equal(app.name, 'LumaPair')
+  assert.equal(app.inLanguage, lang)
   assert.equal(app.url, origin + path)
   assert.equal(app.softwareVersion, release.tag_name.slice(1))
   const notes = `https://github.com/Mentagra/LumaPair/releases/tag/${release.tag_name}`
@@ -34,6 +36,19 @@ for (const path of ['', 'ru/']) {
   assert(page.includes(`<a href="${notes}">${path ? 'Что нового' : 'Release notes'}</a>`))
   const [major,minor] = app.softwareVersion.split('.').map(Number)
   const hasAutomation = major > 1 || (major === 1 && minor >= 5)
+  const hasColors = major > 1 || (major === 1 && minor >= 6)
+  assert.equal(page.includes('id="color-match"'),hasColors)
+  assert.equal(page.includes('color-match.js'),hasColors)
+  assert.equal(page.includes('href="guides/color-match/"'),hasColors)
+  assert.equal(page.includes('1.5.0</div>'),hasAutomation && !hasColors)
+  if(hasColors) {
+    assert(app.featureList.includes('Color Match'))
+    assert.match(app.description,/RGB/)
+    assert.equal((page.match(/id="rgb-\d"/g)||[]).length,3)
+    assert.equal((page.match(/data-balance="/g)||[]).length,2)
+    for(const phrase of ['ICC','HTTP','DDC/CI','45','20',path?'Пипетка':'Eyedropper'])
+      assert(page.includes(phrase),phrase)
+  }
   assert.equal(page.includes('id="automation"'), hasAutomation)
   assert.equal(page.includes('src="images/automation.png"'), hasAutomation)
   assert.equal(page.includes(path ? 'Вернуть автояркость' : 'Resume automatic brightness'), hasAutomation)
@@ -112,7 +127,7 @@ try {
     assert.match(String(test.stderr),/Expected a stable|Invalid release asset/)
   }
 } finally { rmSync(temp,{recursive:true,force:true}) }
-const guideChecks = spawnSync(process.execPath,[fileURLToPath(new URL('./test-guides.mjs',import.meta.url)),output],{encoding:'utf8'})
+const guideChecks = spawnSync(process.execPath,[fileURLToPath(new URL('./test-guides.mjs',import.meta.url)),output,release.tag_name],{encoding:'utf8'})
 assert.equal(guideChecks.status,0,guideChecks.stderr)
 console.log(guideChecks.stdout.trim())
 console.log('Passed sitemap, page links, release notes, feature availability, hashes, images, 14 locale scenarios and 6 invalid releases.')

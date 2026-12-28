@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="500" viewBox="0 0 720 500">
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1">
+      <stop stop-color="#45368b"/><stop offset="1" stop-color="#7c62d1"/>
+    </linearGradient>
+    <linearGradient id="desk" x2=".8" y2=".3">
+      <stop stop-color="#ffd9b0"/><stop offset="1" stop-color="#f2ad7c"/>
+    </linearGradient>
+    <linearGradient id="stand" x2="0" y2="1">
+      <stop stop-color="#6b6585"/><stop offset="1" stop-color="#d2cee1"/>
+    </linearGradient>
+    <g id="display">
+      <ellipse cx="150" cy="225" rx="130" ry="11" fill="#79392c" opacity=".25"/>
+      <path d="M123 168h54l7 43 41 6v7H75v-7l41-6Z" fill="url(#stand)"/>
+      <rect width="300" height="181" rx="9" fill="#131221" stroke="#9b93bc" stroke-width="2"/>
+      <rect x="9" y="9" width="282" height="157" rx="3" fill="#25242b"/>
+      <path d="M141 173h18" stroke="#5c586d" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="282" cy="173" r="2" fill="#e3ffea"/>
+    </g>
+    <g id="target">
+      <path fill="currentColor" d="M0 0h100v100H0z"/>
+      <path fill="#101010" d="M12 12h76v76H12z"/>
+      <path fill="#808080" d="M20 20h60v60H20z"/>
+    </g>
+    <g id="screens">
+      <use href="#display"/>
+      <use href="#target" color="#ff1060" x="100" y="37"/>
+      <use href="#display" x="334"/>
+      <use href="#target" color="#00f5d0" x="434" y="37"/>
+    </g>
+    <g id="spot" stroke="#fff" stroke-width="2.5" fill="none">
+      <circle r="8"/><path d="m6-6 10-10"/>
+      <circle cx="27" cy="-27" r="16" fill="currentColor"/>
+    </g>
+  </defs>
+  <rect width="720" height="500" rx="10" fill="url(#wall)"/>
+  <path d="M0 240h720v260H0z" fill="url(#desk)"/>
+  <use href="#screens" x="43" y="45"/>
+  <path d="m158 185 78 104m325-104-78 104" stroke="#fffaf2" stroke-width="3" stroke-dasharray="5 7"/>
+  <rect x="130" y="285" width="460" height="194" rx="39" fill="#8e5139" opacity=".35"/>
+  <rect x="130" y="273" width="460" height="194" rx="37" fill="#171625" stroke="#888097" stroke-width="3"/>
+  <rect x="141" y="284" width="438" height="172" rx="27" fill="#3e3662"/>
+  <use href="#screens" transform="translate(179 316) scale(.5)"/>
+  <use href="#spot" color="#5d44c5" x="254" y="359.5"/>
+  <path d="m277 329 5-4v15" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <use href="#spot" color="#ffb45c" x="421" y="359.5"/>
+  <path d="M443 329c1-6 11-6 10 0 0 4-6 7-10 11h10" stroke="#442613" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <g stroke="white" fill="none">
+    <path d="M175 322v-14h16m285 0h16v14m0 98v14h-16m-285 0h-16v-14" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="539" cy="370" r="22" stroke-width="2.5"/><circle cx="539" cy="370" r="16" fill="white"/>
+  </g>
+  <rect x="142" y="342" width="11" height="55" rx="5" fill="#171625"/>
+</svg>
