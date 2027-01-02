@@ -1,101 +1,125 @@
 name: Windows
 
+# Verification only. Use this workflow with the reviewed public source tree.
+# The unsigned CI bundle is for testing and must never be published as a release.
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
-    inputs:
-      release_tag:
-        description: 'Publish from main (e.g. v1.2.1). Leave empty to build only.'
-        type: string
-        required: false
 
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: powershell
+
 jobs:
   build:
     runs-on: windows-2025
-    timeout-minutes: 15
+    timeout-minutes: 30
+    outputs:
+      bundle: ${{ steps.package.outputs.bundle }}
+      manifest: ${{ steps.package.outputs.manifest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build and test the app and installer
-        shell: powershell
-        run: .\Build.ps1
-      - name: Generate SHA-256 checksums
-        shell: powershell
-        working-directory: dist
+
+      - name: Build x64 and run desktop, phone, MSI and offline installer tests
         run: |
-          $exe = Get-Item -LiteralPath LumaPair.exe
-          $v = $exe.VersionInfo
-          $version = '{0}.{1}.{2}' -f $v.FileMajorPart, $v.FileMinorPart, $v.FileBuildPart
-          $msi = Get-Item -LiteralPath "LumaPair-$version-x64.msi"
-          if ($v.ProductName -cne 'LumaPair' -or $v.FileVersion -cne "$version.0" -or !$msi.Length) {
-            throw 'The executable and installer must match the same LumaPair version.'
+          $ErrorActionPreference = 'Stop'
+          $head = git rev-parse --verify HEAD
+          if ($LASTEXITCODE -or !$head -or $head -cne $env:GITHUB_SHA) { throw 'Unexpected checkout.' }
+          if (Test-Path -LiteralPath 'dist') { throw 'Expected a fresh build directory.' }
+          if (![Environment]::Is64BitProcess -or $PSVersionTable.PSVersion.Major -ne 5 -or
+              $PSVersionTable.PSVersion.Minor -ne 1) { throw 'Expected x64 Windows PowerShell 5.1.' }
+          # NodeRuntime.ps1 checks the pinned x64 binary's SHA-256 and publisher.
+          $env:LUMAPAIR_NODE_CACHE = Join-Path $env:RUNNER_TEMP 'LumaPair-Node'
+          & .\Build.ps1 -TestPhonePage -UsePinnedNode
+
+      - name: Test publisher identity and signature rejection paths without signing
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & .\tests\PublisherTests.ps1
+
+      - name: Package HEAD and verify the four files and 13 rejection cases
+        id: package
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $head = git rev-parse --verify HEAD
+          if ($LASTEXITCODE -or !$head -or $head -cne $env:GITHUB_SHA) { throw 'Checkout changed.' }
+          $changes = git status --porcelain
+          if ($LASTEXITCODE -or $changes) { throw 'Unexpected changes to the checkout.' }
+          $dist = (Get-Item -LiteralPath 'dist').FullName
+          $version = '2.0.0'
+          $exe = Get-Item -LiteralPath (Join-Path $dist 'LumaPair.exe')
+          $msi = Get-Item -LiteralPath (Join-Path $dist "LumaPair-$version-x64.msi")
+          if ($exe.VersionInfo.ProductName -cne 'LumaPair' -or
+              $exe.VersionInfo.ProductVersion -cne $version -or
+              $exe.VersionInfo.FileVersion -cne '2.0.0.20' -or !$msi.Length) {
+              throw 'Unexpected stable version or empty installer.'
           }
-          $msi, $exe | ForEach-Object {
-            '{0}  {1}' -f (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash, $_.Name
-          } | Set-Content -LiteralPath SHA256SUMS.txt -Encoding Ascii
+          $zip = Join-Path $dist "LumaPair-$version-source.zip"
+          git archive --format=zip --prefix=LumaPair/ "--output=$zip" $head -- .
+          if ($LASTEXITCODE) { throw 'Source archive failed.' }
+          $lines = foreach ($path in $msi.FullName,$exe.FullName,$zip) {
+              $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+              '{0}  {1}' -f $hash,[IO.Path]::GetFileName($path)
+          }
+          $manifest = Join-Path $dist 'SHA256SUMS.txt'
+          [IO.File]::WriteAllLines($manifest,[string[]]$lines,[Text.Encoding]::ASCII)
+          & .\ci\VerifyArtifacts.ps1 -Dist $dist -Version $version -Commit $head
+          & .\tests\ArtifactTests.ps1 -Dist $dist -Version $version -Commit $head
+          $pin = (Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash
+          "manifest=$pin" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding ascii -Append
+          ('bundle=LumaPair-checks-{0}-{1}' -f $env:GITHUB_RUN_ID,$env:GITHUB_RUN_ATTEMPT) |
+              Out-File -FilePath $env:GITHUB_OUTPUT -Encoding ascii -Append
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: LumaPair-x64
+          name: ${{ steps.package.outputs.bundle }}
           if-no-files-found: error
           path: |
-            dist/LumaPair-*-x64.msi
+            dist/LumaPair-2.0.0-x64.msi
             dist/LumaPair.exe
+            dist/LumaPair-2.0.0-source.zip
             dist/SHA256SUMS.txt
 
-  publish:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release_tag != ''
+  verify_download:
     needs: build
     runs-on: windows-2025
     timeout-minutes: 10
-    concurrency: publish-lumapair
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: LumaPair-x64
-          path: dist
-      - name: Check version, hashes and Git references, then create the release
-        shell: powershell
-        working-directory: dist
+
+      - name: Require this run's build and an empty destination
         env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.release_tag }}
+          BUNDLE: ${{ needs.build.outputs.bundle }}
         run: |
-          $tag = $env:RELEASE_TAG
-          $version = [Reflection.AssemblyName]::GetAssemblyName((Get-Item LumaPair.exe).FullName).Version
-          if ($env:GITHUB_REF -cne 'refs/heads/main' -or $tag -cne "v$($version.ToString(3))") {
-            throw 'Select main and enter the exact app version prefixed with v.'
-          }
-          $msi = "LumaPair-$($version.ToString(3))-x64.msi"
-          $expected = foreach ($name in $msi, 'LumaPair.exe') {
-            '{0}  {1}' -f (Get-FileHash -LiteralPath $name -Algorithm SHA256).Hash, $name
-          }
-          if (Compare-Object $expected (Get-Content -LiteralPath SHA256SUMS.txt) -CaseSensitive) {
-            throw 'The downloaded assets differ from the build manifest.'
+          $ErrorActionPreference = 'Stop'
+          if ($env:BUNDLE -cnotmatch '\ALumaPair-checks-([0-9]+)-[0-9]+\z' -or
+              $Matches[1] -cne $env:GITHUB_RUN_ID -or (Test-Path -LiteralPath 'dist')) {
+              throw 'Missing or unexpected artifact selection.'
           }
 
-          $repo = "repos/$env:GITHUB_REPOSITORY"
-          $releases = gh api --paginate "$repo/releases?per_page=100" --jq '.[].tag_name'
-          if ($LASTEXITCODE -or $releases -ccontains $tag) { throw 'Cannot verify releases or release already exists.' }
-          $tags = gh api --paginate "$repo/tags?per_page=100" --jq '.[] | [.name, .commit.sha] | @tsv'
-          if ($LASTEXITCODE) { throw 'Cannot verify tags.' }
-          foreach ($entry in $tags) {
-            $name, $commit = $entry -split "\t"
-            if ($name -ceq $tag -and $commit -cne $env:GITHUB_SHA) { throw 'Tag points to another commit.' }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ needs.build.outputs.bundle }}
+          path: dist
+
+      - name: Verify the manifest, payload and source archive and record the MSI table digest
+        env:
+          MANIFEST_SHA256: ${{ needs.build.outputs.manifest }}
+          CI_COMMIT_SHA: ${{ github.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pin = (Get-FileHash -LiteralPath 'dist\SHA256SUMS.txt' -Algorithm SHA256).Hash
+          if ($env:MANIFEST_SHA256 -cnotmatch '\A[0-9A-F]{64}\z' -or $pin -cne $env:MANIFEST_SHA256) {
+              throw 'Downloaded manifest differs from the producing job.'
           }
-          $main = gh api "$repo/git/ref/heads/main" --jq '.object.sha'
-          if ($LASTEXITCODE -or $main -cne $env:GITHUB_SHA) { throw 'Cannot verify main or main has advanced.' }
-          $title = "LumaPair $tag"
-          if ($tag -ceq 'v1.2.1') { $title += ' - First public release' }
-          gh release create $tag $msi LumaPair.exe SHA256SUMS.txt --target $env:GITHUB_SHA --title $title --notes-file ../docs/release.md
-          if ($LASTEXITCODE) { throw 'GitHub could not publish the release.' }
+          # Use the fresh checkout's verifier. Never execute files from dist.
+          & .\ci\CheckDownload.ps1

@@ -83,6 +83,45 @@ namespace LumaPair
         }
     }
 
+    // DisplaySettingsChanged covers both layout edits and disconnects. Once
+    // the RGB worker has started, it checks the physical output before each
+    // operation. Killing it between channels would bypass its guarded undo.
+    internal sealed class DeviceEvents
+    {
+        int generation, stopWrites;
+        internal int Generation { get { return Volatile.Read(ref generation); } }
+        internal void Interrupt(bool displayOnly)
+        {
+            if (!displayOnly) Interlocked.Increment(ref stopWrites);
+            Interlocked.Increment(ref generation);
+        }
+
+        internal sealed class Request
+        {
+            readonly DeviceEvents events;
+            readonly int generation, stopWrites;
+            internal Request(DeviceEvents events)
+            {
+                this.events=events;
+                stopWrites=Volatile.Read(ref events.stopWrites);
+                generation=events.Generation;
+            }
+
+            internal MonitorReply Execute(MonitorCommand command,Func<bool> blocked,Func<bool> stale,
+                Func<Func<bool>,Action,MonitorReply> run)
+            {
+                bool started=false;
+                bool gains=command.TargetRgb!=null;
+                Func<bool> invalid=()=>blocked() || stopWrites!=Volatile.Read(ref events.stopWrites) ||
+                    ((!started || !gains) && generation!=events.Generation) ||
+                    ((!started || (!gains && !command.IsColorPreset)) && stale());
+                if (invalid()) return null;
+                var reply=run(invalid,()=>started=true);
+                return invalid() ? null : reply;
+            }
+        }
+    }
+
     internal sealed partial class Engine
     {
         // The diagnostic and monitor editor share one slot on the hardware thread.
@@ -93,11 +132,14 @@ namespace LumaPair
             internal Action<ProbeReport> Done;
             internal MonitorCommand Command;
             internal Action<MonitorReply> ControlDone;
-            internal int Generation;
+            internal DeviceEvents.Request Request;
+            internal Panel Output;
             internal long Deadline;
             internal Func<bool> Cancelled;
         }
         ProbeJob probe;
+        readonly Func<long> controlTime;
+        readonly Func<string,MonitorCommand,Func<bool>,Panel,Action,MonitorReply> runControl=Transport.Control;
 
         internal void Diagnose(string id, Func<bool> cancelled, Action<ProbeReport> done)
         {
@@ -109,16 +151,27 @@ namespace LumaPair
             Signal();
         }
 
-        internal void Control(string id, MonitorCommand command, Func<bool> cancelled, Action<MonitorReply> done)
+        internal void Control(string id, MonitorCommand command, Func<bool> cancelled, Action<MonitorReply> done, View selected)
         {
             var next = new ProbeJob { Id=id, Command=command, ControlDone=done, Cancelled=cancelled,
-                Generation=Volatile.Read(ref urgent), Deadline=clock.ElapsedMilliseconds+12000 };
+                Request=new DeviceEvents.Request(deviceEvents), Deadline=controlTime()+12000 };
+            if (command!=null && command.TargetRgb!=null) {
+                if (!MonitorCommand.Enabled(selected,id) || (!command.RestoringRgb && !CurrentLayout(selected))) {
+                    done(null);
+                    return;
+                }
+                next.Output=selected.Panels.Find(p=>p.Id==id).Copy();
+            }
             if (stop || command==null || !Config.ValidId(id) || cancelled() ||
                 Interlocked.CompareExchange(ref probe,next,null) != null) {
                 done(null);
                 return;
             }
-            Signal();
+            // A guarded undo does not change the desktop or configuration.
+            // Wake the worker without invalidating a scan already in progress:
+            // repeating that scan can consume the entire restore deadline.
+            if (command.RestoringRgb) signal.Set();
+            else Signal();
         }
 
         void CompleteProbe(View view, State state, int rev)
@@ -128,21 +181,17 @@ namespace LumaPair
             if (job==null) return;
             Func<bool> stale = () => stop || rev!=Volatile.Read(ref revision) || job.Cancelled();
             if (job.Command!=null) {
-                // A routine save or refresh must not kill a multi-channel
-                // transaction between SETs. Still reject stale work before
-                // launch, and always honor pause, topology and power events.
-                bool writingRgb=false;
-                Func<bool> invalid = () => stop || job.Cancelled() || !config.Enabled ||
-                    (!writingRgb && rev!=Volatile.Read(ref revision)) ||
-                    job.Generation!=Volatile.Read(ref urgent) || clock.ElapsedMilliseconds>=job.Deadline;
                 MonitorReply reply=null;
                 try {
-                    if (ProbeReport.Allowed(view,state,job.Id) && MonitorCommand.Enabled(view,job.Id) && !invalid()) {
-                        writingRgb=job.Command.TargetRgb!=null;
-                        reply=Transport.Control(job.Id,job.Command,invalid);
+                    if (ProbeReport.Allowed(view,state,job.Id) && MonitorCommand.Enabled(view,job.Id) &&
+                        (job.Output==null || MonitorCommand.RgbOutput(view,job.Output,job.Command.RestoringRgb)!=null)) {
+                        reply=job.Request.Execute(job.Command,
+                            ()=>stop || job.Cancelled() || !config.Enabled || controlTime()>=job.Deadline,
+                            ()=>rev!=Volatile.Read(ref revision),
+                            (invalid,started)=>runControl(job.Id,job.Command,invalid,job.Output,started));
                     }
                 } catch (Exception) { reply=null; }
-                if (!stop && !job.Cancelled()) job.ControlDone(invalid() ? null : reply);
+                if (!stop && !job.Cancelled()) job.ControlDone(reply);
                 return;
             }
             ProbeReport result = null;

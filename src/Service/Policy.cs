@@ -105,9 +105,10 @@ namespace LumaPair
                         if (key.Length > 64 || fields.Count >= 64) throw new InvalidDataException();
                         fields.Add(key,ReadValue(r));
                     }
-                    // A 1.3 agent can still be connected during an MSI update.
+                    // Older agents can reconnect while an MSI upgrade replaces the service.
                     if (!fields.ContainsKey("PowerRules")) fields.Add("PowerRules",new string[0]);
                     if (!fields.ContainsKey("Calibration")) fields.Add("Calibration",new string[0]);
+                    if (!fields.ContainsKey("SyncCandidates")) fields.Add("SyncCandidates",new string[0]);
                     foreach (string key in ProfileFile.AutomationFields) fields[key]=null;
                     // Timed resumes are applied in the tray process, the single writer of HKCU.
                     Profile = Prefs.Decode(key => fields[key], 0);

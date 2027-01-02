@@ -126,7 +126,7 @@ namespace LumaPair
             var rows = ui.Get<StackPanel>("MonitorRows");
             var offsets = Controls<ComboBox>(rows).ToArray();
             Expect(offsets.Length==2 && offsets.All(x=>x.IsEnabled), "manual offset controls for both displays");
-            offsets[1].SelectedItem = "+7";
+            offsets[1].SelectedItem = "7 %";
             Expect(c.Offset(displays[1].Id)==7 && c.Offset(displays[0].Id)==0, "offset only affects the chosen screen");
             var sync = Controls<CheckBox>(rows).First(x=>AutomationProperties.GetName(x).EndsWith(displays[1].Name));
             sync.IsChecked = false;
@@ -358,17 +358,277 @@ namespace LumaPair
             Expect(c.Source == external.Id,"missing explicit external does not select another panel");
             ui.Window.Close();
         }
+        static void DelayedLaptop(List<Panel> panels)
+        {
+            long start=System.Diagnostics.Stopwatch.GetTimestamp(),second=System.Diagnostics.Stopwatch.Frequency;
+            foreach (string mode in new[]{"ready","DDC","WMI","preset","source","opt out","pause","expired","desktop",
+                "slider","hotkey","tray","individual","second"}) {
+                var laptop=panels[0].Copy();
+                var desk=panels[1].Copy();
+                desk.Percent=mode=="DDC" || mode=="desktop" ? -1 : 34;
+                var v=new View { Level=-1,Panels=new List<Panel>{desk},Status="Синхронизация включена" };
+                var c=new Config { ShowIndicator=false };
+                c.Presets[1]=34;
+                var other=new Panel { Id=new string('F',64),Name="USB-C",Connection="DP",Percent=-1 };
+                if (mode=="second") v.Panels.Add(other);
+                var ui=new Interface(c,true,_=>{},_=>true,delegate {});
+                ui.Render(v,start);
+                if (desk.Usable) Expect(c.Source=="manual" && c.Manual==34,"immediate external slider "+mode);
+                if (mode=="preset") ui.QuickPreset(1);
+                if (mode=="hotkey") ui.QuickAdjust(1);
+                if (mode=="slider") ui.Get<Slider>("Level").Value=28;
+                if (mode=="tray") new Interface.QuickPanel(ui,delegate {}).Shared.Value=29;
+                if (mode=="individual") ui.SetIndividual(desk.Id,34);
+                if (mode=="second") ui.Render(v,start+second);
+                if (mode=="source") {
+                    ui.Get<ComboBox>("Source").SelectedIndex=2;
+                    ui.Get<ComboBox>("Source").SelectedIndex=1;
+                }
+                if (mode=="opt out") {
+                    var sync=Controls<CheckBox>(ui.Get<StackPanel>("MonitorRows")).First(b=>
+                        AutomationProperties.GetName(b).StartsWith(L.Text("Sync brightness —")));
+                    sync.IsChecked=false;
+                    sync.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+                }
+                if (mode=="pause") { ui.Toggle(); ui.Toggle(); }
+                if (mode=="WMI") laptop.Percent=-1;
+                if (mode=="desktop") desk.Percent=32;
+                else v.Panels.Add(laptop);
+                ui.Render(v,start+(mode=="expired" ? 20 : 4)*second);
+                if (mode=="ready" || mode=="DDC" || mode=="WMI" || mode=="second") {
+                    Expect(c.Source=="auto" && (mode=="ready" || c.SyncCandidates.Contains(
+                        mode=="DDC" ? desk.Id : mode=="second" ? other.Id : laptop.Id)),
+                        "initial discovery waits for the missing reading "+mode);
+                    desk.Percent=34;
+                    laptop.Percent=64;
+                    other.Percent=25;
+                    ui.Render(v,start+6*second);
+                    Expect(c.Linked.SetEquals(v.Panels.Select(p=>p.Id)) && c.SyncCandidates.Count==0 &&
+                        c.Resolve(v.Panels)==laptop.Id && !Rules.CanWrite(c,laptop,laptop.Id,34) &&
+                        Rules.CanWrite(c,desk,laptop.Id,64),"finish first laptop and DDC discovery "+mode);
+                } else {
+                    Expect(c.Source=="manual" && !c.Linked.Contains(laptop.Id) &&
+                        c.Linked.Contains(desk.Id)==(mode!="opt out") && !c.SyncCandidates.Any() &&
+                        (mode!="hotkey" || c.Manual==39) && (mode!="slider" || c.Manual==28) &&
+                        (mode!="tray" || c.Manual==29) && (mode!="individual" || c.Individual[desk.Id]==34) &&
+                        (mode!="preset" || c.Manual==c.Presets[1]) && (mode!="desktop" || c.Manual==32),
+                        "desktop fallback respects user choice and expiry "+mode);
+                }
+                ui.Window.Close();
+            }
+        }
+
+        static void ReconnectTests()
+        {
+            var source=new Panel { Id=new string('a',64), BuiltIn=true, Percent=31 };
+            var desk=new Panel { Id=new string('b',64), Percent=15 };
+            var v=new View { Panels=new List<Panel>{source,desk}, SourceId=source.Id };
+            var s=new State { Local=true, Display=1, Lid=1 };
+            var c=new Config { Source="auto" };
+            c.Learn(v.Panels);
+            var tracker=new ColorReconnect();
+            int attempts=0, epoch=0;
+            Action<long,bool> tick=(t,busy)=>tracker.Observe(c,v,s,t,epoch,busy,(laptop,target)=>{
+                Expect(target==desk && laptop==source,"only restore in laptop to external direction");
+                attempts++;
+            });
+            tick(0,false);
+            tick(1999,false);
+            tick(2300,true);
+            Expect(attempts==0,"wait for a stable display and idle hardware queue");
+            tick(2500,false);
+            desk.Primary=true;
+            tick(5500,false);
+            v.Error="scan";
+            v.Panels.Remove(desk);
+            tick(7000,false);
+            v.Error=null;
+            v.Panels.Add(desk);
+            tick(8000,false);
+            tick(11000,false);
+            Expect(attempts==1,"one start, no color writes on refresh, primary change or errors");
+            Action<long> reconnect=t=>{
+                v.Panels.Remove(desk);
+                tick(t,false);
+                v.Panels.Add(desk);
+                tick(t+500,false);
+            };
+            reconnect(12000);
+            tick(15000,false);
+            Expect(attempts==2,"second attempt only on observed return");
+            reconnect(16000);
+            epoch+=2;
+            tick(19000,false);
+            tick(22000,false);
+            Expect(attempts==2,"opening and closing the RGB editor invalidates queued work");
+            c.Linked.Remove(desk.Id);
+            reconnect(23000);
+            c.Linked.Add(desk.Id);
+            tick(26000,false);
+            Expect(attempts==2,"opt-out never arms an automatic color change");
+            c.Source="manual";
+            reconnect(27000);
+            tick(30000,false);
+            c.Source="auto";
+            s.Locked=true;
+            reconnect(31000);
+            s.Locked=false;
+            tick(34000,false);
+            Expect(attempts==2,"respect manual source and locked session");
+            reconnect(35000);
+            ++epoch;
+            tick(38000,false);
+            ++epoch;
+            tick(41000,false);
+            Expect(attempts==2,"an active editor owns the monitor");
+            v.BlockKeys=true;
+            v.SourceId=null;
+            reconnect(42000);
+            v.BlockKeys=false;
+            v.SourceId=source.Id;
+            desk.Percent=-1;
+            tick(46000,false);
+            desk.Percent=15;
+            tick(48000,false);
+            Expect(attempts==2,"delayed DDC still requires a stable interval");
+            tick(50100,false);
+            Expect(attempts==3,"a connecting display is not an opt-out");
+        }
+
+        static void DelayedProfileSave()
+        {
+            int calls=0,warnings=0,stored=0;
+            var profile=new Config { Manual=41 };
+            bool writable=false;
+            var timer=new DeferredSave(delegate {
+                ++calls;
+                if (!writable) throw new UnauthorizedAccessException();
+                stored=profile.Manual;
+            },()=>++warnings);
+            timer.Start();
+            timer.Flush();
+            Expect(timer.IsEnabled,"a pending retry still represents unsaved local edits");
+            writable=true;
+            timer.Flush(true);
+            Expect(calls==2 && stored==41 && warnings==0 && !timer.IsEnabled,
+                "exit retries a delayed profile write after access returns");
+            timer.Flush(true);
+            Expect(calls==2,"successful shutdown flush is not repeated");
+
+            int attempts=0,alerts=0;
+            var busy=new DeferredSave(delegate {
+                if (++attempts==1) throw new TimeoutException();
+            },()=>++alerts);
+            busy.Start();
+            busy.Flush();
+            busy.Flush(true);
+            Expect(attempts==2 && alerts==0 && !busy.IsEnabled,
+                "brief profile mutex contention must not discard the final write");
+
+            calls=0;
+            writable=false;
+            timer.Start();
+            timer.Flush();
+            writable=true;
+            timer.Flush();
+            timer.Flush(true);
+            Expect(calls==2 && warnings==0,"an automatic retry succeeds without an alert or extra shutdown write");
+
+            calls=0;
+            writable=false;
+            timer.Start();
+            timer.Flush();
+            timer.Flush();
+            for (int i=0;i<8;i++) timer.Flush();
+            Expect(calls==2 && warnings==1 && timer.IsEnabled,
+                "a persistent error stops the timer, preserves local edits and warns once");
+            writable=true;
+            profile.Manual=53;
+            timer.Flush(true);
+            Expect(calls==3 && stored==53 && warnings==1,"shutdown still saves the current profile after a failed retry");
+
+            calls=warnings=0;
+            writable=false;
+            timer.Start();
+            timer.Flush();
+            timer.Stop(); // successful import, or a conflicting transaction
+            Expect(!timer.IsEnabled,"import discards any pending save of the previous profile");
+            writable=true;
+            timer.Flush();
+            timer.Flush(true);
+            Expect(calls==1 && stored==53 && warnings==0,"a replacement profile cancels both queued and exit writes");
+
+            calls=0;
+            writable=false;
+            timer.Start();
+            timer.Flush();
+            profile.Manual=64;
+            timer.Start();
+            timer.Flush();
+            writable=true;
+            timer.Flush();
+            timer.Flush(true);
+            Expect(calls==3 && stored==64 && warnings==0,"a new edit starts its own retry with the latest settings");
+
+            foreach (var error in new Exception[]{new InvalidOperationException("conflict",new IOException()),
+                new AggregateException(new IOException(),new UnauthorizedAccessException())}) {
+                foreach (bool onRetry in new[]{false,true}) {
+                    calls=warnings=0;
+                    var failed=new DeferredSave(delegate {
+                        if (++calls==1 && onRetry) throw new IOException();
+                        throw error;
+                    },()=>++warnings);
+                    failed.Start();
+                    failed.Flush();
+                    failed.Flush();
+                    failed.Flush(true);
+                    Expect(calls==(onRetry ? 2 : 1) && warnings==1 && !failed.IsEnabled,
+                        "no retry after "+error.GetType().Name);
+                }
+            }
+
+            calls=warnings=0;
+            var denied=new DeferredSave(delegate { ++calls; throw new System.Security.SecurityException(); },()=>++warnings);
+            for (int i=0;i<3;i++) {
+                denied.Start();
+                denied.Flush();
+                denied.Flush();
+            }
+            denied.Flush(true);
+            denied.Flush(true);
+            Expect(calls==7 && warnings==1,"repeated edits and a failed exit cannot spam warnings or keep retrying");
+
+            calls=warnings=0;
+            var changed=new DeferredSave(delegate {
+                if (++calls<=2) throw new IOException();
+                throw new Prefs.WriteConflictException(null);
+            },()=>++warnings);
+            for (int i=0;i<3;i++) {
+                changed.Start();
+                changed.Flush();
+                changed.Flush();
+            }
+            Expect(calls==4 && warnings==2 && !changed.IsEnabled,
+                "report a restart requirement once even after warning about an earlier I/O failure");
+        }
+
         [STAThread]
         internal static int Main(string[] args)
         {
+            // Transport starts the executing assembly. In the test binary this
+            // is always a fixture, never the production hardware entry point.
+            if (args.Length>0 && args[0]=="--io") return ProcessTests.Child(args);
             try {
                 L.Select("ru");
+                DelayedProfileSave();
                 RuleTests.Run(Expect);
                 PolicyTests.Run(Expect);
                 LegacyUpgradeTests.Run(Expect);
                 ControllerTests.Run(Expect);
+                ReconnectTests();
                 AdaptiveTests.Run(Expect);
                 DisplaysTests.Run(Expect);
+                ProcessTests.Run(Expect);
                 ProbeTests.Run(Expect);
                 MonitorControlTests.Run(Expect);
                 RgbHardwareTests();
@@ -403,6 +663,7 @@ namespace LumaPair
                 CalibrationTests(args[0],view);
                 PowerSettings(args[0],view);
                 Desktop(args[0],decoded[1]);
+                DelayedLaptop(decoded);
                 ButtonLayout(decoded);
                 ModeShortcuts(decoded);
                 ShortcutChanges(decoded);

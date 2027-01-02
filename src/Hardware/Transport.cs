@@ -14,6 +14,8 @@ namespace LumaPair
     // Only our executable is started. Raw display names never enter command lines.
     internal static class Transport
     {
+        internal const int InventoryTimeoutMs = 8500;
+        internal const int ReadTimeoutMs = 3200;
         internal const string Timeout = "Монитор не ответил вовремя";
         internal const string Failure = "Не удалось связаться с монитором";
         internal const string UnconfirmedOff = "Монитор не подтвердил команду выключения";
@@ -166,24 +168,28 @@ namespace LumaPair
             return ProbeReport.Decode(Run("probe " + id, 5500, false, stale));
         }
 
-        internal static MonitorReply Control(string id, MonitorCommand command, Func<bool> stale)
+        internal static MonitorReply Control(string id, MonitorCommand command, Func<bool> stale, Panel output, Action started=null)
         {
-            if (command == null || !Config.ValidId(id) || stale()) return null;
+            if (command == null || !Config.ValidId(id) || (output!=null && output.Id!=id) || stale()) return null;
+            string arguments=command.Arguments(output==null ? null : output.DeviceName);
+            if (arguments==null) return null;
             // Leave room for guarded rollback of a partially applied triplet.
             // The engine's original deadline and urgent cancellation still apply.
-            int timeout = command.TargetRgb!=null ? 10500 : 8000;
-            var reply = MonitorReply.Decode(Run("monitor " + id + " " + command.Arguments(), timeout, false, stale));
+            int timeout = command.TargetRgb!=null || command.IsColorPreset ? 10500 : 8000;
+            var reply = MonitorReply.Decode(Run("monitor " + id + " " + arguments, timeout, false, stale,started));
             return !stale() && command.Accepts(reply) ? reply : null;
         }
 
-        static string Run(string arguments, int milliseconds, bool restore = false, Func<bool> stale = null)
+        static string Run(string arguments, int milliseconds, bool restore = false, Func<bool> stale = null, Action started=null)
         {
             if (Stopping && !restore) throw new OperationCanceledException();
             var info = new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--io " + arguments) {
                 UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true,
                 StandardOutputEncoding = Encoding.ASCII
             };
+            if (stale!=null && stale()) throw new OperationCanceledException();
             using (var p = Process.Start(info)) {
+                if (started!=null) started();
                 var read = p.StandardOutput.ReadToEndAsync();
                 var timer = Stopwatch.StartNew();
                 while (!p.WaitForExit(100)) {
@@ -307,15 +313,18 @@ namespace LumaPair
 
             internal List<Panel> Scan(Func<bool> stale)
             {
-                var panels = Decode(Ask("inventory", 8500, stale));
+                var panels = Decode(Ask("inventory", InventoryTimeoutMs, stale));
                 foreach (Panel panel in panels) {
                     if (panel.BuiltIn || !String.IsNullOrEmpty(panel.Error)) continue;
                     // Each display gets its own deadline. A hung DDC call kills
                     // only this child. Continue with a fresh one for the next ID.
                     try {
                         if (!Config.ValidId(panel.Id)) throw new InvalidDataException();
-                        var reply = Decode(Ask("inspect " + panel.Id, 3200, stale));
-                        if (reply.Count != 1 || reply[0].Id != panel.Id || reply[0].BuiltIn)
+                        var reply = Decode(Ask("inspect " + panel.Id, ReadTimeoutMs, stale));
+                        // A cable can move between inventory and this per-output
+                        // read while the display identity stays the same.
+                        if (reply.Count != 1 || reply[0].Id != panel.Id || reply[0].BuiltIn ||
+                            reply[0].DeviceName != panel.DeviceName)
                             throw new InvalidDataException();
                         panel.Percent = reply[0].Percent;
                         panel.Error = reply[0].Error;
@@ -338,7 +347,7 @@ namespace LumaPair
         internal static int Read(string kind, string id, Func<bool> stale)
         {
             if (!Config.ValidId(id) || (kind != "internal" && kind != "external" && kind != "state")) return -1;
-            try { return Int32.Parse(reader.Ask(kind + " " + id, 3200, stale), CultureInfo.InvariantCulture); }
+            try { return Int32.Parse(reader.Ask(kind + " " + id, ReadTimeoutMs, stale), CultureInfo.InvariantCulture); }
             catch (OperationCanceledException) { throw; }
             catch (Exception) { return -1; }
         }

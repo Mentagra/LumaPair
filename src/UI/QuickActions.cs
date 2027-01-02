@@ -14,6 +14,7 @@ namespace LumaPair
         internal static readonly int[] PauseMinutes = { 5, 15, 30, 60, 120 };
         readonly DispatcherTimer pauseTimer = new DispatcherTimer();
         readonly Func<bool,string> configureKeys;
+        internal Func<bool> KeysRegistered;
         bool keysRequested, editingKeys;
         string keyError = "";
         ShortcutSet displayedKeys;
@@ -97,8 +98,9 @@ namespace LumaPair
         {
             if (keyHint == null) return;
             bool requested = !editingKeys && CanRegisterKeys();
-            if (requested != keysRequested) {
-                // Avoid repeated registration attempts on each hardware refresh.
+            // A lost message window invalidates the whole group even if the
+            // user preference and screen availability have not changed.
+            if (requested != keysRequested || (requested && KeysRegistered!=null && !KeysRegistered())) {
                 keysRequested = requested;
                 keyError = configureKeys == null ? "" : configureKeys(requested);
                 if (requested && !String.IsNullOrEmpty(keyError)) {
@@ -173,7 +175,7 @@ namespace LumaPair
         {
             if (value == c.Source) return;
             ManualOverride();
-            c.Individual.Clear();
+            c.ClearIndividual();
             if (value == "manual") {
                 c.LastSource = c.Source;
                 int level = CurrentLevel();

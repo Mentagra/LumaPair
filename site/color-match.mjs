@@ -69,14 +69,18 @@ export function colorSection(t) {
 <div class="match-intro"><div class="kicker">${t.kicker}</div>
 <h2 id="match-title">${t.heading}</h2><p>${t.intro}</p></div>
 <div class="color-demo" role="group" aria-label="${t.demo}" aria-describedby="rgb-help">
-<div class="pair-top"><span>${t.demo}</span><div class="pair-switch">
+<div class="pair-top"><span>${t.demo}</span>${t.walk?`<button hidden type="button" class="demo-mode" data-manual="${t.manual}" data-camera="${t.camera}"></button>`:''}<div class="pair-switch">
 <button type="button" data-balance="${before}" aria-pressed="true">${t.before}</button>
 <button type="button" data-balance="130,129,126" aria-pressed="false">${t.preview}</button></div></div>
 <div class="pair-screens">${t.labels.map((label,i)=>`<div class="pair-display">
 <div class="pair-panel" aria-hidden="true"><i></i></div>
 <div class="pair-name"><b>${i+1}</b>${label}</div>
 <span class="pair-value">${i?before.join(' · '):'128 · 128 · 128'}</span></div>`).join('')}</div>
-<div class="pair-mix">${t.channels.map((label,i)=>`<label><span aria-hidden="true">${'RGB'[i]}</span>
+${t.walk?`<div class="walk" hidden>
+<div role="status" aria-atomic="true">${t.walk.map(([step,details,action,focus])=>`
+<div hidden data-action="${action}" data-focus="${focus}"><strong>${step}</strong><p>${details}</p></div>`).join('')}</div>
+<div class="walk-actions"><button type="button" data-next></button><button type="button" data-back>${t.revert}</button></div>
+</div>`:''}<div class="pair-mix">${t.channels.map((label,i)=>`<label><span aria-hidden="true">${'RGB'[i]}</span>
 <input id="rgb-${i}" aria-label="${label}" type="range" min="0" max="255" value="${before[i]}">
 <output for="rgb-${i}" aria-live="off">${before[i]}</output></label>`).join('')}</div>
 <p id="rgb-help">${t.help}</p></div>

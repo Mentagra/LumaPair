@@ -131,7 +131,7 @@ namespace LumaPair
         {
             Screen fresh;
             return Desktop().TryGetValue(screen.Panel.Id, out fresh) && fresh.Monitor == screen.Monitor &&
-                   fresh.Panel.Error.Length == 0;
+                   fresh.Panel.DeviceName == screen.Panel.DeviceName && fresh.Panel.Error.Length == 0;
         }
 
         // Each WMI provider is optional. A desktop may have no WMI brightness

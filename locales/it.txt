@@ -151,7 +151,7 @@ S150	Luminosità comune
 S151	Il cursore è disattivato durante la pausa. Fai clic su «Riprendi» per controllare gli schermi.
 S152	In «Sincr.» scegli gli schermi da regolare.
 S153	Fai clic sulla percentuale di uno schermo per vedere come viene calcolata la luminosità o regolare la calibrazione.
-S154	Con uno scarto pari a zero, gli schermi seguono la luminosità della fonte. Sposta il cursore per passare alla modalità manuale.
+S154	La calibrazione resta attiva anche se lo scarto è 0. Sposta il cursore per passare alla modalità manuale.
 S155	Versione
 S156	Scrivi all’autore con l’app di posta
 S157	Impossibile aprire l’app di posta. Copia l’indirizzo con il pulsante accanto.
@@ -406,19 +406,19 @@ S405	Contagocce
 S406	Profili ICC
 S407	Crea codice QR
 S408	Termina sessione
-S409	Usa solo reti Wi-Fi affidabili. La connessione HTTP locale non è crittografata. Vengono inviati solo sei valori RGB.
-S410	Apri il link del codice QR e fotografa insieme i due quadrati grigi. Fai clic su una cornice per tornare qui. La sessione dura 10 minuti.
+S409	Usa una rete Wi-Fi affidabile. La connessione HTTP locale non è crittografata. Le foto rimangono sul telefono. Il telefono invia valori RGB e identificativi della misurazione e del tentativo.
+S410	Scansiona il codice QR. Scatta una foto per ogni schermo in ordine numerico. La sessione dura 10 minuti.
 S411	Connessione locale assente. Controlla il Wi-Fi e avvia una nuova sessione.
 S412	Differenza di colore
 S413	Prima
 S414	Dopo
 S415	Controlla i valori RGB suggeriti su questo PC prima di avviare l’anteprima.
-S416	Anteprima di 45 secondi
-S417	Fotografa di nuovo gli stessi campioni adesso.
+S416	Prova per 90 secondi
+S417	Ora fotografa separatamente lo schermo di riferimento e quello da regolare.
 S418	Nessun miglioramento evidente. Ripristino delle impostazioni precedenti.
 S419	I colori sono più simili. Mantieni il risultato se ti soddisfa.
 S420	Con questo livello di precisione non servono correzioni.
-S421	Scatta un’altra foto. Controlla la luce e inquadra entrambe le cornici per intero.
+S421	Controlla l’illuminazione e scatta di nuovo le foto.
 S422	Preleva riferimento
 S423	Preleva campione
 S424	Sposta il puntatore sullo schermo selezionato. Campionamento tra
@@ -430,4 +430,91 @@ S429	I dati dei profili non bastano per applicare una correzione.
 S430	Le differenze RGB relative sono approssimative. Più sono basse, meglio è.
 S431	Nuovo confronto
 S432	Se la pagina scade, riavvia la sessione con il telefono.
-S433	Inquadra entrambe le cornici colorate in una sola foto. Il telefono ne individua automaticamente i centri.
+S433	Inquadra una sola cornice per foto, a pieno formato. Se possibile, blocca l’esposizione e il bilanciamento del bianco.
+S434	In attesa della connessione del telefono
+S435	Telefono connesso
+S436	In attesa che il telefono si riconnetta
+S437	Questo codice QR è scaduto. Creane uno nuovo.
+S438	Nuovo codice QR
+S439	Schermi da fotografare
+S440	Foto necessarie
+S441	Schermo successivo
+S442	Scatta le prime foto
+S443	Prova i nuovi colori
+S444	Scatta altre due foto
+S445	Scegli quali colori mantenere
+S446	I colori sono già molto simili
+S447	Nuovi colori salvati
+S448	Il tempo è scaduto prima che arrivassero entrambe le foto.
+S449	Il tempo è scaduto prima che salvassi le modifiche.
+S450	La seconda misurazione non ha mostrato miglioramenti evidenti.
+S451	Hai annullato l’anteprima.
+S452	Il monitor non ha applicato i nuovi colori.
+S453	Impossibile salvare le nuove impostazioni.
+S454	Impossibile verificare i nuovi colori.
+S455	Le misure sono troppo diverse per confermare il risultato.
+S456	I colori originali sono stati ripristinati.
+S457	Cambieranno solo i colori di questo schermo. Fai clic sul pulsante qui sotto, poi scatta due nuove foto. Se non salvi, verranno ripristinati i colori originali.
+S458	Tieni aperta la pagina sul telefono. Scatta una foto per ogni cornice nell’ordine indicato e invia le misurazioni.
+S459	Le foto rimangono sul telefono.
+S460	Non è stato salvato nulla.
+S461	Completa il confronto prima che termini la sessione.
+S462	Scegli «Nuovo confronto» per riprovare. Non serve un nuovo codice QR.
+S463	I colori erano più simili. La prossima volta fai clic su «Mantieni modifiche» prima che scada il tempo.
+S464	Fatto. Puoi chiudere questa finestra.
+S465	Tutto pronto? Tieni il telefono a portata di mano.
+S466	Opzioni della sessione
+S467	Prime misurazioni ricevute. I colori non sono ancora cambiati.
+S468	Questa modalità colore blocca i controlli RGB
+S469	Attiva colori personalizzati
+S470	Verifica modalità
+S471	Prima di scattare le foto, il monitor deve essere in modalità colore personalizzata. Il cambio di modalità può alterare i colori. La modalità resta attiva anche dopo la chiusura di LumaPair.
+S472	Il monitor non ha cambiato modalità. Seleziona la modalità colore personalizzata nel menu del monitor, poi fai clic su «Verifica modalità».
+S473	Ripristina modalità precedente
+S474	La modalità colore personalizzata è attiva. Scatta nuove foto.
+S475	Cambio della modalità colore in corso…
+S476	La modalità precedente non è stata ripristinata. Controlla il menu del monitor.
+S477	Cambiando modalità perderai le misurazioni attuali.
+S478	Allo scadere del timer di anteprima vengono ripristinati solo i valori RGB della modalità colore attuale.
+S479	Correzione colore in Windows · modalità del monitor invariata
+S480	La correzione colore in Windows non è disponibile. Controlla l’HDR o le altre impostazioni del colore e fai clic su «Aggiorna».
+S481	Preparazione del monitor per le foto…
+S482	Il monitor è pronto. Scansiona il codice QR.
+S483	Imposta a
+S484	Scegli la luminosità desiderata per questo schermo. Continuerà a seguire la fonte. L’elenco tiene conto della calibrazione e dei limiti attivi.
+S485	Usa luminosità calibrata
+S486	Dopo la regolazione manuale
+S487	Se Windows reimposta i colori, scegli «Bilanciamento salvato» per riapplicare la correzione.
+S488	Scansiona un nuovo codice QR prima di avviare l’anteprima. Le misurazioni verranno mantenute.
+S489	Scansiona il codice QR per continuare con queste misurazioni.
+S490	Fotografa di nuovo lo schermo
+S491	L’anteprima continua. Segui le istruzioni sul telefono. Il conto alla rovescia non è ripartito.
+S492	Uniforma la luminosità
+S493	Stima in base ai dati degli schermi
+S494	Confronta le barre bianche e grigie. Regola questo schermo finché le barre grigio chiaro non appaiono uguali.
+S495	Non ci sono dati affidabili sugli schermi. Parti dalla luminosità attuale e confronta le barre a occhio.
+S496	Luminosità massima nominale con schermo interamente bianco
+S497	Prova per 90 secondi
+S498	La nuova curva sostituisce la regolazione manuale di questo schermo. Annulla per ripristinare le impostazioni precedenti.
+S499	Le impostazioni di luminosità sono cambiate. Chiudi questa finestra e riprova.
+S500	Il monitor è vicino al limite. Per uniformare meglio la luminosità, riduci quella della fonte.
+S501	Scegli uno schermo come fonte di luminosità e attiva la sincronizzazione per questo monitor.
+S502	Il monitor non ha ancora confermato questo livello di luminosità.
+S503	Mantieni questa luminosità
+S504	Livelli confermati
+S505	Salva questo punto
+S506	Uniforma la luminosità delle barre grigio chiaro e salva questo livello. Ripeti a luminosità bassa, media e alta usando i soliti tasti per regolarla.
+S507	Il salvataggio sostituisce la curva precedente e rimuove la regolazione manuale di questo schermo.
+S508	La curva manterrà gli altri livelli confermati.
+S509	Questo livello è incompatibile con un altro livello confermato. Controlla la fonte e la luminosità oppure ricomincia.
+S510	Ricomincia
+S511	Regola la luminosità della fonte, poi riapri «Uniforma la luminosità» per aggiungere un altro punto.
+S512	Lo schermo di riferimento è cambiato. Il salvataggio avvierà una nuova calibrazione.
+S513	È attivo un limite di luminosità. Rimuovilo prima di salvare questo punto.
+S514	Prossimo livello consigliato per la fonte
+S515	Usa il livello attuale
+S516	Se modifichi questi cinque livelli, al salvataggio sostituiranno tutti i punti confermati.
+S517	Il monitor non ha confermato il livello richiesto. Prova un valore vicino.
+S518	Questa calibrazione è relativa a un altro schermo di riferimento. Non si applica alla fonte attuale.
+S519	I colori sono diversi, ma questo schermo non consente di applicare la correzione RGB suggerita.
+S520	Il profilo è cambiato. Le modifiche non sono state salvate. Esci da LumaPair dall’area di notifica e riaprilo.

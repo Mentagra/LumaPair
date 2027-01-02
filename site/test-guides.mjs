@@ -22,6 +22,10 @@ for (const lang of ['en','ru']) {
     const url = root + prefix + path
     assert.equal(page.match(/<h1>.*?<\/h1>/g)?.length, 1, url)
     assert(page.includes(`<html lang="${lang}"`))
+    assert(page.includes(`href="https://github.com/Mentagra/LumaPair/releases/tag/${tag}"><b>${tag}</b>`))
+    assert(page.includes(`href="https://github.com/Mentagra/LumaPair/blob/${tag}/docs/guide.${lang}.md"`))
+    assert(!page.includes(`href="../${guide.slug}/"`),'A guide links to itself in related guides')
+    if (tag==='v2.0.0') assert.doesNotMatch(page,/seven seconds|семь секунд|v1\.6\.0|45 (?:seconds|секунд)|gitlab\.|-rc\./i)
     assert(page.includes(`rel="canonical" href="${url}"`))
     assert(page.includes(`hreflang="x-default" href="${root + path}"`))
     assert(!page.includes('undefined') && !page.includes('[object Object]'))
@@ -40,7 +44,13 @@ for (const lang of ['en','ru']) {
       assert(svg.includes('#ff1060') && svg.includes('#00f5d0') && svg.includes('#808080'))
       assert(page.includes(svg.match(/width="\d+" height="\d+"/)[0]))
       assert(page.includes('href="../../#color-match"'))
-      for (const term of ['ICC','HTTP','RGB','HEX','QR','45','20']) assert(page.includes(term),term)
+      const modern = Number(tag.slice(1).split('.')[0]) >= 2
+      assert.equal(guide.illustration,modern?'media/color-steps.svg':'media/color-match.svg')
+      for (const term of ['ICC','HTTP','RGB','HEX','QR',modern?'90':'45','20']) assert(page.includes(term),term)
+      if (modern) {
+        assert.doesNotMatch(page,/45 (?:seconds|секунд)|gitlab\.|-rc\./i)
+        assert(page.includes(prefix?'Одна рамка на каждый снимок':'Take one photo per numbered frame'))
+      }
     } else {
       const png = readFileSync(join(out,prefix,'images',guide.image+'.png'))
       assert.deepEqual(png,readFileSync(new URL(`../docs/images/${prefix?'':'en/'}${guide.image}.png`,import.meta.url)))

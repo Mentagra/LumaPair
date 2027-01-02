@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
@@ -49,6 +50,9 @@ namespace LumaPair
         internal HashSet<string> Linked = new HashSet<string>();
         internal HashSet<string> Blackout = new HashSet<string>();
         internal HashSet<string> Known = new HashSet<string>();
+        // Only new screens waiting for a first valid reading. Known screens
+        // outside this set may have been deliberately disconnected from sync.
+        internal HashSet<string> SyncCandidates = new HashSet<string>();
         // Old profiles stored no device type. Wait for discovery before selecting external panels.
         internal HashSet<string> LidCandidates = new HashSet<string>();
 
@@ -63,6 +67,9 @@ namespace LumaPair
         // Temporary absolute targets, never persisted as calibration offsets.
         internal Dictionary<string,int> Individual = new Dictionary<string,int>();
         internal string BeforeIndividual;
+        // The tray may hold other displays steady during an individual edit.
+        // Keep those holds separate from levels explicitly chosen by the user.
+        List<string> heldLevels = new List<string>();
 
         internal Config Copy()
         {
@@ -73,13 +80,15 @@ namespace LumaPair
             c.Linked = new HashSet<string>(Linked);
             c.Blackout = new HashSet<string>(Blackout);
             c.Known = new HashSet<string>(Known);
+            c.SyncCandidates = new HashSet<string>(SyncCandidates);
             c.LidCandidates = new HashSet<string>(LidCandidates);
             c.Presets = (int[])Presets.Clone();
             c.powerRules = new Dictionary<string,PowerRule>(powerRules);
             c.offsets = new Dictionary<string,int>(offsets);
             c.aliases = new Dictionary<string,string>(aliases);
-            c.curves = new Dictionary<string,int[]>(curves);
+            c.curves = new Dictionary<string,Curve>(curves);
             c.Individual = new Dictionary<string,int>(Individual);
+            c.heldLevels = new List<string>(heldLevels);
             return c;
         }
 
@@ -144,27 +153,58 @@ namespace LumaPair
             return id != null && offsets.TryGetValue(id, out value) ? value : 0;
         }
 
+        internal void SetIndividualLevel(string id, int level, bool hold=false)
+        {
+            if (!hold) heldLevels.Remove(id);
+            else if (!Individual.ContainsKey(id)) heldLevels.Add(id);
+            Individual[id]=level;
+        }
+
+        internal bool IsImplicitHold(string id)
+        {
+            return Source=="manual" && heldLevels.Contains(id);
+        }
+
+        internal void ClearIndividual()
+        {
+            Individual.Clear();
+            heldLevels.Clear();
+            BeforeIndividual=null;
+        }
+
+        internal void RemoveIndividual(string id)
+        {
+            if (!Individual.Remove(id)) return;
+            heldLevels.Remove(id);
+            if (Individual.Keys.Any(key=>!heldLevels.Contains(key))) return;
+            // Ending the last temporary edit resumes the original source. An
+            // explicit shared slider change clears the session without resuming.
+            if (Source=="manual" && BeforeIndividual!=null) Source=BeforeIndividual;
+            ClearIndividual();
+        }
+
+        internal const int MaxOffset=50;
         internal void SetOffset(string id, int offset)
         {
             if (!ValidId(id)) return;
-            Individual.Remove(id);
+            RemoveIndividual(id);
             if (offset == 0) offsets.Remove(id);
-            else offsets[id] = Math.Max(-50, Math.Min(50, offset));
+            else offsets[id] = Math.Max(-MaxOffset, Math.Min(MaxOffset, offset));
         }
 
         internal IEnumerable<KeyValuePair<string,int>> Offsets { get { return offsets; } }
 
-        internal int Requested(string id, int level)
+        internal int Requested(string id,int level,string sourceId=null)
         {
             int local;
             if (Source == "manual" && id != null && Individual.TryGetValue(id, out local))
                 return ClampLevel(id,local);
-            return SharedTarget(id,level);
+            return SharedTarget(id,level,sourceId);
         }
 
-        internal int SharedTarget(string id,int level)
+        internal int SharedTarget(string id,int level,string sourceId=null)
         {
-            return ClampLevel(id,Calibrated(id,level)+Offset(id));
+            return ClampLevel(id,Calibrated(id,level,sourceId)+Offset(id));
         }
 
         internal string Alias(string id)
@@ -195,21 +235,54 @@ namespace LumaPair
 
         internal IEnumerable<KeyValuePair<string,string>> Aliases { get { return aliases; } }
 
+        internal bool FollowsLaptop(IEnumerable<Panel> panels)
+        {
+            return ActiveWorkspace == null && (Source == "auto" ||
+                (ValidId(Source) && panels.Any(p => p.BuiltIn && p.Id == Source)));
+        }
+
         internal bool Learn(IEnumerable<Panel> panels)
         {
             bool modified = false;
             bool firstSetup = Known.Count == 0 && Source == "auto" && Enabled;
+            bool follow = FollowsLaptop(panels);
+            // A pinned source can be missing from an early inventory. Defer
+            // enrollment until its ID is confirmed to be a built-in display.
+            bool missingSource = ValidId(Source) && !panels.Any(p => p.Id == Source);
+            string source = follow ? Resolve(panels) : null;
+            bool ready = ValidId(source) && panels.Any(p => p.Id == source && p.BuiltIn && p.Usable);
             foreach (Panel p in panels) {
                 if (!ValidId(p.Id)) continue;
                 bool discovered = Known.Add(p.Id);
                 bool migrate = LidCandidates.Remove(p.Id);
-                if (!discovered && !migrate) continue;
-                modified = true;
-                if (Lid && !p.BuiltIn) Blackout.Add(p.Id);
-                if (!discovered) continue;
-                // A fresh profile includes the initial set of screens. The source
-                // itself is always excluded from writes until the user moves the slider.
-                if (ActiveWorkspace==null && p.Usable && (firstSetup || (!Enabled && !p.BuiltIn))) Linked.Add(p.Id);
+                if (discovered || migrate) {
+                    modified = true;
+                    if (Lid && !p.BuiltIn) Blackout.Add(p.Id);
+                }
+                if (ActiveWorkspace != null || (!discovered && !SyncCandidates.Contains(p.Id))) continue;
+                // A paused inventory may preselect a new receiver only when
+                // following the laptop, just like a normal hot-plug.
+                if (discovered && p.Usable && (firstSetup || (!Enabled && follow && !p.BuiltIn))) Linked.Add(p.Id);
+                // WMI may become available after the first inventory. Remember
+                // only this initial automatic selection so manual mode and the
+                // laptop keys can later control the same pair. Never infer it
+                // from Known alone: an unchecked laptop is a valid preference.
+                if (p.BuiltIn && Source=="auto" && !Linked.Contains(p.Id) &&
+                    (firstSetup || SyncCandidates.Contains(p.Id))) {
+                    if (!Enabled || !ready || source!=p.Id) {
+                        modified |= SyncCandidates.Add(p.Id);
+                        continue;
+                    }
+                    modified |= Linked.Add(p.Id);
+                }
+                if ((follow || missingSource) && !p.BuiltIn && !Linked.Contains(p.Id)) {
+                    if (!ready || !p.Usable) {
+                        modified |= SyncCandidates.Add(p.Id);
+                        continue;
+                    }
+                    modified |= Linked.Add(p.Id);
+                }
+                modified |= SyncCandidates.Remove(p.Id);
             }
             return modified;
         }
@@ -320,7 +393,7 @@ namespace LumaPair
             }
             foreach (string entry in get("Offsets") as string[] ?? new string[0]) {
                 if (entry == null || entry.Length < 66 || entry.Length > 68 || entry[64] != '=') continue;
-                int value = Number(entry.Substring(65), 0, -50, 50);
+                int value = Number(entry.Substring(65), 0, -Config.MaxOffset, Config.MaxOffset);
                 if (value != 0) c.SetOffset(entry.Substring(0, 64), value);
             }
             foreach (string entry in get("Aliases") as string[] ?? new string[0]) {
@@ -330,9 +403,17 @@ namespace LumaPair
             return c;
         }
 
-        internal static void Encode(Config c, Action<string,object> put)
+        static string[] WriteOffsets(Config c)
+        {
+            return c.Offsets.Select(pair=>pair.Key+"="+pair.Value.ToString(CultureInfo.InvariantCulture)).ToArray();
+        }
+
+        internal static void Encode(Config c, Action<string,object> put,Action<string[],string[]> prepare=null)
         {
             c = c.BaseProfile();
+            var curves=c.WriteCalibration();
+            var offsets=WriteOffsets(c);
+            if (prepare!=null) prepare(curves,offsets);
             foreach (FieldInfo f in Fields) {
                 object value = f.GetValue(c);
                 if (value is bool) put(f.Name, (bool)value ? 1 : 0);
@@ -341,7 +422,7 @@ namespace LumaPair
             }
             put("Language", L.Setting(c.Language));
             put("Shortcuts", c.Shortcuts.Encode());
-            put("Calibration", c.WriteCalibration());
+            put("Calibration", curves);
             put("Programs", c.WritePrograms());
             put("Ranges", c.WriteRanges());
             put("Workspaces", c.WriteWorkspaces());
@@ -354,14 +435,202 @@ namespace LumaPair
             put("Presets", presets.Select((n,i) => Number(n, Defaults.Presets[i], 0, 100)
                 .ToString(CultureInfo.InvariantCulture)).ToArray());
             put("PowerRules", c.PowerRules());
-            put("Offsets", c.Offsets.Select(pair => pair.Key + "=" + pair.Value.ToString(CultureInfo.InvariantCulture)).ToArray());
+            put("Offsets", offsets);
             put("Aliases", c.Aliases.Select(pair => pair.Key + "=" + pair.Value).ToArray());
+        }
+
+        // A measured curve and its adjustment are separate REG_MULTI_SZ values.
+        // Keep only their before-images and fingerprints of the intended writes.
+        // These digests detect corruption, not a malicious writer to this HKCU.
+        static class CalibrationJournal
+        {
+            internal const string Key="CalibrationPendingV1";
+
+            static bool Fits(object value,int width)
+            {
+                var rows=value as string[];
+                return value==null || (rows!=null && rows.Length<=512 &&
+                    rows.All(x=>!String.IsNullOrEmpty(x) && x.Length<=width && x.IndexOf('\0')<0));
+            }
+
+            static string Digest(IEnumerable<string> rows)
+            {
+                using (var hash=SHA256.Create())
+                    return Convert.ToBase64String(hash.ComputeHash(Encoding.Unicode.GetBytes(String.Join("\0",rows))));
+            }
+
+            internal static string[] Create(object oldCurves,object oldOffsets,string[] curves,string[] offsets)
+            {
+                // Unsupported input is still repairable by the regular profile
+                // encoder. Never copy unbounded or mistyped rows into a journal.
+                if (!Fits(oldCurves,290) || !Fits(oldOffsets,68)) return null;
+                if (!Fits(curves,290) || !Fits(offsets,68)) throw new System.IO.InvalidDataException();
+                var before=oldCurves as string[];
+                var adjustments=oldOffsets as string[];
+                var rows=new List<string> {
+                    (before==null ? -1 : before.Length).ToString(CultureInfo.InvariantCulture),
+                    (adjustments==null ? -1 : adjustments.Length).ToString(CultureInfo.InvariantCulture),
+                    Digest(curves),Digest(offsets)
+                };
+                if (before!=null) rows.AddRange(before);
+                if (adjustments!=null) rows.AddRange(adjustments);
+                rows.Add(Digest(rows));
+                return rows.ToArray();
+            }
+
+            internal static Change Recover(object marker,object curves,object offsets)
+            {
+                var rows=marker as string[];
+                if (rows==null || rows.Length<5 || rows.Length>1029 ||
+                    rows.Any(x=>String.IsNullOrEmpty(x) || x.Length>290 || x.IndexOf('\0')>=0) ||
+                    !Fits(curves,290) || !Fits(offsets,68)) return null;
+                int n=Number(rows[0],-2,-1,512),m=Number(rows[1],-2,-1,512);
+                if (n< -1 || m< -1 || rows.Length!=5+Math.Max(0,n)+Math.Max(0,m) ||
+                    rows.Last()!=Digest(rows.Take(rows.Length-1))) return null;
+                var prior=n<0 ? null : rows.Skip(4).Take(n).ToArray();
+                var adjustments=m<0 ? null : rows.Skip(4+Math.Max(0,n)).Take(m).ToArray();
+                bool oldCurves=Change.Exact(curves,prior),oldOffsets=Change.Exact(offsets,adjustments);
+                // Both old, both committed, or an unrelated edit: use the live pair.
+                if (oldCurves==oldOffsets || !Fits(adjustments,68)) return null;
+                var written=(oldCurves ? offsets : curves) as string[];
+                if (written==null || Digest(written)!=rows[oldCurves ? 3 : 2]) return null;
+                var original=Decode(k=>k=="Calibration" ? prior : k=="Offsets" ? adjustments : null);
+                if ((prior!=null && !prior.SequenceEqual(original.WriteCalibration())) ||
+                    (adjustments!=null && !adjustments.SequenceEqual(WriteOffsets(original)))) return null;
+                var previous=oldCurves ? adjustments : prior;
+                return new Change { Name=oldCurves ? "Offsets" : "Calibration", Written=written.Clone(),
+                    Prior=previous,Kind=previous==null ? RegistryValueKind.Unknown : RegistryValueKind.MultiString };
+            }
+        }
+
+        internal sealed class Session
+        {
+            internal bool Conflicted { get; private set; }
+            bool saving;
+            Dictionary<string,object> snapshot;
+            readonly List<Change> pending=new List<Change>();
+
+            static object Stamp(string name,object value,Func<string,RegistryValueKind> kind)
+            {
+                if (value is Array) return ((Array)value).Clone();
+                if (value is string && kind!=null) {
+                    var type=kind(name);
+                    if (type!=RegistryValueKind.String) return Tuple.Create(type,(string)value);
+                }
+                return value;
+            }
+
+            internal Config Load(Func<string,object> get,Func<string,RegistryValueKind> kind=null)
+            {
+                // Only profile values participate. The engine can independently
+                // update pending power restores in the same registry key.
+                const string key=CalibrationJournal.Key;
+                var seen=new Dictionary<string,object>();
+                foreach (string field in new[]{key,"Calibration","Offsets"})
+                    seen[field]=Stamp(field,get(field),kind);
+                pending.Clear();
+                var repair=CalibrationJournal.Recover(seen[key],seen["Calibration"],seen["Offsets"]);
+                if (repair!=null) {
+                    // Load is read-only. Reuse the normal conditional undo on
+                    // the next save, after checking the whole profile again.
+                    seen[repair.Name]=repair.Prior;
+                    pending.Add(repair);
+                }
+                var result=Decode(name=>{
+                    if (name=="Calibration" || name=="Offsets") return seen[name];
+                    object value=get(name);
+                    seen[name]=Stamp(name,value,kind);
+                    return value;
+                });
+                snapshot=seen;
+                Conflicted=false;
+                return result;
+            }
+
+            internal void Save(Config c,Func<string,object> get,Action<string,object> put,
+                Action<string,object,RegistryValueKind> restore=null,Action publish=null,
+                Func<string,RegistryValueKind> kind=null)
+            {
+                if (snapshot==null) throw new WriteConflictException(null);
+                // The Windows mutex is recursive. A nested dispatcher tick
+                // during publication must wait for the committed snapshot.
+                if (saving) throw new TimeoutException();
+                saving=true;
+                try {
+                    // Validate all fields before any write, even before retrying
+                    // an undo. Never adopt another session's changes on error.
+                    foreach (var field in snapshot) {
+                        object live=Stamp(field.Key,get(field.Key),kind);
+                        if (!Change.Exact(live,field.Value) &&
+                            !pending.Any(p=>p.Name==field.Key && Change.Exact(live,p.Written)))
+                            throw new WriteConflictException(null);
+                    }
+                    const string key=CalibrationJournal.Key;
+                    var next=new Dictionary<string,object>(snapshot);
+                    Action<string[]> mark=value=>{
+                        if (!Change.Exact(Stamp(key,get(key),kind),snapshot[key])) throw new WriteConflictException(null);
+                        var stamp=Stamp(key,value,null);
+                        try {
+                            if (value==null && restore!=null) restore(key,null,RegistryValueKind.Unknown);
+                            else put(key,value);
+                        } catch {
+                            // A failed call can already have changed the value.
+                            if (Change.Exact(get(key),stamp)) snapshot[key]=stamp;
+                            throw;
+                        }
+                        snapshot[key]=stamp;
+                    };
+                    SaveChanges(c,get,(name,value)=>{
+                        next[name]=Stamp(name,value,null);
+                        put(name,value);
+                    },restore,publish,kind,pending,(curves,offsets)=>{
+                        object before=snapshot["Calibration"],adjustments=snapshot["Offsets"];
+                        bool curveChange=!SameValue("Calibration",before,curves);
+                        bool offsetChange=!SameValue("Offsets",adjustments,offsets);
+                        if (!curveChange && !offsetChange) return;
+                        var journal=curveChange && offsetChange && (before!=null || curves.Length!=0) &&
+                            (adjustments!=null || offsets.Length!=0) ?
+                            CalibrationJournal.Create(before,adjustments,curves,offsets) : null;
+                        if (journal!=null) mark(journal);
+                        // Retire a stale marker before a single edit, even if
+                        // deleting the value was denied at the previous commit.
+                        else if (snapshot[key]!=null) mark(new string[0]);
+                    });
+                    // Publication has succeeded. A stale record for a complete
+                    // pair is harmless and cleanup cannot undo publication.
+                    if (snapshot[key]!=null) {
+                        try { mark(null); }
+                        catch (Exception) { }
+                    }
+                    next[key]=snapshot[key];
+                    snapshot=next;
+                } catch (WriteConflictException) {
+                    Conflicted=true;
+                    snapshot=null;
+                    throw;
+                } finally { saving=false; }
+            }
+        }
+
+        static readonly Session profile=new Session();
+        internal static string SaveFailure(string fallback)
+        {
+            return profile.Conflicted ? L.Text("The profile changed. Your edits were not saved. Quit LumaPair from the tray and reopen it.") : fallback;
+        }
+        static void WithProfileLock(Action operation)
+        {
+            UserStoreLock.Run("Profile",delegate { operation(); return true; });
         }
 
         internal static Config Load()
         {
-            using (var k = Registry.CurrentUser.OpenSubKey(AppKey))
-                return k == null ? new Config() : Decode(k.GetValue);
+            Config result=null;
+            WithProfileLock(delegate {
+                using (var k = Registry.CurrentUser.OpenSubKey(AppKey))
+                    result=k==null ? profile.Load(name=>null) :
+                        profile.Load(name=>k.GetValue(name,null,RegistryValueOptions.DoNotExpandEnvironmentNames),k.GetValueKind);
+            });
+            return result;
         }
 
         static bool SameValue(string name, object stored, object value)
@@ -378,21 +647,108 @@ namespace LumaPair
                 new HashSet<string>(next,StringComparer.Ordinal).SetEquals(prior);
         }
 
-        internal static void SaveChanges(Config c, Func<string,object> get, Action<string,object> put)
+        internal sealed class WriteConflictException : InvalidOperationException
         {
-            // Compare against storage on each save. This also repairs deleted
-            // values and lets a failed import roll back any completed writes.
-            Encode(c, (name,value) => {
-                if (!SameValue(name,get(name),value)) put(name,value);
-            });
+            internal WriteConflictException(Exception failure)
+                : base("The stored profile changed. Restart LumaPair to reload it.",failure) { }
+        }
+
+        // Keep values, never open registry handles, across a failed calibration
+        // and the next explicit attempt in the same editor.
+        internal sealed class Change
+        {
+            internal string Name;
+            internal object Prior, Written;
+            internal RegistryValueKind Kind;
+
+            internal static bool Exact(object live,object expected)
+            {
+                if (expected is byte[]) return live is byte[] && ((byte[])expected).SequenceEqual((byte[])live);
+                var entries=expected as string[];
+                return entries==null ? Object.Equals(live,expected) :
+                    live is string[] && entries.SequenceEqual((string[])live);
+            }
+
+            internal bool Undo(Func<string,object> get,Func<string,RegistryValueKind> kind,
+                Action<string,object,RegistryValueKind> restore)
+            {
+                object live=get(Name);
+                if (Exact(live,Prior)) return true;
+                // Enumeration order and type matter here. REG_EXPAND_SZ
+                // and REG_SZ both read back as strings.
+                if (!Exact(live,Written) || (Written is string && kind!=null && kind(Name)!=RegistryValueKind.String))
+                    return false;
+                restore(Name,Prior,Kind);
+                return true;
+            }
+        }
+
+        static void RollBack(Exception original,IEnumerable<Change> undo,Func<string,object> get,
+            Func<string,RegistryValueKind> kind,Action<string,object,RegistryValueKind> restore,List<Change> pending)
+        {
+            var failures=new List<Exception>();
+            bool conflict=false;
+            foreach (var change in undo) {
+                try { if (!change.Undo(get,kind,restore)) conflict=true; }
+                catch (Exception first) {
+                    try { if (!change.Undo(get,kind,restore)) conflict=true; }
+                    catch (Exception second) {
+                        failures.Add(first); failures.Add(second);
+                        if (pending!=null) pending.Add(change);
+                    }
+                }
+            }
+            if (failures.Count!=0 && original!=null) failures.Insert(0,original);
+            if (conflict) throw new WriteConflictException(failures.Count!=0 ? new AggregateException(failures) : original);
+            if (failures.Count!=0) throw new AggregateException(failures);
+        }
+
+        internal static void SaveChanges(Config c, Func<string,object> get, Action<string,object> put,
+            Action<string,object,RegistryValueKind> restore=null,Action publish=null,
+            Func<string,RegistryValueKind> kind=null,List<Change> pending=null,Action<string[],string[]> prepare=null)
+        {
+            if (restore==null) restore=(name,value,type)=>put(name,value);
+            if (pending!=null && pending.Count!=0) {
+                var retry=pending.ToArray();
+                pending.Clear();
+                RollBack(null,retry,get,kind,restore,pending);
+            }
+            // Ordinary delayed saves also span multiple values. Capture each
+            // original before calling put: a failure can follow a completed write.
+            var undo=new Stack<Change>();
+            try {
+                Encode(c, (name,value) => {
+                    object prior=get(name);
+                    if (SameValue(name,prior,value)) return;
+                    var entries=value as string[];
+                    undo.Push(new Change { Name=name, Prior=prior, Written=entries==null ? value : entries.Clone(),
+                        Kind=prior==null || kind==null ? RegistryValueKind.Unknown : kind(name) });
+                    put(name,value);
+                },prepare);
+                if (publish!=null) publish();
+            } catch (Exception failure) {
+                RollBack(failure,undo,get,kind,restore,pending);
+                throw;
+            }
         }
 
         internal static void Save(Config c)
         {
-            using (var k = Registry.CurrentUser.CreateSubKey(AppKey))
-                SaveChanges(c, name => k.GetValue(name,null,RegistryValueOptions.DoNotExpandEnvironmentNames),
-                    (name, value) => k.SetValue(name, value,
-                    value is long ? RegistryValueKind.QWord : RegistryValueKind.Unknown));
+            SaveAndPublish(c,null);
+        }
+
+        internal static void SaveAndPublish(Config c,Action publish)
+        {
+            WithProfileLock(delegate {
+                using (var k = Registry.CurrentUser.CreateSubKey(AppKey))
+                    profile.Save(c,name=>k.GetValue(name,null,RegistryValueOptions.DoNotExpandEnvironmentNames),
+                        (name,value)=>k.SetValue(name,value,
+                            value is long ? RegistryValueKind.QWord : RegistryValueKind.Unknown),
+                        (name,prior,type)=>{
+                            if (prior==null) k.DeleteValue(name,false);
+                            else k.SetValue(name,prior,type);
+                        },publish,k.GetValueKind);
+            });
         }
 
         internal static HashSet<string> Pending()
@@ -471,11 +827,11 @@ namespace LumaPair
         {
             return Target(c,s,source,id,Sleeping(c,s));
         }
-        internal static int Target(Config c, State s, int source, string id, bool dark)
+        internal static int Target(Config c, State s, int source, string id, bool dark,string sourceId=null)
         {
             if (source < 0 || source > 100 || !Working(c, s) || s.Locked || s.Lid == 0 ||
                 s.Display == 0 || s.Display == 2 || dark) return -1;
-            source = c.Requested(id, source);
+            source = c.Requested(id,source,sourceId);
             return Math.Min(source, s.Decision == null ? Cap(c,s) : s.Decision.Cap);
         }
         internal static int Cap(Config c, State s)
@@ -502,6 +858,7 @@ namespace LumaPair
         internal static bool CanWrite(Config c, Panel p, string sourceId, int target)
         {
             return target >= 0 && target <= 100 && p.Usable && Config.ValidId(p.Id) && p.Id != sourceId &&
+                !(c.Source == "auto" && p.BuiltIn) &&
                 c.Linked.Contains(p.Id) && p.Percent != target;
         }
         internal static bool CanBlank(Config c, Panel p)

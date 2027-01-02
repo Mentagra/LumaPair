@@ -63,6 +63,27 @@ namespace LumaPair
             ui.WheelOnDisplay("DISPLAY2",1);
             ui.ReturnToSource();
             Expect(c.Source=="auto" && c.Individual.Count==0,"source restores sync");
+            c.Range(right.Id,54,64);
+            int beforeLimit=saved;
+            ui.WheelOnDisplay("DISPLAY2",1);
+            Expect(c.Source=="auto" && !c.Individual.Any() && saved==beforeLimit,
+                "a wheel step at the display ceiling keeps the laptop in control");
+            ui.WheelOnDisplay("DISPLAY2",-4);
+            Expect(c.Individual[right.Id]==54,"pointer level follows the display floor");
+            ui.WheelOnDisplay("DISPLAY2",4);
+            Expect(c.Individual[right.Id]==64,"pointer level follows the display ceiling");
+            ui.ReturnToSource();
+            c.Range(right.Id,0,100);
+            c.SetProgram("test.exe",64);
+            v.Automatic=true;
+            ui.WheelOnDisplay("DISPLAY2",-1);
+            ui.WheelOnDisplay("DISPLAY2",-1);
+            Expect(!c.FollowRules && c.Individual[right.Id]==54,
+                "successive steps after leaving a rule use the temporary level before the next engine view");
+            v.Automatic=false;
+            c.RemoveProgram("test.exe");
+            c.FollowRules=true;
+            ui.ReturnToSource();
             c.Linked.Remove(right.Id);
             ui.WheelOnDisplay("DISPLAY2",1);
             Expect(c.Source=="auto" && !c.Individual.Any(),"ignore unlinked device");

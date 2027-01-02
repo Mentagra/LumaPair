@@ -151,7 +151,7 @@ S150	Brillo común
 S151	El deslizador está desactivado durante la pausa. Pulsa «Reanudar» para volver a controlar las pantallas.
 S152	Elige en «Sincr.» las pantallas que quieras ajustar.
 S153	Haz clic en el porcentaje de una pantalla para ver cómo se calcula el brillo o ajustar la calibración.
-S154	Con un ajuste de cero, las pantallas siguen el brillo de la fuente. Mover el deslizador activa el modo manual.
+S154	La calibración sigue activa aunque el ajuste sea 0. Mueve el deslizador para pasar al modo manual.
 S155	Versión
 S156	Escribir al autor con la aplicación de correo
 S157	No se pudo abrir el correo. Copia la dirección con el botón de al lado.
@@ -406,19 +406,19 @@ S405	Cuentagotas
 S406	Perfiles ICC
 S407	Crear código QR
 S408	Finalizar sesión
-S409	Usa solo redes Wi-Fi de confianza. La conexión HTTP local no está cifrada. Solo se envían seis valores RGB.
-S410	Abra el enlace del código QR. Fotografíe los dos cuadrados grises juntos. Haga clic en un marco para volver aquí. La sesión dura 10 minutos.
+S409	Usa una red Wi-Fi de confianza. La conexión HTTP local no está cifrada. Las fotos se quedan en tu teléfono. Se envían los valores RGB y los identificadores de medición e intento.
+S410	Escanea el código QR. Haz una foto de cada pantalla siguiendo el orden de los números. La sesión dura 10 minutos.
 S411	Sin conexión local. Revisa la red Wi-Fi e inicia otra sesión.
 S412	Diferencia de color
 S413	Antes
 S414	Después
 S415	Revisa los valores RGB sugeridos en este equipo antes de iniciar la vista previa.
-S416	Vista previa de 45 segundos
-S417	Vuelve a fotografiar ahora las mismas muestras.
+S416	Probar durante 90 segundos
+S417	Fotografía ahora por separado la pantalla de referencia y la que vas a ajustar.
 S418	No hay una mejora clara. Se están restaurando los ajustes anteriores.
 S419	Los colores se parecen más. Conserva el resultado si te convence.
 S420	Con este nivel de precisión no hace falta ningún ajuste.
-S421	Repita la foto. Compruebe la iluminación e incluya ambos marcos completos.
+S421	Comprueba la iluminación y vuelve a hacer las fotos.
 S422	Tomar referencia
 S423	Tomar muestra
 S424	Mueve el puntero a la pantalla seleccionada. Se tomará la muestra en
@@ -430,4 +430,91 @@ S429	Los perfiles no contienen datos suficientes para aplicar una corrección.
 S430	Las diferencias relativas de RGB son aproximadas. Cuanto menores sean, mejor.
 S431	Nueva comparación
 S432	Si la página caduca, vuelve a iniciar la sesión con el teléfono.
-S433	Incluya los dos marcos de color en una sola foto. El teléfono detectará los centros automáticamente.
+S433	Haz que un solo marco llene cada foto. Si es posible, bloquea la exposición y el balance de blancos.
+S434	Esperando la conexión del teléfono
+S435	Teléfono conectado
+S436	Esperando a que el teléfono vuelva a conectarse
+S437	Este código QR ha caducado. Crea uno nuevo.
+S438	Nuevo código QR
+S439	Pantallas para fotografiar
+S440	Fotos necesarias
+S441	Siguiente pantalla
+S442	Haz las primeras fotos
+S443	Prueba los nuevos colores
+S444	Haz dos fotos más
+S445	Elige qué colores conservar
+S446	Los colores ya son muy parecidos
+S447	Nuevos colores guardados
+S448	Se agotó el tiempo antes de recibir las dos fotos.
+S449	Se agotó el tiempo antes de que guardaras los cambios.
+S450	La segunda medición no mostró una mejora clara.
+S451	Cancelaste la vista previa.
+S452	El monitor no aplicó los nuevos colores.
+S453	No se pudieron guardar los nuevos ajustes.
+S454	No se pudieron verificar los nuevos colores.
+S455	Las mediciones difieren demasiado para verificar el resultado.
+S456	Se han restaurado los colores originales.
+S457	Solo cambiarán los colores de esta pantalla. Pulsa el botón de abajo y haz dos fotos nuevas. Si no guardas los cambios, se restaurarán los colores originales.
+S458	Mantén la página abierta en el teléfono. Haz una foto de cada marco en orden y envía las mediciones.
+S459	Las fotos se quedan en tu teléfono.
+S460	No se ha guardado nada.
+S461	Termina la comparación antes de que finalice la sesión.
+S462	Elige «Nueva comparación» para volver a intentarlo. No necesitas otro código QR.
+S463	Los colores se parecían más. La próxima vez, pulsa «Conservar cambios» antes de que se acabe el tiempo.
+S464	Todo listo. Puedes cerrar esta ventana.
+S465	¿Todo listo? Ten el teléfono a mano.
+S466	Opciones de sesión
+S467	Ya llegaron las primeras mediciones. Los colores aún no han cambiado.
+S468	Este modo de color bloquea los controles RGB
+S469	Activar color personalizado
+S470	Comprobar modo
+S471	Antes de hacer las fotos, el monitor debe estar en modo de color personalizado. Al cambiar de modo, los colores pueden variar. El modo seguirá activo cuando cierres LumaPair.
+S472	El monitor no cambió de modo. Selecciona el color personalizado en el menú del monitor y pulsa «Comprobar modo».
+S473	Restaurar modo anterior
+S474	El modo de color personalizado está activo. Haz fotos nuevas.
+S475	Cambiando el modo de color…
+S476	No se restauró el modo anterior. Revisa el menú del monitor.
+S477	Al cambiar de modo se perderán las mediciones actuales.
+S478	Al terminar la vista previa, solo se restauran los valores RGB del modo de color actual.
+S479	Corrección de color en Windows · se mantiene el modo del monitor
+S480	La corrección de color en Windows no está disponible. Revisa el HDR u otros ajustes de color y pulsa «Actualizar».
+S481	Preparando el monitor para las fotos…
+S482	El monitor está listo. Escanea el código QR.
+S483	Fijar en
+S484	Elige el brillo que quieres para esta pantalla. Seguirá los cambios de la fuente. La lista tiene en cuenta la calibración y los límites activos.
+S485	Usar el brillo calibrado
+S486	Tras el ajuste manual
+S487	Si Windows restablece los colores, elige «Balance guardado» para volver a aplicar la corrección.
+S488	Escanea un nuevo código QR antes de iniciar la vista previa. Se conservarán tus mediciones.
+S489	Escanea el código QR para continuar con estas mediciones.
+S490	Vuelve a fotografiar la pantalla
+S491	La prueba continúa. Sigue las instrucciones del teléfono. El temporizador no se ha reiniciado.
+S492	Igualar el brillo
+S493	Estimación según los datos de las pantallas
+S494	Compara las barras blancas y grises. Ajusta el brillo de esta pantalla hasta que las barras de color gris claro se vean iguales.
+S495	No hay datos fiables de las pantallas. Empieza con el brillo actual y compara las barras a simple vista.
+S496	Brillo máximo nominal con toda la pantalla en blanco
+S497	Probar durante 90 segundos
+S498	La nueva curva sustituye el ajuste manual de esta pantalla. Cancela para recuperar la configuración anterior.
+S499	Los ajustes de brillo han cambiado. Cierra esta ventana y vuelve a intentarlo.
+S500	El monitor está cerca de su límite. Para igualar mejor el brillo, reduce el de la pantalla de origen.
+S501	Elige una pantalla como fuente del brillo y activa la sincronización de este monitor.
+S502	El monitor aún no ha confirmado este nivel de brillo.
+S503	Mantener este brillo
+S504	Niveles confirmados
+S505	Guardar este punto
+S506	Iguala el brillo de las barras de color gris claro y guarda este nivel. Repite el proceso con brillo bajo, medio y alto usando las teclas de brillo habituales.
+S507	Al guardar, se sustituye la curva anterior y se elimina el ajuste manual de esta pantalla.
+S508	La curva conservará los demás niveles confirmados.
+S509	Este nivel es incompatible con otro nivel confirmado. Comprueba la fuente y el brillo o vuelve a empezar.
+S510	Volver a empezar
+S511	Ajusta el brillo de la fuente y vuelve a abrir «Igualar el brillo» para añadir otro punto.
+S512	La pantalla de referencia ha cambiado. Al guardar se iniciará una nueva calibración.
+S513	Hay un límite de brillo activo. Quítalo antes de guardar este punto.
+S514	Siguiente nivel recomendado para la fuente
+S515	Usar el nivel actual
+S516	Si modificas estos cinco niveles, al guardar se sustituirán todos los puntos confirmados.
+S517	El monitor no ha confirmado el nivel solicitado. Prueba con un valor cercano.
+S518	Esta calibración corresponde a otra pantalla de referencia. No se aplica a la fuente actual.
+S519	Los colores difieren, pero esta pantalla no admite el ajuste RGB propuesto.
+S520	El perfil cambió. No se guardaron tus cambios. Sal de LumaPair desde la bandeja del sistema y vuelve a abrirlo.

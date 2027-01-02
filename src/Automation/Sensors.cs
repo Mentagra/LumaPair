@@ -44,7 +44,7 @@ namespace LumaPair
         readonly IntPtr displayCookie, supplyCookie;
         readonly object lidRegistration = new object();
         IntPtr lidCookie;
-        readonly Action changed;
+        readonly Action changed, resumed;
         volatile int lid = -1, display = -1;
         volatile bool locked, suspended;
         int disposed;
@@ -75,9 +75,10 @@ namespace LumaPair
             }
         }
 
-        internal Sensors(Action changed, bool powerOnly = false)
+        internal Sensors(Action changed, bool powerOnly = false, Action resumed = null)
         {
             this.changed = changed;
+            this.resumed = resumed;
             using (var current = Process.GetCurrentProcess()) session = (uint)current.SessionId;
             Active[id] = this;
             try
@@ -171,13 +172,16 @@ namespace LumaPair
                 ReadLockState();
                 suspended = false;
             }
-            Signal();
+            // A suspend and resume can both arrive while the worker is asleep.
+            // Preserve the edge even when it never sampled suspended == true.
+            Signal(e.Mode == PowerModes.Resume);
         }
 
-        void Signal()
+        void Signal(bool resume = false)
         {
-            if (Volatile.Read(ref disposed) != 0 || changed == null) return;
-            try { changed(); }
+            Action notify=resume && resumed!=null ? resumed : changed;
+            if (Volatile.Read(ref disposed) != 0 || notify == null) return;
+            try { notify(); }
             catch (Exception) { /* Never propagate consumer errors into a Windows callback. */ }
         }
 

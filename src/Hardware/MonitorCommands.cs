@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -20,6 +21,13 @@ namespace LumaPair
         int gains;
         bool ambiguousRgb;
         internal bool HasRgb { get { return gains==7 && !ambiguousRgb; } }
+        readonly HashSet<byte> presets=new HashSet<byte>();
+        bool duplicatePreset;
+
+        internal bool OffersPreset(int value)
+        {
+            return HasRgb && HasPreset && !duplicatePreset && value>=0 && value<=255 && presets.Contains((byte)value);
+        }
 
         internal static int Port(int value) { return value >= 15 && value <= 18 ? 1 << (value-15) : 0; }
         internal static string Name(int code)
@@ -89,6 +97,7 @@ namespace LumaPair
                             byte parsed;
                             if (mode.Length!=2 || !Byte.TryParse(mode,NumberStyles.AllowHexSpecifier,
                                 CultureInfo.InvariantCulture,out parsed)) f.ambiguousRgb=true;
+                            else if (!f.presets.Add(parsed)) f.duplicatePreset=true;
                         }
                     }
                 }
@@ -180,6 +189,22 @@ namespace LumaPair
                 !v.AwaitingWake(id) && v.PowerReason(id)==PowerEvent.None;
         }
 
+        // RGB and brightness support are independent. Require the extra live
+        // mapping checks only for a guarded return after a layout change.
+        internal static Panel RgbOutput(View v,Panel selected,bool restoring)
+        {
+            if (selected==null || selected.BuiltIn || !Enabled(v,selected.Id)) return null;
+            var live=v.Panels.Find(p=>p.Id==selected.Id);
+            if (String.IsNullOrWhiteSpace(live.DeviceName) || live.DeviceName!=selected.DeviceName) return null;
+            if (live.Left==selected.Left && live.Top==selected.Top &&
+                live.Width==selected.Width && live.Height==selected.Height) return live;
+            if (!restoring || !v.Live(live) || !ColorSources.Matches(selected,live) ||
+                live.Width<=0 || live.Height<=0) return null;
+            return v.Panels.Count(p=>String.Equals(p.Id,live.Id,StringComparison.OrdinalIgnoreCase) ||
+                String.Equals(p.DeviceName,live.DeviceName,StringComparison.OrdinalIgnoreCase) ||
+                (p.Left==live.Left && p.Top==live.Top))==1 ? live : null;
+        }
+
         internal static MonitorCommand Change(byte code, int target, MonitorReply r, bool confirmed)
         {
             if (r==null) return null;
@@ -195,10 +220,28 @@ namespace LumaPair
             return new MonitorCommand(code,previous,maximum,target);
         }
 
-        internal string Arguments()
+        // Preserve the parent's output selection across process startup. Send
+        // only a canonical decimal ordinal, never a raw GDI name or path.
+        const string DisplayPrefix=@"\\.\DISPLAY";
+        string expectedDevice;
+        static bool DisplayNumber(string value)
+        {
+            uint number;
+            return value!=null && value.Length<=10 &&
+                UInt32.TryParse(value,NumberStyles.None,CultureInfo.InvariantCulture,out number) &&
+                number>0 && number.ToString(CultureInfo.InvariantCulture)==value;
+        }
+
+        internal string Arguments(string deviceName=null)
         {
             if (this==ReadRgb) return "rgb";
-            if (TargetRgb!=null) return (RestoringRgb ? "rgb-restore " : "rgb ")+ExpectedRgb.Encode()+" "+TargetRgb.Encode();
+            if (IsColorPreset) return "color-preset "+ExpectedRgb.Encode()+" "+Target.ToString(CultureInfo.InvariantCulture);
+            if (TargetRgb!=null) {
+                if (deviceName==null || !deviceName.StartsWith(DisplayPrefix,StringComparison.Ordinal)) return null;
+                string number=deviceName.Substring(DisplayPrefix.Length);
+                if (!DisplayNumber(number)) return null;
+                return (RestoringRgb ? "rgb-restore " : "rgb ")+ExpectedRgb.Encode()+" "+TargetRgb.Encode()+" "+number;
+            }
             return String.Format(CultureInfo.InvariantCulture,"{0} {1} {2} {3} {4}",
                 Code==MonitorFeatures.Input?"switch":"control",Code,Previous,Maximum,Target);
         }
@@ -206,8 +249,19 @@ namespace LumaPair
         internal static MonitorCommand Parse(string[] args)
         {
             if (args.Length==4 && args[3]=="rgb") return ReadRgb;
-            if (args.Length==6 && (args[3]=="rgb" || args[3]=="rgb-restore"))
-                return WriteRgb(RgbLevels.Parse(args[4]),RgbLevels.Parse(args[5]),args[3]=="rgb-restore");
+            if (args.Length==6 && args[3]=="color-preset") {
+                int mode;
+                if (!Int32.TryParse(args[5],NumberStyles.None,CultureInfo.InvariantCulture,out mode) ||
+                    args[5]!=mode.ToString(CultureInfo.InvariantCulture)) return null;
+                var expected=RgbLevels.Parse(args[4]);
+                return expected!=null && args[4]==expected.Encode() ? ChangeColorPreset(expected,mode) : null;
+            }
+            if (args.Length==7 && (args[3]=="rgb" || args[3]=="rgb-restore")) {
+                if (!DisplayNumber(args[6])) return null;
+                var command=WriteRgb(RgbLevels.Parse(args[4]),RgbLevels.Parse(args[5]),args[3]=="rgb-restore");
+                if (command!=null) command.expectedDevice=DisplayPrefix+args[6];
+                return command;
+            }
             if (args.Length!=8 || (args[3]!="control" && args[3]!="switch")) return null;
             int[] n=new int[4];
             for (int i=0;i<n.Length;++i)
@@ -224,13 +278,19 @@ namespace LumaPair
         }
 
         internal MonitorReply Execute(Func<string> capabilities, ProbeReport.Reader read,
-            Func<byte,uint,bool> write, Func<bool> present, Action<int> pause)
+            Func<byte,uint,bool> write, Func<bool> present, Action<int> pause, Panel panel=null)
         {
+            // StillCurrent guards this worker's handle from here on. First
+            // reject a remap that preceded the worker's own initial inventory.
+            if (TargetRgb!=null && (expectedDevice==null || panel==null || panel.DeviceName!=expectedDevice)) return null;
+            if (IsColorPreset && !SupportsCustomPreset(panel)) return null;
             uint state, ignored;
-            Func<bool> awake=() => present() && (!read(0xd6,out state,out ignored) || state==1);
+            Func<bool> awake=() => present() && (read(0xd6,out state,out ignored) ? state==1 : !IsColorPreset);
             if (!awake() || !present()) return null;
             var support=MonitorFeatures.Parse(capabilities());
             if (!present()) return null;
+            if (IsColorPreset)
+                return new RgbTransaction(support,read,write,present,pause).SwitchPreset(this);
             if (this==ReadRgb || TargetRgb!=null)
                 return new RgbTransaction(support,read,write,present,pause).Run(ExpectedRgb,TargetRgb,RestoringRgb);
             var result=new MonitorReply();
@@ -310,6 +370,7 @@ namespace LumaPair
             Screen screen;
             if (command==null || !Config.ValidId(id) || !Screens().TryGetValue(id,out screen) ||
                 screen.Panel.BuiltIn || !String.IsNullOrEmpty(screen.Panel.Error)) return null;
+            if (command.IsColorPreset && !MonitorCommand.SupportsCustomPreset(screen.Panel)) return null;
             MonitorReply result=null;
             string error=PhysicalMonitor(screen,handle => {
                 result=command.Execute(()=>Capabilities(handle),
@@ -317,7 +378,7 @@ namespace LumaPair
                         int type;
                         // Only adjustable (MC_SET_PARAMETER) features get an editor.
                         return ReadControl(handle,code,out type,out current,out maximum) && (code==PowerMode || type==1);
-                    }, (code,value)=>SetVCPFeature(handle,code,value), ()=>StillCurrent(screen), Thread.Sleep);
+                    }, (code,value)=>SetVCPFeature(handle,code,value), ()=>StillCurrent(screen), Thread.Sleep,screen.Panel);
                 return "";
             });
             return error.Length==0 && StillCurrent(screen) ? result : null;

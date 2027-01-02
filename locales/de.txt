@@ -151,7 +151,7 @@ S150	Gemeinsame Helligkeit
 S151	In der Pause ist der Regler gesperrt. Klicken Sie auf „Fortsetzen“, um die Displays wieder zu steuern.
 S152	Wählen Sie die Displays in der Spalte „Sync“ aus.
 S153	Klicken Sie auf den Prozentwert eines Bildschirms, um die Helligkeitsberechnung zu sehen oder die Kalibrierung anzupassen.
-S154	Ohne Versatz folgen die Displays der Helligkeit der Quelle. Der Regler aktiviert den manuellen Modus.
+S154	Die Kalibrierung gilt auch bei einem Versatz von 0. Bewegen Sie den Regler, um auf manuelle Steuerung umzuschalten.
 S155	Version
 S156	Dem Autor im E-Mail-Programm schreiben
 S157	Das E-Mail-Programm konnte nicht geöffnet werden. Kopieren Sie die Adresse mit der Schaltfläche daneben.
@@ -406,19 +406,19 @@ S405	Pipette
 S406	ICC-Profile
 S407	QR-Code erstellen
 S408	Sitzung beenden
-S409	Verwenden Sie nur vertrauenswürdiges WLAN. Die lokale HTTP-Verbindung ist unverschlüsselt. Nur sechs RGB-Werte werden gesendet.
-S410	Öffnen Sie den Link im QR-Code. Fotografieren Sie beide grauen Quadrate zusammen. Ein Klick auf einen Rahmen führt hierher zurück. Die Sitzung dauert 10 Minuten.
+S409	Nutzen Sie ein vertrauenswürdiges WLAN. Die lokale HTTP-Verbindung ist unverschlüsselt. Die Fotos bleiben auf Ihrem Smartphone. Übertragen werden RGB-Werte sowie Mess- und Versuchskennungen.
+S410	Scannen Sie den QR-Code. Fotografieren Sie jeden Bildschirm einzeln in der Reihenfolge der Nummern. Die Sitzung dauert 10 Minuten.
 S411	Keine lokale Verbindung. Prüfen Sie das WLAN und starten Sie eine neue Sitzung.
 S412	Farbunterschied
 S413	Vorher
 S414	Nachher
 S415	Prüfen Sie vor der Vorschau die vorgeschlagenen RGB-Werte auf diesem PC.
-S416	Vorschau für 45 Sekunden
-S417	Fotografieren Sie jetzt dieselben Felder erneut.
+S416	90 Sekunden ausprobieren
+S417	Fotografieren Sie jetzt den Referenzbildschirm und den anzupassenden Bildschirm getrennt.
 S418	Keine deutliche Verbesserung. Die bisherigen Einstellungen werden wiederhergestellt.
 S419	Die Farben stimmen besser überein. Behalten Sie das Ergebnis, wenn es für Sie passt.
 S420	Bei dieser Genauigkeit ist keine Anpassung nötig.
-S421	Nehmen Sie ein neues Foto auf. Prüfen Sie die Beleuchtung und erfassen Sie beide Rahmen vollständig.
+S421	Prüfen Sie die Beleuchtung und nehmen Sie die Fotos erneut auf.
 S422	Referenz erfassen
 S423	Ziel erfassen
 S424	Bewegen Sie den Mauszeiger auf den ausgewählten Bildschirm. Messung in
@@ -430,4 +430,91 @@ S429	Die Profildaten reichen für eine Korrektur nicht aus.
 S430	Die relativen RGB-Abweichungen sind Näherungswerte. Je kleiner, desto besser.
 S431	Neuer Vergleich
 S432	Starten Sie die Sitzung mit dem Handy neu, falls die Seite abgelaufen ist.
-S433	Fotografieren Sie beide farbigen Rahmen zusammen. Das Smartphone erkennt die Mittelpunkte automatisch.
+S433	Fotografieren Sie jeweils einen Rahmen möglichst formatfüllend. Fixieren Sie nach Möglichkeit Belichtung und Weißabgleich.
+S434	Warten auf das Smartphone
+S435	Smartphone verbunden
+S436	Warten auf erneute Verbindung mit dem Smartphone
+S437	Dieser QR-Code ist abgelaufen. Erstellen Sie einen neuen.
+S438	Neuer QR-Code
+S439	Zu fotografierende Bildschirme
+S440	Benötigte Fotos
+S441	Nächster Bildschirm
+S442	Erste Fotos aufnehmen
+S443	Neue Farben ausprobieren
+S444	Zwei weitere Fotos aufnehmen
+S445	Welche Farben möchten Sie behalten?
+S446	Die Farben stimmen schon fast überein
+S447	Neue Farben gespeichert
+S448	Die Zeit war abgelaufen, bevor beide Fotos eingetroffen waren.
+S449	Die Zeit war abgelaufen, bevor Sie die Änderungen gespeichert hatten.
+S450	Die zweite Messung ergab keine deutliche Verbesserung.
+S451	Sie haben die Vorschau abgebrochen.
+S452	Der Monitor hat die neuen Farben nicht übernommen.
+S453	Die neuen Einstellungen konnten nicht gespeichert werden.
+S454	Die neuen Farben konnten nicht überprüft werden.
+S455	Die Messwerte weichen zu stark voneinander ab, um das Ergebnis zu bestätigen.
+S456	Die ursprünglichen Farben sind wiederhergestellt.
+S457	Nur die Farben dieses Bildschirms ändern sich. Klicken Sie unten auf die Schaltfläche und nehmen Sie zwei neue Fotos auf. Wenn Sie nicht speichern, werden die ursprünglichen Farben wiederhergestellt.
+S458	Lassen Sie die Seite auf Ihrem Smartphone geöffnet. Fotografieren Sie die Rahmen der Reihe nach einzeln und senden Sie die Messwerte.
+S459	Die Fotos bleiben auf Ihrem Smartphone.
+S460	Es wurde nichts gespeichert.
+S461	Schließen Sie den Vergleich vor Ende der Sitzung ab.
+S462	Wählen Sie „Neuer Vergleich“, um es erneut zu versuchen. Sie brauchen keinen neuen QR-Code.
+S463	Die Farben stimmten besser überein. Klicken Sie nächstes Mal vor Ablauf der Zeit auf „Beibehalten“.
+S464	Fertig. Sie können dieses Fenster schließen.
+S465	Bereit? Halten Sie Ihr Smartphone griffbereit.
+S466	Sitzungsoptionen
+S467	Die ersten Messwerte sind da. Die Farben sind noch unverändert.
+S468	In diesem Farbmodus sind die RGB-Regler gesperrt
+S469	Eigene Farben aktivieren
+S470	Modus prüfen
+S471	Vor dem Fotografieren muss der Monitor im benutzerdefinierten Farbmodus sein. Beim Wechsel können sich die Farben ändern. Der Modus bleibt nach dem Schließen von LumaPair aktiv.
+S472	Der Monitor hat den Modus nicht gewechselt. Wählen Sie im Monitormenü den benutzerdefinierten Farbmodus und klicken Sie auf „Modus prüfen“.
+S473	Vorherigen Modus wiederherstellen
+S474	Der benutzerdefinierte Farbmodus ist aktiv. Nehmen Sie neue Fotos auf.
+S475	Farbmodus wird gewechselt…
+S476	Der vorherige Modus wurde nicht wiederhergestellt. Prüfen Sie das Monitormenü.
+S477	Bei einem Moduswechsel gehen die aktuellen Messwerte verloren.
+S478	Nach Ablauf der Vorschau werden nur die RGB-Werte im aktuellen Farbmodus zurückgesetzt.
+S479	Farbkorrektur in Windows · Monitormodus bleibt unverändert
+S480	Die Farbkorrektur in Windows ist nicht verfügbar. Prüfen Sie HDR oder andere Farbeinstellungen und klicken Sie auf „Aktualisieren“.
+S481	Monitor wird für die Fotos vorbereitet…
+S482	Der Monitor ist bereit. Scannen Sie den QR-Code.
+S483	Zielwert
+S484	Wählen Sie die gewünschte Helligkeit für diesen Bildschirm. Er folgt weiterhin der Quelle. Die Liste berücksichtigt die Kalibrierung und aktive Grenzen.
+S485	Kalibrierte Helligkeit verwenden
+S486	Nach manueller Anpassung
+S487	Wenn Windows die Farben zurücksetzt, wählen Sie „Gespeicherte Balance“, um die Korrektur erneut anzuwenden.
+S488	Scannen Sie vor der Vorschau einen neuen QR-Code. Ihre Messwerte bleiben erhalten.
+S489	Scannen Sie den QR-Code, um mit diesen Messwerten fortzufahren.
+S490	Erneut fotografieren – Bildschirm
+S491	Die Vorschau läuft weiter. Folge den Hinweisen auf dem Smartphone. Der Countdown wurde nicht neu gestartet.
+S492	Helligkeit angleichen
+S493	Schätzung anhand der Bildschirmdaten
+S494	Vergleichen Sie die weißen und grauen Balken. Stellen Sie diesen Bildschirm so ein, dass die hellgrauen Balken gleich aussehen.
+S495	Keine verlässlichen Bildschirmdaten. Beginnen Sie mit der aktuellen Helligkeit und vergleichen Sie die Balken nach Augenmaß.
+S496	Maximale Nennhelligkeit bei weißem Vollbild
+S497	90 Sekunden testen
+S498	Die neue Kurve ersetzt die manuelle Anpassung für diesen Bildschirm. Brechen Sie ab, um die vorherigen Einstellungen wiederherzustellen.
+S499	Die Helligkeitseinstellungen haben sich geändert. Schließen Sie dieses Fenster und versuchen Sie es erneut.
+S500	Der Monitor ist fast am Limit. Senken Sie die Helligkeit der Quelle für eine bessere Übereinstimmung.
+S501	Wählen Sie einen Bildschirm als Helligkeitsquelle und aktivieren Sie die Synchronisierung für diesen Monitor.
+S502	Der Monitor hat diese Helligkeitsstufe noch nicht bestätigt.
+S503	Helligkeit beibehalten
+S504	Bestätigte Stufen
+S505	Punkt speichern
+S506	Gleichen Sie die hellgrauen Balken an und speichern Sie diese Stufe. Wiederholen Sie dies bei niedriger, mittlerer und hoher Helligkeit mit den gewohnten Helligkeitstasten.
+S507	Beim Speichern wird die bisherige Kurve ersetzt und die manuelle Anpassung für diesen Bildschirm zurückgesetzt.
+S508	Die anderen bestätigten Stufen bleiben in der Kurve erhalten.
+S509	Diese Stufe passt nicht zu einer anderen bestätigten Stufe. Prüfen Sie Quelle und Helligkeit oder beginnen Sie von vorn.
+S510	Neu beginnen
+S511	Ändern Sie die Helligkeit der Quelle und öffnen Sie „Helligkeit angleichen“ erneut, um einen weiteren Punkt hinzuzufügen.
+S512	Der Referenzbildschirm hat sich geändert. Beim Speichern beginnt eine neue Kalibrierung.
+S513	Die Helligkeit ist begrenzt. Heben Sie die Begrenzung auf, bevor Sie diesen Punkt speichern.
+S514	Nächste empfohlene Stufe der Quelle
+S515	Aktuelle Stufe verwenden
+S516	Wenn Sie diese fünf Stufen ändern, ersetzen sie beim Speichern alle bestätigten Punkte.
+S517	Der Monitor hat die gewünschte Helligkeitsstufe nicht bestätigt. Versuchen Sie einen ähnlichen Wert.
+S518	Diese Kalibrierung gehört zu einem anderen Referenzbildschirm. Für die aktuelle Quelle ist sie inaktiv.
+S519	Die Farben unterscheiden sich, aber dieser Bildschirm unterstützt die vorgeschlagene RGB-Korrektur nicht.
+S520	Das Profil wurde geändert. Ihre Änderungen wurden nicht gespeichert. Beenden Sie LumaPair im Infobereich und starten Sie es neu.

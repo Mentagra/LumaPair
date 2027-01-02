@@ -58,9 +58,7 @@ namespace LumaPair
 
         int LocalLevel(Panel p)
         {
-            int requested;
-            return !view.Automatic && c.Individual.TryGetValue(p.Id,out requested) ?
-                Math.Min(c.ClampLevel(p.Id,requested),view.Cap) : p.Percent;
+            return HasIndividual(p.Id) ? Math.Min(c.ClampLevel(p.Id,c.Individual[p.Id]),view.Cap) : p.Percent;
         }
 
         internal void WheelOnDisplay(string name, int steps)
@@ -69,8 +67,10 @@ namespace LumaPair
             Panel[] matches = view.Panels.Where(x => x.DeviceName == name).ToArray();
             if (matches.Length != 1 || !CanAdjust(matches[0])) return;
             var p = matches[0];
-            int n = Math.Max(0,Math.Min(view.Cap,LocalLevel(p) + steps * c.Step));
-            SetIndividual(p.Id,n);
+            int current = LocalLevel(p);
+            int n = Math.Min(view.Cap,c.ClampLevel(p.Id,current + steps * c.Step));
+            // A wheel step against a limit must not disconnect the laptop source.
+            if (n!=current) SetIndividual(p.Id,n);
             Indicate(DisplayName(p),n);
         }
 
@@ -95,19 +95,19 @@ namespace LumaPair
                 int shared = CurrentLevel();
                 if (shared < 0) {
                     foreach (var screen in view.Panels.Where(CanAdjust))
-                        c.Individual[screen.Id] = screen.Percent;
+                        c.SetIndividualLevel(screen.Id,screen.Percent,hold:true);
                 } else {
                     c.Manual = shared;
                     if (c.Linked.Contains(source) && c.Requested(source,shared) != shared)
-                        c.Individual[source] = shared;
+                        c.SetIndividualLevel(source,shared,hold:true);
                 }
                 c.Source = "manual";
             }
             if (freeze) foreach (var screen in view.Panels.Where(CanAdjust))
-                c.Individual[screen.Id]=screen.Percent;
-            c.Individual[id] = Math.Min(view.Cap,Math.Max(0,level));
+                c.SetIndividualLevel(screen.Id,screen.Percent,hold:true);
+            c.SetIndividualLevel(id,Math.Min(view.Cap,Math.Max(0,level)));
             if (group!=null) foreach(var member in view.Panels)
-                if (CanAdjust(member) && group.Contains(member.Id)) c.Individual[member.Id]=c.Individual[id];
+                if (CanAdjust(member) && group.Contains(member.Id)) c.SetIndividualLevel(member.Id,c.Individual[id]);
             c.RememberGroup(id,group,level);
             Render(view);
             save(false);
@@ -351,6 +351,7 @@ namespace LumaPair
             {
                 var s = new Slider { Style=(Style)ui.Window.FindResource("Brightness"), Maximum=100, TickFrequency=1 };
                 AutomationProperties.SetName(s,name);
+                s.PreviewMouseLeftButtonDown += delegate { ui.initialDesktopUntil=0; };
                 s.ValueChanged += delegate {
                     if (painting || !s.IsEnabled || !ui.QuickAvailable) return;
                     update((int)Math.Round(s.Value));

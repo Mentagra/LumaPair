@@ -30,6 +30,50 @@ namespace LumaPair
                 "never apply a partial saved desk");
             f.At(800);
             expect(f.Levels.Count==1 && f.Spare.Percent==10 && !f.Unsafe,"base sync membership restored");
+
+            f=new Fake();
+            f.Laptop.Name="Laptop";
+            f.Desk.Name="Monitor";
+            f.Spare.Name="Spare";
+            f.C.StoreWorkspace(null,desk);
+            initial=f.At(0);
+            var ui=new Interface(f.C,true,delegate{},b=>true,delegate{});
+            try {
+                ui.Render(initial);
+                expect(f.C.ChooseWorkspace(null,initial.Panels),"opt out of automatic desk");
+                f.ScanTimeout=true;
+                var failed=f.At(500,true);
+                expect(failed.Panels.Count==0 && !String.IsNullOrEmpty(failed.Error),"inventory timed out");
+                ui.Render(failed);
+                f.ScanTimeout=false;
+                ui.Render(f.At(1500,true));
+                expect(f.C.ActiveWorkspace==null,"failed inventory does not cancel manual override");
+                f.EmptyScan=true;
+                ui.Render(f.At(1600,true));
+                f.EmptyScan=false;
+                ui.Render(f.At(1800,true));
+                expect(f.C.ActiveWorkspace==null,"empty scan during wake keeps manual override");
+                f.MissingDesk=true;
+                ui.Render(f.At(2000,true));
+                f.MissingDesk=false;
+                ui.Render(f.At(2500,true));
+                expect(f.C.ActiveWorkspace==desk.Name,"real change of screens expires the override");
+            } finally { ui.Window.Close(); }
+
+            var reports=new List<View>();
+            var publisher=new ViewPublisher(reports.Add);
+            publisher.Update(f.C,initial,false);
+            publisher.Update(f.C,initial,false);
+            expect(reports.Count==1,"coalesce equal successful views");
+            publisher.Failure();
+            expect(reports.Count==2 && reports[1].BlockKeys && reports[1].Panels.Count==0,
+                "worker failure disables keys on the error view");
+            publisher.Update(f.C,initial,false);
+            publisher.Update(f.C,initial,false);
+            expect(reports.Count==3 && reports[2]==initial,"same inventory is visible again after worker recovery");
+            publisher.Update(f.C,initial,true);
+            publisher.Update(new Config(),initial,false);
+            expect(reports.Count==5,"rescan and configuration changes still force reports");
         }
     }
 

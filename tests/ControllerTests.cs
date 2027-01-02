@@ -21,7 +21,7 @@ namespace LumaPair
             internal HashSet<string> Saved = new HashSet<string>();
             internal Controller Loop;
             internal int Scans, Reads, ExternalReads, Checks, Saves, PowerState = 4;
-            internal bool CancelScan, CancelExternal;
+            internal bool CancelScan, CancelExternal, MissingLaptop;
             internal bool ScanTimeout, WriteTimeout, PowerTimeout, SaveFailure, Unsafe, MissingDesk, EmptyScan, HoldFailure;
             internal string Refusal = "";
 
@@ -38,10 +38,16 @@ namespace LumaPair
                 C.Blackout.Add(Desk.Id);
             }
 
-            internal void Restart() { Loop = new Controller(this, new HashSet<string>(Saved)); }
-            internal View At(long ms, bool scan = false, bool changed = false, bool stale = false)
+            object trialRecord;
+            internal void Restart()
             {
-                return Loop.Step(C, S, ms, scan, changed, () => stale);
+                Loop = new Controller(this, new HashSet<string>(Saved),journal:
+                    new BrightnessJournal(()=>trialRecord,ids=>trialRecord=ids.Length==0 ? null : ids.Clone()));
+            }
+            internal View At(long ms, bool scan = false, bool changed = false, bool stale = false,
+                BrightnessPreview trial=null)
+            {
+                return Loop.Step(C, S, ms, scan, changed, () => stale,trial);
             }
 
             internal override List<Panel> Scan()
@@ -50,7 +56,8 @@ namespace LumaPair
                 if (CancelScan) throw new OperationCanceledException();
                 if (ScanTimeout) throw new TimeoutException();
                 if (EmptyScan) return new List<Panel>();
-                var result = new List<Panel> { Laptop.Copy() };
+                var result = new List<Panel>();
+                if (!MissingLaptop) result.Add(Laptop.Copy());
                 if (!MissingDesk) result.Add(Desk.Copy());
                 result.Add(Spare.Copy());
                 return result;
@@ -117,9 +124,11 @@ namespace LumaPair
         internal static void Run(Action<bool, string> expect)
         {
             Brightness(expect);
+            PreviewLevels(expect);
             Offsets(expect);
             IndividualLevels(expect);
             TimedLimits(expect);
+            LaptopHotplug(expect);
             Reconnect(expect);
             InterruptedPower(expect);
             DefaultLid(expect);
@@ -136,8 +145,254 @@ namespace LumaPair
             Recheck(expect);
         }
 
+        static void PreviewLevels(Action<bool,string> expect)
+        {
+            var f=new Fake();
+            f.C.Linked.Add(f.Spare.Id);
+            f.C.SetOffset(f.Spare.Id,5);
+            f.At(0);
+            f.C.FadeMs=10000;
+            Func<int,BrightnessPreview> request=value=>new BrightnessPreview {
+                SourceId=f.Laptop.Id,TargetId=f.Spare.Id,SourceLevel=70,
+                TargetLevel=value,Cap=100,Until=Int64.MaxValue };
+            var first=request(82);
+            var shown=f.At(10,trial:first);
+            expect(shown.AppliedPreview==first && f.Spare.Percent==82 && f.Desk.Percent==70 &&
+                f.C.SharedTarget(f.Spare.Id,70)==75 && f.Laptop.Percent==70 && !f.Unsafe,
+                "preview bypasses the normal fade only for the selected receiver without editing the profile");
+            var same=request(82);
+            var next=f.At(20,trial:same);
+            expect(next.AppliedPreview==same && !next.Same(shown) && f.ExternalReads==1 &&
+                f.At(30,trial:same).Same(next) && f.ExternalReads==1,
+                "a new slider request at the same level needs its own fresh read");
+            var ordinary=f.At(40);
+            expect(ordinary.AppliedPreview==null && f.Spare.Percent==75 && !f.Loop.Animating,
+                "cancel restores the normal calibrated target immediately");
+            object ticket=new object();
+            next.ConfirmReturn(f.C,f.Spare.Id,ticket);
+            expect(next.BrightnessReturn==null,"a preview report cannot acknowledge its own cancellation");
+            var returned=f.At(41);
+            returned.ConfirmReturn(f.C,f.Spare.Id,ticket);
+            expect(returned.BrightnessReturn==ticket && !returned.Same(ordinary),
+                "the exact cancellation is reported even if brightness already matched");
+            var delayed=f.At(42);
+            delayed.Panels.Find(p=>p.Id==f.Spare.Id).Percent=82;
+            delayed.ConfirmReturn(f.C,f.Spare.Id,ticket);
+            expect(delayed.BrightnessReturn==null,"an unconfirmed receiver cannot complete cancellation");
+            first=request(82);
+            f.At(50,trial:first);
+            first.Until=0;
+            expect(f.At(60,trial:first).AppliedPreview==null && f.Spare.Percent==75,
+                "an expired preview reverts without a UI timer");
+            f.C.Range(f.Spare.Id,10,80);
+            first=request(99);
+            expect(f.At(70,trial:first).AppliedPreview==first && f.Spare.Percent==80,"preview respects receiver range");
+            f.C.TimerCap=50;
+            f.C.TimerEnd=500;
+            expect(f.At(80,trial:first).AppliedPreview==null && f.Spare.Percent==50,"changed cap supersedes the preview");
+
+            f=new Fake();
+            f.C.Linked.Add(f.Spare.Id);
+            f.At(0);
+            f.Laptop.Percent=72;
+            expect(f.At(10,trial:request(88)).AppliedPreview==null && f.Spare.Percent==72,
+                "check physical source before starting a new trial even without a WMI event");
+            f.Laptop.Percent=70;
+            first=request(88);
+            f.At(20,trial:first);
+            f.C.SetProgram("game.exe",38);
+            f.S.Foreground="game.exe";
+            expect(f.At(30,trial:first).AppliedPreview==null && f.Spare.Percent==38 && f.Desk.Percent==38,
+                "program level replaces the preview without using its draft");
+            f.S.Foreground=null;
+            f.At(40,trial:request(88));
+            f.S.Suspended=true;
+            int writes=f.Levels.Count;
+            expect(f.At(50,trial:request(91)).AppliedPreview==null && f.Levels.Count==writes,
+                "no preview writes while suspended");
+            f.S.Suspended=false;
+            f.At(60);
+            expect(f.Spare.Percent==70 && !f.Unsafe,"resume restores normal brightness after interrupted preview");
+            f.WriteTimeout=true;
+            expect(f.At(70,trial:request(82)).AppliedPreview==null,"failed writes do not confirm the preview");
+
+            f=new Fake();
+            f.C.Linked.Add(f.Spare.Id);
+            f.At(0);
+            first=request(88);
+            f.At(100,trial:first);
+            int reads=f.Reads;
+            writes=f.Levels.Count;
+            var verify=first.Verification();
+            expect(f.At(110,trial:verify).AppliedPreview==verify && f.Reads==reads+1 &&
+                f.ExternalReads==1 && f.Levels.Count==writes && !f.Unsafe,
+                "saving rechecks both physical levels without a SET even right after preview");
+            first=request(88);
+            f.At(200,trial:first);
+            f.Spare.Percent=42;
+            verify=first.Verification();
+            var mismatch=f.At(220,trial:verify);
+            expect(mismatch.AppliedPreview==null && f.Spare.Percent==42 && f.Levels.Count==writes &&
+                mismatch.Panels.Single(p=>p.Id==f.Spare.Id).Percent==42,
+                "OSD changes invalidate Save without writing the trial level back");
+            f.At(230);
+            expect(f.Spare.Percent==70,"rejected verification returns to normal sync");
+            first=request(85);
+            f.At(240,trial:first);
+            f.Laptop.Percent=62;
+            expect(f.At(250,trial:first.Verification()).AppliedPreview==null && f.Spare.Percent==62,
+                "a source key just before Save invalidates the draft and restores the new target");
+            f.Laptop.Percent=70;
+            first=request(84);
+            f.At(260,trial:first);
+            f.Spare.Percent=-1;
+            expect(f.At(270,trial:first.Verification()).AppliedPreview==null && !f.Unsafe,
+                "a lost receiver cannot confirm Save");
+        }
+
+        static void LaptopHotplug(Action<bool, string> expect)
+        {
+            foreach (bool readable in new[]{false,true}) {
+                var desk=new Fake(new Config()) { MissingLaptop=true, MissingDesk=true };
+                if (!readable) desk.Spare.Percent=-1;
+                desk.C.Learn(desk.At(0).Panels);
+                if (readable) { desk.C.Source="manual"; desk.C.Manual=desk.Spare.Percent; }
+                desk.At(100);
+                int count=desk.Scans;
+                desk.MissingLaptop=false;
+                desk.Spare.Percent=10;
+                desk.At(3999);
+                expect(desk.Scans==count && desk.At(4000).Panels.Any(p=>p.BuiltIn) && desk.Scans==count+1 &&
+                    desk.Levels.Count==0,"one startup check discovers an absent laptop without a SET or hotplug");
+            }
+            var desktop=new Fake(new Config()) { MissingLaptop=true, MissingDesk=true };
+            desktop.C.Learn(desktop.At(0).Panels);
+            desktop.C.Source="manual";
+            desktop.C.Manual=desktop.Spare.Percent;
+            desktop.At(100);
+            desktop.At(4000);
+            desktop.At(8000);
+            desktop.At(30000);
+            expect(desktop.Scans==3 && desktop.Levels.Count==0,"external desktop resumes ordinary inventory cadence");
+
+            var f = new Fake(new Config()) { MissingDesk = true };
+            f.Spare.Percent = f.Laptop.Percent;
+            f.C.Learn(f.At(0).Panels);
+            f.At(1);
+            f.Loop.TopologyChanged(100);
+            f.C.Learn(f.At(100,scan:true).Panels); // Windows still reports the previous inventory.
+            f.MissingDesk = false;
+            int scans = f.Scans;
+            f.At(4099);
+            expect(f.Scans == scans && f.Levels.Count == 0, "let a new link settle before a second inventory");
+            expect(f.C.Learn(f.At(4100).Panels) && f.C.Linked.Contains(f.Desk.Id) && f.Scans == scans+1,
+                "one delayed inventory finds a late monitor without another notification");
+            f.At(4200);
+            expect(f.Levels.SequenceEqual(new[] { 70 }) && f.Desk.Percent == 70 && !f.Unsafe,
+                "new monitor takes its first brightness from the laptop alone");
+            f.MissingDesk = true;
+            f.C.Learn(f.At(4300,scan:true).Panels);
+            f.MissingDesk = false;
+            f.Desk.Percent = 12;
+            f.C.Learn(f.At(4400,scan:true).Panels);
+            expect(f.Levels.SequenceEqual(new[] { 70,70 }) && f.Desk.Percent == 70 && !f.Unsafe,
+                "reconnect reapplies an unchanged laptop level after an independent change");
+            f.C.Linked.Remove(f.Desk.Id);
+            f.MissingDesk = true;
+            f.C.Learn(f.At(4500,scan:true).Panels);
+            f.MissingDesk = false;
+            f.Desk.Percent = -1;
+            f.C.Learn(f.At(4600,scan:true).Panels);
+            scans = f.Scans;
+            f.Desk.Percent = 15;
+            f.At(8600);
+            expect(f.Scans == scans, "no fast DDC retry on a deselected receiver");
+            f.C.Learn(f.At(8700,scan:true).Panels);
+            f.At(8800);
+            expect(!f.C.Linked.Contains(f.Desk.Id) && f.Desk.Percent == 15 && f.Levels.Count == 2 && !f.Unsafe,
+                "reconnection never restores sync on an explicitly deselected monitor");
+
+            f = new Fake(new Config()) { MissingDesk = true };
+            f.Spare.Percent = f.Laptop.Percent;
+            f.C.Learn(f.At(0).Panels);
+            f.At(1);
+            f.MissingDesk = false;
+            f.Desk.Percent = -1;
+            f.C.Learn(f.At(100,scan:true).Panels);
+            scans = f.Scans;
+            f.At(4099);
+            expect(f.Scans == scans && !f.C.Linked.Contains(f.Desk.Id), "do not write to a starting monitor");
+            f.C.Learn(f.At(4100).Panels);
+            f.Desk.Percent = 20;
+            f.At(19099);
+            expect(f.Scans == scans+1 && f.Levels.Count == 0, "new DDC monitor respects retry backoff");
+            expect(f.C.Learn(f.At(19100).Panels) && f.C.Linked.Contains(f.Desk.Id),
+                "second retry can enroll a receiver after a slow DDC startup");
+            f.C.SetOffset(f.Desk.Id,-5);
+            f.C.Enabled = false;
+            f.At(19200);
+            f.Spare.Percent = f.Laptop.Percent = 53;
+            f.At(30000,changed:true);
+            expect(f.Scans == scans+2 && f.Levels.Count == 0, "pause between discovery and linking blocks I/O");
+            f.C.Enabled = true;
+            f.At(30010);
+            expect(f.Levels.SequenceEqual(new[] { 48 }) && f.Desk.Percent == 48 && !f.Unsafe,
+                "resume uses fresh laptop brightness and receiver correction");
+            f.Laptop.Percent = 57;
+            f.At(30100,changed:true);
+            expect(f.Desk.Percent == 52 && f.Spare.Percent == 57 && f.Levels.Count == 3 && !f.Unsafe,
+                "both receivers follow subsequent laptop changes without a laptop write");
+        }
+
         static void Reconnect(Action<bool, string> expect)
         {
+            foreach (var mode in new[]{"manual",Config.Adaptive,new string('c',64)}) {
+                var late=new Fake { MissingDesk=true };
+                late.C.Source=mode;
+                late.C.Manual=47;
+                late.C.Linked.Add(late.Laptop.Id);
+                late.C.SetOffset(late.Desk.Id,-4);
+                late.At(0);
+                late.Loop.TopologyChanged(100);
+                late.At(100,scan:true);
+                late.MissingDesk=false;
+                late.At(4099);
+                expect(late.Scans==2 && late.Desk.Percent==25,"wait for late HDMI in "+mode);
+                var resumed=late.At(4100);
+                late.At(mode==Config.Adaptive ? 7000 : 8100);
+                expect(late.Scans==3 && resumed.Level>=0 && late.Desk.Percent==resumed.Level-4 &&
+                    !late.C.Linked.Contains(late.Spare.Id) && !late.Unsafe,
+                    "one delayed inventory restores a selected receiver in "+mode);
+            }
+            var eventScan = new Fake();
+            eventScan.At(0);
+            eventScan.At(100,scan:true,changed:true);
+            eventScan.Laptop.Percent=57;
+            expect(eventScan.Loop.NextWait(100,2000)==240 && eventScan.At(340).Level==57 &&
+                eventScan.Scans==2 && eventScan.Reads==1 && eventScan.Desk.Percent==57,
+                "an early WMI event during inventory is rechecked without a new scan");
+
+            var resume=new Fake();
+            resume.At(0);
+            resume.S.Suspended=true;
+            resume.At(100);
+            resume.S.Suspended=false;
+            resume.S.Display=0;
+            resume.Loop.TopologyChanged(200);
+            resume.At(200,scan:true);
+            resume.At(5200);
+            expect(resume.Scans==1,"a resume notification cannot scan a sleeping desktop");
+            resume.MissingDesk=true;
+            resume.S.Display=1;
+            resume.At(12000);
+            resume.MissingDesk=false;
+            resume.Desk.Percent=35;
+            resume.At(15999);
+            expect(resume.Scans==2 && resume.Desk.Percent==35,"wait for HDMI after the first readable resume inventory");
+            resume.At(16000);
+            expect(resume.Scans==3 && resume.Desk.Percent==70 && !resume.Unsafe,
+                "late HDMI after a long resume restores brightness without a second Windows event");
+
             var f = new Fake();
             f.At(0);
             f.C.Source = f.Spare.Id;
@@ -754,10 +1009,10 @@ namespace LumaPair
             var f = new Fake();
             f.At(0);
             f.Laptop.Percent = 82;
-            f.At(15999);
-            expect(f.Reads == 0 && f.Scans == 1, "no frequent WMI polling");
-            f.At(16000);
-            expect(f.Reads == 1 && f.Scans == 1 && f.Desk.Percent == 82, "WMI fallback without full scan");
+            f.At(1999);
+            expect(f.Reads == 0 && f.Scans == 1, "avoid a busy loop while waiting for WMI");
+            f.At(2000);
+            expect(f.Reads == 1 && f.Scans == 1 && f.Desk.Percent == 82, "silent WMI fallback in two seconds without a DDC scan");
             f.At(89999);
             expect(f.Scans == 1, "no early inventory");
             f.At(90000);

@@ -1,4 +1,4 @@
-# LumaPair 1.6.0 user guide
+# LumaPair 2.0.0 user guide
 
 [Guide in Russian](guide.ru.md) · [Project overview](../README.md) · [Project overview in Russian](../README.ru.md)
 
@@ -10,14 +10,18 @@ Open [**RGB balance**](#rgb-balance) to match colors or [**Presets → Automatio
 
 You need **Windows 10 or 11 x64** and **.NET Framework 4.8**. The MSI installs LumaPair in `Program Files` for all users. Each Windows account keeps its own settings. Both installation modes require administrator approval.
 
-Download the files from the [1.6.0 release page](https://github.com/Mentagra/LumaPair/releases/tag/v1.6.0). The package has no publisher signature. Compare the SHA-256 hashes with `SHA256SUMS.txt` from the same release.
+Download the files from the [2.0.0 release page](https://github.com/Mentagra/LumaPair/releases/tag/v2.0.0). **The EXE and MSI are unsigned.** Check your download against [this release’s SHA-256 checksums](https://github.com/Mentagra/LumaPair/releases/download/v2.0.0/SHA256SUMS.txt).
 
-1. **If you are updating**, sign in with the account that installed the old version. Right-click the LumaPair icon near the clock and choose **Quit**. Leave the old version installed. This lets LumaPair migrate your profile, including display choices, presets and pause settings.
-2. Open `LumaPair-1.6.0-x64.msi` and select **Next**.
-3. At **Install LumaPair as a Windows service?**, choose **Yes** or **No**. Approve the Windows User Account Control (UAC) prompt.
-4. Select **Finish** and open LumaPair from the Start menu. Check **Settings → About** for version **1.6.0**. If prompted to close a previous copy, quit it from the tray and open the new one again.
+Some screenshots show an earlier version. The [1.6.0 guide](https://github.com/Mentagra/LumaPair/blob/v1.6.0/docs/guide.en.md) is still available.
+
+1. **If you are updating**, finish any brightness or RGB trials. Choose **Quit** from the tray in each Windows session. Leave the old version installed and sign in with the account that used it. If you export a profile, record RGB values separately. The JSON file does not include them.
+2. Open `LumaPair-2.0.0-x64.msi` and select **Next**.
+3. Choose whether to install the Windows service or keep it if it is already present. Approve the Windows User Account Control (UAC) prompt.
+4. Select **Finish** and open LumaPair from the Start menu. Check **Settings → About** for **2.0.0** without an RC suffix. Check the brightness source and synced screens before changing levels.
 
 With a Russian regional format in Windows, the installer uses **Далее**, **Да**, **Нет** and **Готово**. Other regions use English.
+
+**Upgrading from a test build.** The installer recognizes Previews 1–14 and RC1–RC6. Windows lists them all as 2.0.0. In File Explorer, open the properties of `LumaPair.exe` and check **Details → File version**. This build is `2.0.0.20`. RC6 was `2.0.0.19`.
 
 **Standalone EXE.** Keep `LumaPair.exe` in a permanent folder and open it there. This mode runs without a service. To update, quit from the tray and replace the file in its original folder. The standalone and installed copies share your settings. Choose one copy to run.
 
@@ -25,7 +29,7 @@ With a Russian regional format in Windows, the installer uses **Далее**, **
 
 | Installer choice | Startup and rules | Where to check |
 |---|---|---|
-| **Yes** | The Windows service starts automatically as `LocalService`. At sign-in, the tray agent sends settings to the service and updates them as you make changes. The service evaluates events and brightness limits for the active local session. | [**Settings → Windows service**](images/en/service.png) shows **Settings sent. The agent starts at sign-in.** |
+| **Yes** | The Windows service starts automatically as `LocalService`. At sign-in, the tray agent sends your profile to the service and keeps it up to date as you make changes. The service evaluates events and brightness limits for the active local session. | [**Settings → Windows service**](images/en/service.png) shows **Settings sent. The agent starts at sign-in.** |
 | **No** (default on first install) | The app evaluates the same rules locally. You choose whether it starts automatically for your account. | **Settings → Start with Windows** |
 
 The tray agent sends commands to the monitors in your local Windows session. Display control starts after sign-in. If the service becomes unavailable, the agent applies the rules locally and retries the connection. You can change rules in the app without restarting the service or editing a separate file.
@@ -44,6 +48,8 @@ Under **Settings → Theme**, choose **Match Windows** (the default), **Light** 
 
 ## Tested displays
 
+These observations are from earlier releases. This hardware has yet to be retested with 2.0.0.
+
 | Display | Connection | Observed behavior |
 |---|---|---|
 | CSW168F laptop panel | Built-in, Windows WMI | Brightness readings and adjustments worked. The panel could act as the brightness source. |
@@ -55,9 +61,13 @@ The lid test used AC power and one external monitor. Windows kept the laptop awa
 
 1. Connect your monitor. Enable **DDC/CI** in the monitor's own menu if the option is available. Select **Extend** in Windows.
 2. Open [**Screens**](images/en/screens.png). A new profile starts with control enabled. LumaPair selects the available displays it finds on first launch for sync. By default, closing the lid turns off all detected external monitors, even on battery power. Brightness limits are off.
-3. Under **Brightness source**, choose **Built-in laptop display**. In the external monitor's row, enable **Sync** and set **Offset** to **0**.
-4. Adjust brightness with the laptop keys. Compare the readings under **Level**. If a display is missing, select **Refresh** or press **F5**. Check the switches whenever you connect a new monitor.
+3. Under **Brightness source**, choose **Built-in laptop display**. Check **Sync** in the external monitor’s row. To remove an earlier adjustment, select **Use calibrated brightness** under **Set to**.
+4. Adjust brightness with the laptop keys. Compare the readings under **Level**. If a display is missing, select **Refresh** or press **F5**.
 5. Click the tray icon and try a slider for one synced display. Select **Restore source** to follow the laptop again.
+
+**Connecting a new monitor.** When the built-in display is the source, LumaPair automatically syncs the brightness of a new external monitor. If the monitor is still starting up, LumaPair checks again after a delay. Once both displays respond, the monitor follows the laptop. Measure color separately for each new monitor.
+
+**Reconnecting.** LumaPair recalculates brightness from the current source level using that monitor’s calibration curve, manual adjustment and active limits. If you turned off **Sync** for the monitor, it stays off. A pause stays in effect. Your chosen source and [workspace](#workspaces) settings still apply.
 
 A fixed source has a **Source** badge in place of the switch. LumaPair reads its brightness and adjusts only the selected receivers. You can also select an external monitor as the source and change its brightness through its own menu. LumaPair checks an external source every few seconds.
 
@@ -85,43 +95,62 @@ These three commands are manual only. LumaPair never saves them to a profile or 
 
 If a white page looks yellow or blue on one display, compare it with another screen. This is a visual adjustment. LumaPair cannot measure the light coming from a screen. For accurate color work, use a colorimeter.
 
-1. Extend the desktop, enable SDR and turn off Night light on both screens. Choose similar brightness levels. In the external monitor’s menu enable DDC/CI. If needed, select the custom color mode. Note the current red, green and blue settings.
-2. In **Screens**, select **RGB** next to the external monitor you want to adjust. Check **Adjusted screen** and **Reference screen**. The reference can be the laptop panel. With just one external display you can still use presets and sliders without comparison patches.
+1. Extend the desktop, enable SDR and turn off Night light on both screens. Choose similar brightness levels. In the external monitor’s menu enable DDC/CI. Note the current color mode and red, green and blue settings.
+2. In **Screens**, select **RGB** next to the external monitor. With two available displays, LumaPair opens the QR code first. Choose **Fine tune RGB** or **End session** for the manual controls. Check **Adjusted screen** and **Reference screen**. With only one display you can still use presets and sliders without comparison patches.
 3. Compare the white and gray patches. If the target looks too blue, choose **Warmer**. For a green cast, try **More magenta**. Use the sliders for fine changes. Each channel shows its own value and maximum.
 4. **Neutral** recalls the starting balance recorded for this monitor. **Warm** lowers blue slightly, **Reading** lowers it further, and **Cool** lowers red. Presets are relative to the initial gains. They do not represent measured color temperatures.
 5. Choose **Preview for 20 seconds**. The timer starts after the monitor confirms the change. **Revert** restores the previous values when the monitor responds. You can then refine the draft. Choose **Keep changes** during the countdown to retain the result.
 
-**Recovery.** Keep the display awake and connected during preview. If the cable is unplugged, the PC sleeps or the monitor changes modes, restoration can fail. Return to the same connection and color mode, reopen **RGB** and click **Refresh**. Check the values in the monitor menu. If **Previous RGB** appears, select it, preview and confirm the restored settings. Use the monitor buttons if DDC/CI remains unavailable.
+**Recovery.** Keep the display awake and connected during preview. If the cable is unplugged, the PC sleeps or the monitor changes modes, restoration can fail. Return to the same connection and color mode, reopen **RGB**, return to manual controls if needed and click **Refresh**. Check the values in the monitor menu. If **Previous RGB** appears, select it, preview and confirm the restored settings. Use the monitor buttons if DDC/CI remains unavailable.
 
-**Saved balance** recalls the last confirmed values into the editor. The original and saved values are local to your Windows account, display ID, reported color mode and channel ranges. The monitor itself may retain changes across restarts. Switching brightness profiles, importing a profile and reconnecting do not send RGB settings.
+**Saved balance** recalls the last confirmed values into the editor. The original and saved values are local to your Windows account, display ID, reported color mode and channel ranges. The monitor itself may retain changes across restarts. Switching brightness profiles, importing a profile and reconnecting do not change the monitor’s hardware RGB settings.
 
 ### Color Match
 
-Open **Screens → RGB** beside the external monitor. Enable **Compare colors**. Color Match appears when LumaPair can show both test charts on the extended desktop. Check which display is labeled **Reference screen**. Only the adjusted screen receives RGB changes. If a previous preview was interrupted, resolve it before starting a new comparison.
+On a trusted local network, open **Screens → RGB** beside the external monitor. With two displays available on the extended desktop, LumaPair starts the phone session and shows a QR code as soon as the monitor is ready. Only the adjusted display receives color changes. If a previous preview was interrupted, resolve it before starting a new comparison.
 
-If the monitor reports a successful command but the RGB values stay unchanged, open its on-screen menu and choose a color mode with editable RGB gains. Click **Refresh** in LumaPair before editing again. Note the previous mode and the gains in each mode separately. A switch can change all three numbers. For example, one MS27GQ2K-i1 accepted gain changes in DDC mode `0C` but ignored them in `05` and `0B`. Other displays may use different codes. LumaPair does not switch modes automatically.
+If the monitor ignores RGB changes, check which color adjustments its current mode allows. Click **Refresh** after changing any settings in the monitor menu.
 
 #### Match using your phone
 
-1. Use a private network you trust. Connect the phone to the same local network as the PC. Ethernet on the PC is fine if both devices are on the same subnet. Turn off flash and avoid reflections. Leave the laptop open, the displays awake and the lighting unchanged.
-2. Choose **Phone camera**. If several addresses are available, select the one on the phone’s network. Click **Create QR code**. Scan the code with the phone and open the page in its browser. No installation or sign-in is needed. Both gray squares stay in view during pairing. Click either frame on your PC to return to the controls. The QR code opens the page and can stay outside the photo.
-3. Tap **Take a photo**. Fit **both colored frames fully in one photo**, with a little space around each. The phone finds the gray centers automatically, regardless of which screen is on the left. Check that **1** is centered inside the pink reference frame and **2** inside the turquoise frame on the adjusted screen. If a marker is off, choose **New photo**. Otherwise tap **Send RGB values to the PC** to send the six readings.
-4. Review the suggested red, green and blue gains on the PC. If the difference is too small for a useful correction, leave the monitor as it is. Otherwise select **Preview for 45 seconds**. Wait for the countdown before taking another picture.
-5. Tap **Take the next photo** and photograph both complete frames again from the same position. Check the markers and tap **Send RGB values to the PC** again. A lower score means the camera sees a closer tint match. This relative score ignores overall intensity. It is neither a percentage of accuracy nor a calibrated ΔE measurement.
-6. If there is a clear improvement, compare the screens by eye. Select **Keep changes** before time runs out or **Revert** if the result looks worse. If the second reading shows no clear improvement, LumaPair tries to restore the previous gains immediately. Without a valid confirmation it does so at timeout. If contact is lost, follow the recovery steps above.
-7. Select **New comparison** for another pair of photos or **End session** to close the connection.
+Take a separate photo of each numbered frame. The phone shows the next screen to photograph and keeps the readings you have already confirmed.
 
-**Privacy and connection.** The Windows app starts a temporary HTTP endpoint only when you request a QR code. The session lasts up to ten minutes. The browser processes the image locally and sends six RGB numbers with a session key. Your camera app may keep a copy in your photo library. Keep the QR code private. Local HTTP is unencrypted. Do not use public Wi-Fi or an untrusted network. No cloud upload or internet connection is required.
+Connect both devices to the same trusted local network. The PC can use Ethernet on the same subnet. Leave the laptop open and the displays awake. Turn off flash, avoid reflections and keep the lighting steady. If possible, lock exposure and white balance.
+
+**Start on the PC.** Click **RGB** once. To change the reference, use **Fine tune RGB** or **End session**, then check **Compare colors** and **Reference screen**. Select **Phone camera · QR** to start again. The monitor’s color mode stays unchanged.
+
+**Windows color correction.** On an MS27GQ2K-i1 connected via HDMI in mode `05` or `0B`, LumaPair adjusts the graphics card’s output for the selected screen only. Each RGB channel ranges from 65% to 100%. The monitor’s own RGB settings stay unchanged. This requires the standard linear gamma table or the correction saved by LumaPair for that screen. If unavailable, check HDR and other color settings, then click **Refresh**.
+
+**Restoring a saved correction.** Keep the laptop open with just this monitor connected in **Extend** mode. The built-in display must be the brightness source and the monitor must be synced. At startup or when HDMI reconnects, LumaPair makes one attempt with the **RGB** editor closed. It checks that the display ID and color mode match the saved correction and that Windows has reset the gamma table to the standard linear values. It leaves other tables alone. LumaPair skips automatic recovery during a pause or while a workspace is active.
+
+If a preview is interrupted, reopen **RGB**, click **Refresh** and check **Previous RGB** if offered. If Windows resets the correction later or it was not restored, click **Saved balance**, preview the values and confirm them again.
+
+Scan the code and keep the page open. To switch networks, expand **Session options**, select the PC address on the phone’s network and click **New QR code**.
+
+1. **First photos · Phone.** Take one close-up per numbered screen. A laptop and one monitor need two photos. Start with the pink reference #1, then photograph the turquoise frames in order. Keep all four sides and the gray center in view. Retry only the screen that failed. Tap **Captured №1, №2 · RGB** to inspect the readings, then **Compare on PC**.
+2. **Try the colors · PC.** Check the screen number and expand **Color difference · RGB** to review the proposed changes. If the colors are already close, skip this monitor. If the session has 90 seconds or less left, scan the new QR code when prompted. Your readings are kept. Click **Try for 90 seconds**. Only this display changes. The countdown covers both the new photos and your decision.
+3. **Check the result · Phone.** Wait for the countdown, then take **two new photos**. Photograph #1 first, then the monitor shown on the phone, each from its original position. Tap **Check the new colors**. If the phone requests a retake, photograph just the screen it names and tap **Check the new colors** again. The phone keeps the other reading for this check. The countdown continues. You can also retake both photos.
+4. **Choose on the PC.** A lower color difference score means a closer match. If the readings show a clear improvement, compare the screens by eye and click **Keep changes** before time runs out or **Revert**. Wait for the result on the phone or PC.
+
+**More monitors.** Click **Next screen** on the PC to use that screen’s reading from the first series. For example, with three screens you first photograph #1, #2 and #3. To check a change on #3, take just #1 and #3 again. Click **End session** when you finish or want to switch to another tool.
+
+**After a rollback.** LumaPair tries to restore the previous settings if the new readings still disagree, the improvement is too small or the timer expires. Read the result before continuing. To retry during the same session, leave the phone page open and click **New comparison** on the PC. This restarts the full series without scanning another code.
+
+**Privacy and connection.** When both displays and the monitor controls are ready, clicking **RGB** starts a temporary HTTP session on the first available local network. Use **Fine tune RGB** or **End session** to stop sharing the page. The session lasts up to ten minutes. The browser processes the image locally and uses a session key to ask the PC which step is active. When you tap Send, it transmits three RGB values per screen and a measurement number. During a color check the browser also sends a temporary attempt ID. If the connection drops and the PC cannot confirm this ID, retake both photos. The PC discards late readings from earlier steps. Your camera app may keep a copy in your photo library. Keep the QR code private. Local HTTP is unencrypted. Do not use public Wi-Fi or an untrusted network. No cloud upload or internet connection is required.
 
 | Problem | What to do |
 | --- | --- |
 | The page won't open | Confirm the same subnet, check guest network isolation and choose the correct PC address. Windows Firewall may ask for access. Only consider allowing the app on a trusted private network. Leave the firewall on. You can still use manual controls. |
-| The session expired or the page was reloaded | End the old session, create a new QR code and scan again. |
+| The page closed while taking a photo | After 30 seconds without contact, the PC shows the current QR code again. Scan it to rejoin. The trial timer keeps running. Retake any photos that had not been submitted. |
+| The session expired | If a trial was active, wait for the original colors to return. Open **Session options**, select **Create QR code** and scan it. |
 | The browser offers the photo library | Take a photo with the system camera and choose it from the library. A fresh JPEG is a useful fallback. |
-| A frame is missing or the phone finds extra frames | Include one complete pink frame and one complete turquoise frame. Move closer if the frames look small. Avoid reflections or objects covering either frame. |
+| The frame is missing or more than one matches | Center one numbered frame in the photo with a narrow margin around it. |
 | A marker is off center or the sample is rejected | Retake the photo without flash, glare or shadows. Match the brightness of both screens and try a different distance to reduce moiré. |
-| The phone could not measure both screens | When a frame is hard to detect, the phone automatically analyzes the same photo again. Check the message above the photo. Tap **Choose a photo** to try a saved image. The phone sends nothing until both markers appear and you confirm. |
-| The second photo was too late | Wait for the previous RGB values to return. Start a new comparison. |
+| Photo rejected | Check the frame number and color. Retry this step without flash or use **Retake screen** to replace the previous reading. |
+| Time ran out | Check whether the PC was waiting for the second set of readings or for **Keep changes**. Have the phone ready before starting the next trial. |
+| The monitor did not apply the new colors | Check the active color settings, click **Refresh** and take fresh photos. |
+| Could not save the new colors | Check access to your Windows profile. The new settings were not saved. |
+| Could not verify the new colors, or **Check the monitor** | Check the monitor connection and click **Refresh**. If the PC cannot confirm the previous gains, follow **Recovery** under [RGB balance](#rgb-balance). |
 
 #### Eyedropper and ICC profiles
 
@@ -143,17 +172,40 @@ Choose **Manual slider** or move the slider in LumaPair. You can now select the 
 
 Pressing **+** or **−** in the app window or scrolling the mouse wheel over the slider also switches to manual control. Set the increment under **Presets → Step size**. The default is 5 percentage points.
 
-After a manual adjustment or a quick preset, select [**Restore source**](images/en/return.png) beside the source list or in the tray menu. This option appears when the previous source is available. LumaPair follows its **current brightness**. For example, if the laptop changed from 60% to 35% while you were in manual mode, sync now uses 35%. The command does not restore the earlier level.
+**Laptop keys.** After moving the shared slider, use a laptop brightness key to change the built-in display’s brightness. LumaPair resumes following that display if it was the previous source, selected automatically or by name. The laptop and at least one external monitor must both be synced. An individual level, an active app or schedule rule, or an active workspace prevents the switch.
 
-### Set an offset
+LumaPair listens for Windows brightness events (WMI). If an event is missed, it checks the level every 2 seconds, or every 4 seconds after 30 seconds of steady operation on battery. Each external display still uses its own calibration curve, manual adjustment and active limits.
 
-Two panels at the same percentage can look different. With default calibration and no limits, a **+5** offset maps a 40% source to 45%. If it looks too bright, try **−5**. The **Screens** tab lets you set each receiver's offset from −50 to +50 percentage points.
+You can also select [**Restore source**](images/en/return.png) beside the source list or in the tray menu. This option appears when the previous source is available. LumaPair follows its **current brightness**. For example, if the external source changed from 60% to 35% while you were in manual mode, sync now uses 35%. The command does not restore the earlier level.
+
+### Choose the brightness of a synced display
+
+On **Screens**, choose a target percentage under **Set to** for a synced display. The list accounts for calibration, the display’s brightness range and active limits. **Level** shows what the display currently reports. The source remains in control.
+
+LumaPair saves the difference from the calibrated level, up to 50 percentage points in either direction. If calibration gives 19% and you choose 23%, the display will aim for 29% when the calibrated level reaches 25%, provided no limit applies. Choose **Use calibrated brightness** to clear the adjustment.
+
+If the display has a temporary individual level, selecting a percentage changes that level for this session. **Use calibrated brightness** also ends the individual override.
 
 ### Calibrate a display
 
+#### Match brightness
+
+1. Finish adjusting RGB first. On **Screens**, check the active **Source** and turn on **Sync** for the receiving monitor. If the shared slider is in control, choose **Restore source** or select a display as the source.
+2. Click [**Match brightness**](brightness-match.md#match-brightness) below the receiving monitor’s name. Check the reference screen and its brightness. To start at the receiver’s brightness when the window opened, click **Use the current level**. The estimate from display data is a starting point. LumaPair does not measure nits.
+3. Click **Test for 90 seconds**. Leave the source unchanged and adjust the receiver until the light gray bars look alike. Once the monitor confirms the level, click **Save this point** before time runs out.
+4. Change the source brightness with your usual keys, then reopen **Match brightness**. **Next suggested source level** helps you choose another level. Repeat at low, medium and high brightness. **Confirmed levels** lists the pairs you saved. LumaPair interpolates between them.
+
+Saving updates the receiver’s curve and clears its manual adjustment. Saving again at the same source level replaces just that point. To replace all confirmed levels, choose **Start over** before saving. A different reference also starts a new curve on save. Canceling or letting the timer run out preserves the previous curve.
+
+If a brightness limit blocks saving, remove it before retrying. If a point conflicts with another, check the active source and compare again. The receiver’s brightness must stay the same or rise as the source gets brighter.
+
+#### Edit five fixed levels
+
 Open [**Brightness calibration**](images/en/calibration.png) for a display on the map. Set the output for source levels of **0, 25, 50, 75 and 100%**. Each value must equal or exceed the previous one. LumaPair interpolates the levels between points.
 
-Use **Preview** to try a level without changing the display. **Save** applies the curve when the screen receives brightness. To restore a straight line, select **Reset to defaults** and **Save**.
+**Why does a synced screen show 19% at 31%?** Look under the screen name. **Brightness calibration 31% → 19%** shows how the curve maps the shared level to that display. **After manual adjustment** shows the result when a saved adjustment applies. RGB changes can affect visible brightness. [Match brightness again](brightness-match.md#match-brightness) after changing the color balance.
+
+Use **Preview** to try a level without changing the display. **Save** applies the curve when the screen receives brightness. Saving edits to these five levels replaces the points confirmed in **Match brightness**. To restore a straight line, select **Reset to defaults** and **Save**.
 
 ### Set a brightness range
 
@@ -161,7 +213,7 @@ In **Screens → Screen map**, select a display and click **Brightness range**. 
 
 For shared brightness, LumaPair applies the calibration curve, adds the offset, then keeps the result within the screen’s range. Individual and group levels skip the curve and offset. The lowest active battery, scheduled, idle or timer limit applies last and can take brightness **below the minimum**.
 
-For example, a curve maps 50% to 38%. An offset of +5 gives 43%. A minimum of 45% raises it to 45%, then a 40% timer limit brings it down to 40%. A monitor may round to its nearest supported step.
+For example, calibration maps 50% to 38%. A minimum of 45% raises the target to 45%, then a 40% timer limit brings it down to 40%. The display may round to its nearest supported step.
 
 ## Automation
 
@@ -356,13 +408,13 @@ Open [**Screens → Diagnostics**](images/en/diagnostics.png), choose a display 
 
 ## Privacy and removal
 
-[Color Match](#color-match) stores the original and saved RGB values and pending recovery values under `HKCU\Software\LumaPair\RGB`, outside the exported profile. The optional phone session uses a local HTTP connection. The phone processes photos. The desktop receives numerical samples and keeps them in memory for the comparison. End the session before leaving the PC.
+[Color Match](#color-match) stores the original and saved RGB values and pending recovery values under `HKCU\Software\LumaPair\RGB`, outside the exported profile. Opening **RGB** with two available displays can start a local HTTP session automatically. The phone processes photos. The desktop receives numerical samples and keeps them in memory for the comparison. End the session before leaving the PC.
 
-Each user’s profile is stored in `HKCU\Software\LumaPair`. It includes language, theme, tray preferences, display names, source, calibration, offsets, rules, timer and pause deadlines, shortcuts and pending monitor restores. LumaPair identifies a display using a fingerprint of its device path. The optional service keeps the settings it receives in memory while the tray agent is connected. The agent handles app profiles, workspaces and the weekly schedule itself.
+Each user’s profile is stored in `HKCU\Software\LumaPair`. It includes language, theme, tray preferences, display names, source, calibration, offsets, rules, timer and pause deadlines, shortcuts and pending monitor restores. LumaPair identifies a display using a fingerprint of its device path. The optional service keeps the active profile in memory for that connection.
 
 The registry and exported JSON also contain the EXE names you choose, weekly intervals, workspace and group names, display assignments and brightness ranges. With app rules enabled and profiles configured, LumaPair checks the foreground process name locally. It saves no executable paths, window titles or app usage history. Manual contrast, volume and input commands stay out of both the registry profile and JSON.
 
-Display control works offline. LumaPair sends no telemetry. The optional GitHub update check needs internet access. LumaPair registers the six global shortcuts with Windows when enabled and available. It does not record typed text. For idle rules, Windows provides the time of the last input.
+Display control works offline. LumaPair sends no telemetry. The optional GitHub update check needs internet access. It registers the six global shortcuts with Windows when enabled and available. It does not record typed text. For idle rules, Windows provides the time of the last input.
 
 Wheel control uses a Windows mouse hook to handle vertical wheel events. With **Alt + wheel** off, the listener runs only while the pointer is over the tray icon and tray scrolling is available. Enabling **Alt + wheel** also keeps it active while eligible displays are available. LumaPair checks modifier keys and pointer location to identify the target. It saves no pointer history. Turn both wheel options off to disable this listener.
 

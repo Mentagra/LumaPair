@@ -437,20 +437,21 @@ namespace LumaPair
                 int basis=ui.CurrentLevel();
                 if (basis<0) { Message(L.Text("Source unavailable. Select another screen or switch to manual control.")); return; }
                 int local;
-                if(!v.Automatic && c.Individual.TryGetValue(p.Id,out local)) {
+                bool automatic=v.Automatic && c.FollowRules;
+                if(!automatic && c.Source=="manual" && c.Individual.TryGetValue(p.Id,out local)) {
                     Pair(L.Text("Individual brightness"),Percent(local));
                     banner.Text=L.Text("A shared adjustment resets individual levels.");
                 } else {
-                    Pair(v.Automatic ? (v.ProgramRule ? L.Text("App profiles") : L.Text("Weekly schedule")) :
+                    Pair(automatic ? (v.ProgramRule ? L.Text("App profiles") : L.Text("Weekly schedule")) :
                         source==null?L.Text("Manual slider"):ui.DisplayName(source),Percent(basis));
-                    int calibrated=c.Calibrated(p.Id,basis);
+                    int calibrated=c.Calibrated(p.Id,basis,automatic ? null : sourceId);
                     if (calibrated!=basis) Pair(L.Text("Brightness calibration"),Percent(calibrated));
-                    int delta=c.Offset(p.Id);
-                    Pair(L.Text("Offset"),delta.ToString("+0;-0;0",CultureInfo.InvariantCulture));
+                    if (c.Offset(p.Id)!=0)
+                        Pair(L.Text("After manual adjustment"),Percent(Math.Max(0,Math.Min(100,calibrated+c.Offset(p.Id)))));
                 }
                 if(c.Floor(p.Id)>0 || c.Ceiling(p.Id)<100)
                     Pair(L.Text("Brightness range"),Percent(c.Floor(p.Id))+" – "+Percent(c.Ceiling(p.Id)));
-                int requested=v.Automatic ? c.SharedTarget(p.Id,basis) : c.Requested(p.Id,basis);
+                int requested=automatic ? c.SharedTarget(p.Id,basis) : c.Requested(p.Id,basis,sourceId);
                 if (v.Cap<100) {
                     if ((v.Limits&LimitCause.Battery)!=0) Pair(L.Text("Battery limit"),Percent(v.Cap));
                     if ((v.Limits&LimitCause.Idle)!=0) Pair(L.Text("Idle brightness limit"),Percent(v.Cap));

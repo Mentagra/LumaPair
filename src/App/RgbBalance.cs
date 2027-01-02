@@ -59,11 +59,11 @@ namespace LumaPair
     // and the Windows service. Neither startup nor profile import applies RGB.
     internal sealed class RgbHistory
     {
-        internal readonly RgbLevels Original, Saved, Previous;
+        internal readonly RgbLevels Original, Saved, Previous, Applied;
 
-        internal RgbHistory(RgbLevels original, RgbLevels saved, RgbLevels previous)
+        internal RgbHistory(RgbLevels original, RgbLevels saved, RgbLevels previous,RgbLevels applied=null)
         {
-            Original=original; Saved=saved; Previous=previous;
+            Original=original; Saved=saved; Previous=previous; Applied=applied;
         }
 
         internal static string Key(string id, RgbLevels x)
@@ -75,8 +75,10 @@ namespace LumaPair
 
         internal string Encode()
         {
-            return "1|"+Original.Encode()+"|"+(Saved==null ? "" : Saved.Encode())+"|"+
-                (Previous==null ? "" : Previous.Encode());
+            // Only a verified, still temporary Windows preview uses v2.
+            // Existing saved profiles and all DDC records retain their format.
+            return (Applied==null ? "1|" : "2|")+Original.Encode()+"|"+(Saved==null ? "" : Saved.Encode())+"|"+
+                (Previous==null ? "" : Previous.Encode())+(Applied==null ? "" : "|"+Applied.Encode());
         }
 
         internal static RgbHistory Decode(string value, RgbLevels current)
@@ -84,14 +86,16 @@ namespace LumaPair
             if (value==null) return new RgbHistory(current,null,null);
             if (value.Length>160) throw new InvalidDataException();
             string[] parts=value.Split('|');
-            if (parts.Length!=4 || parts[0]!="1" || parts[1].Length==0) throw new InvalidDataException();
-            var levels=new RgbLevels[3];
-            for(int i=0; i<3; ++i) {
+            bool pending=parts.Length==5 && parts[0]=="2" && parts[3].Length>0 && parts[4].Length>0;
+            if ((!pending && (parts.Length!=4 || parts[0]!="1")) || parts[1].Length==0)
+                throw new InvalidDataException();
+            var levels=new RgbLevels[4];
+            for(int i=0; i<parts.Length-1; ++i) {
                 if (parts[i+1].Length==0) continue;
                 levels[i]=RgbLevels.Parse(parts[i+1]);
                 if (!RgbBalance.Visible(levels[i]) || !current.Compatible(levels[i])) throw new InvalidDataException();
             }
-            return new RgbHistory(levels[0],levels[1],levels[2]);
+            return new RgbHistory(levels[0],levels[1],levels[2],levels[3]);
         }
 
         const string Path=@"Software\LumaPair\RGB";

@@ -57,13 +57,13 @@ namespace LumaPair
             string a = new string('1', 64), bad = new string('2', 64), b = new string('3', 64);
             var inventory = new List<Panel> {
                 new Panel { Id = a, Percent = -1, Name = "Left", Left = -1920 },
-                new Panel { Id = bad, Percent = -1 },
+                new Panel { Id = bad, Percent = -1, DeviceName=@"\\.\DISPLAY2" },
                 new Panel { Id = b, Percent = -1, Primary = true },
                 new Panel { Id = new string('4',64), BuiltIn = true, Percent = 52 },
                 new Panel { Id = new string('5',64), Error = "Ambiguous", Percent = -1 }
             };
             int opened = 0, closed = 0, reads = 0;
-            bool hang = true, wrong = false, cancel = false, stale = false;
+            bool hang = true, wrong = false, cancel = false, stale = false, remapped=false;
             var blocked = new TaskCompletionSource<string>();
             Func<string, Task<string>> reply = command => {
                 ++reads;
@@ -73,6 +73,7 @@ namespace LumaPair
                 if (id == bad && hang) throw new TimeoutException();
                 if (id == bad && cancel) { stale = true; return blocked.Task; }
                 var result = new Panel { Id = id == bad && wrong ? a : id, Percent = id == a ? 42 : 65 };
+                if (id==bad) result.DeviceName=remapped ? @"\\.\DISPLAY7" : @"\\.\DISPLAY2";
                 return Task.FromResult("LP2." + Transport.Encode(new List<Panel> { result }));
             };
             var reader = new Transport.Reader(() => {
@@ -91,6 +92,13 @@ namespace LumaPair
                 panels = reader.Scan(null);
                 expect(opened == 2 && reads == 8 && panels[1].Usable,
                     "the next inventory reuses the replacement and recovers the failed display");
+                remapped=true;
+                panels=reader.Scan(null);
+                expect(!panels[1].Usable && panels[1].Percent<0 && panels[1].Error==Transport.Failure &&
+                    panels[0].Usable && panels[2].Usable,
+                    "a reconnected HDMI output cannot fill the previous desktop map with a new reading");
+                inventory[1].DeviceName=@"\\.\DISPLAY7";
+                expect(reader.Scan(null)[1].Usable,"next inventory accepts the new output after hotplug");
                 wrong = true;
                 panels = reader.Scan(null);
                 expect(!panels[1].Usable && panels[1].Error == Transport.Failure && panels[2].Usable,
@@ -126,6 +134,31 @@ namespace LumaPair
                 expect(cancelled && reads == before && opened == closed,
                     "lid closing during process startup prevents the first request");
             } finally { reader.Stop(); }
+
+            // Stop, worker death and timeouts must invalidate the same
+            // channel on WMI reads as on DDC, even across a fresh resume.
+            int starts=0, ends=0;
+            var hung=new TaskCompletionSource<string>();
+            var wmi=new Transport.Reader(()=> {
+                int n=++starts;
+                return new Pipe {
+                    Reply=_=>n==1 ? hung.Task : Task.FromResult(n==2 ? null : "LP2.53"),
+                    Closed=()=>++ends
+                };
+            });
+            string query="internal "+inventory[3].Id;
+            try {
+                bool timeout=false, lost=false;
+                try { wmi.Ask(query,10,null); } catch (TimeoutException) { timeout=true; }
+                expect(timeout && ends==1,"a stalled WMI request releases the reader");
+                try { wmi.Ask(query,1000,null); } catch (System.IO.IOException) { lost=true; }
+                expect(lost && ends==2,"EOF during a WMI read invalidates the worker");
+                hung.SetResult("LP2.10");
+                expect(wmi.Ask(query,1000,null)=="53" && starts==3,"ignore pre-sleep WMI completion");
+                wmi.Stop();
+                expect(wmi.Ask(query,1000,null)=="53" && starts==4,"fresh worker on resume");
+            } finally { wmi.Stop(); }
+            expect(starts==ends,"no abandoned WMI readers");
         }
 
         internal static void Run(Action<bool, string> expect)

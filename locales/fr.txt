@@ -151,7 +151,7 @@ S150	Luminosité commune
 S151	Le curseur est désactivé pendant la pause. Cliquez sur « Reprendre » pour contrôler les écrans.
 S152	Sélectionnez les écrans dans la colonne « Synchro ».
 S153	Cliquez sur le pourcentage d’un écran pour voir le calcul de la luminosité ou régler l’étalonnage.
-S154	Avec un écart nul, les écrans suivent la luminosité de la source. Déplacer le curseur active le mode manuel.
+S154	L’étalonnage reste actif même si l’écart est de 0. Déplacez le curseur pour passer en mode manuel.
 S155	Version
 S156	Écrire à l’auteur dans l’application de messagerie
 S157	Impossible d’ouvrir la messagerie. Copiez l’adresse avec le bouton à côté.
@@ -406,19 +406,19 @@ S405	Pipette
 S406	Profils ICC
 S407	Créer un code QR
 S408	Terminer la session
-S409	Utilisez uniquement un réseau Wi-Fi de confiance. La connexion HTTP locale n’est pas chiffrée. Seules six valeurs RVB sont envoyées.
-S410	Ouvrez le lien du code QR. Photographiez les deux carrés gris ensemble. Cliquez sur un cadre pour revenir ici. La session dure 10 minutes.
+S409	Utilisez un réseau Wi-Fi de confiance. La connexion HTTP locale n’est pas chiffrée. Les photos restent sur votre téléphone. Le téléphone envoie les valeurs RVB et les identifiants de mesure et de tentative.
+S410	Scannez le code QR. Prenez une photo par écran dans l’ordre des numéros. La session dure 10 minutes.
 S411	Aucune connexion locale. Vérifiez le Wi-Fi et démarrez une nouvelle session.
 S412	Écart de couleur
 S413	Avant
 S414	Après
 S415	Vérifiez les valeurs RVB proposées sur ce PC avant de lancer l’aperçu.
-S416	Aperçu de 45 secondes
-S417	Photographiez à nouveau les mêmes plages de couleur maintenant.
+S416	Essayer pendant 90 secondes
+S417	Photographiez maintenant séparément l’écran de référence et l’écran à régler.
 S418	Pas d’amélioration nette. Rétablissement des réglages précédents.
 S419	Les couleurs sont plus proches. Conservez le résultat s’il vous convient.
 S420	Aucun réglage nécessaire à ce niveau de précision.
-S421	Reprenez la photo. Vérifiez l’éclairage et cadrez les deux cadres en entier.
+S421	Vérifiez l’éclairage et reprenez les photos.
 S422	Prélever la référence
 S423	Prélever la cible
 S424	Placez le pointeur sur l’écran sélectionné. Prélèvement dans
@@ -430,4 +430,91 @@ S429	Les profils ne contiennent pas assez de données pour une correction.
 S430	Les écarts RVB relatifs sont approximatifs. Plus ils sont faibles, mieux c’est.
 S431	Nouvelle comparaison
 S432	Si la page expire, relancez la session avec le téléphone.
-S433	Photographiez les deux cadres colorés en une seule prise. Le téléphone repère automatiquement leurs centres.
+S433	Chaque photo doit montrer un seul cadre en gros plan. Si possible, verrouillez l’exposition et la balance des blancs.
+S434	En attente de connexion du téléphone
+S435	Téléphone connecté
+S436	En attente de reconnexion du téléphone
+S437	Ce code QR a expiré. Créez-en un nouveau.
+S438	Nouveau code QR
+S439	Écrans à photographier
+S440	Photos nécessaires
+S441	Écran suivant
+S442	Prenez les premières photos
+S443	Essayez les nouvelles couleurs
+S444	Prenez deux autres photos
+S445	Choisissez les couleurs à conserver
+S446	Les couleurs sont déjà très proches
+S447	Nouvelles couleurs enregistrées
+S448	Le délai a expiré avant la réception des deux photos.
+S449	Le délai a expiré avant que vous ayez enregistré les modifications.
+S450	La deuxième mesure n’a pas montré d’amélioration nette.
+S451	Vous avez annulé l’aperçu.
+S452	Le moniteur n’a pas appliqué les nouvelles couleurs.
+S453	Impossible d’enregistrer les nouveaux réglages.
+S454	Impossible de vérifier les nouvelles couleurs.
+S455	Les mesures sont trop différentes pour valider le résultat.
+S456	Les couleurs d’origine ont été rétablies.
+S457	Seules les couleurs de cet écran changeront. Cliquez sur le bouton ci-dessous, puis prenez deux nouvelles photos. Sans enregistrement, les couleurs d’origine seront rétablies.
+S458	Gardez la page ouverte sur votre téléphone. Photographiez chaque cadre dans l’ordre, puis envoyez les mesures.
+S459	Les photos restent sur votre téléphone.
+S460	Aucune modification n’a été enregistrée.
+S461	Terminez la comparaison avant la fin de la session.
+S462	Pour réessayer, choisissez « Nouvelle comparaison ». Inutile de créer un autre code QR.
+S463	Les couleurs étaient plus proches. La prochaine fois, cliquez sur « Conserver » avant la fin du décompte.
+S464	C’est terminé. Vous pouvez fermer cette fenêtre.
+S465	Prêt à commencer ? Gardez votre téléphone à portée de main.
+S466	Options de la session
+S467	Premières mesures reçues. Les couleurs n’ont pas encore changé.
+S468	Ce mode couleur verrouille les réglages RVB
+S469	Activer les couleurs personnalisées
+S470	Vérifier le mode
+S471	Avant de prendre les photos, passez le moniteur en mode couleur personnalisé. Les couleurs peuvent changer. Ce mode reste actif après la fermeture de LumaPair.
+S472	Le moniteur n’a pas changé de mode. Sélectionnez le mode couleur personnalisé dans le menu du moniteur, puis cliquez sur « Vérifier le mode ».
+S473	Rétablir le mode précédent
+S474	Le mode couleur personnalisé est actif. Prenez de nouvelles photos.
+S475	Changement de mode couleur…
+S476	Le mode précédent n’a pas été rétabli. Vérifiez le menu du moniteur.
+S477	Le changement de mode efface les mesures en cours.
+S478	À la fin du compte à rebours de l’aperçu, seules les valeurs RVB du mode couleur actuel sont rétablies.
+S479	Correction des couleurs sous Windows · mode du moniteur inchangé
+S480	La correction des couleurs sous Windows est indisponible. Vérifiez le HDR ou les autres réglages de couleur, puis cliquez sur « Actualiser ».
+S481	Préparation du moniteur pour les photos…
+S482	Le moniteur est prêt. Scannez le code QR.
+S483	Régler à
+S484	Choisissez la luminosité souhaitée pour cet écran. Il continuera de suivre la source. La liste tient compte de l’étalonnage et des limites actives.
+S485	Utiliser la luminosité étalonnée
+S486	Après réglage manuel
+S487	Si Windows réinitialise les couleurs, choisissez « Balance enregistrée » pour réappliquer la correction.
+S488	Scannez un nouveau code QR avant de lancer l’aperçu. Vos mesures seront conservées.
+S489	Scannez le code QR pour continuer avec ces mesures.
+S490	Reprenez une photo de l’écran
+S491	L’aperçu continue. Suivez les instructions sur le téléphone. Le compte à rebours ne repart pas de zéro.
+S492	Harmoniser la luminosité
+S493	Estimation d’après les données des écrans
+S494	Comparez les bandes blanches et grises. Réglez cet écran jusqu’à ce que les bandes gris clair se ressemblent.
+S495	Aucune donnée fiable sur les écrans. Partez de la luminosité actuelle et comparez les bandes à l’œil.
+S496	Luminosité maximale nominale sur fond blanc en plein écran
+S497	Tester pendant 90 secondes
+S498	La nouvelle courbe remplace le réglage manuel de cet écran. Annulez pour rétablir les réglages précédents.
+S499	Les réglages de luminosité ont changé. Fermez cette fenêtre et réessayez.
+S500	Le moniteur approche de sa limite. Pour mieux harmoniser les écrans, réduisez la luminosité de la source.
+S501	Choisissez un écran comme source de luminosité et activez la synchronisation pour ce moniteur.
+S502	Le moniteur n’a pas encore confirmé ce niveau de luminosité.
+S503	Garder cette luminosité
+S504	Niveaux confirmés
+S505	Enregistrer ce point
+S506	Harmonisez la luminosité des bandes gris clair et enregistrez ce niveau. Répétez l’opération à luminosité faible, moyenne et élevée avec vos touches de luminosité habituelles.
+S507	L’enregistrement remplace la courbe précédente et efface le réglage manuel de cet écran.
+S508	La courbe conservera les autres niveaux confirmés.
+S509	Ce niveau est incompatible avec un autre niveau confirmé. Vérifiez la source et la luminosité ou recommencez.
+S510	Recommencer
+S511	Réglez la luminosité de la source, puis rouvrez « Harmoniser la luminosité » pour ajouter un point.
+S512	L’écran de référence a changé. L’enregistrement lancera un nouvel étalonnage.
+S513	Une limite de luminosité est active. Désactivez-la avant d’enregistrer ce point.
+S514	Prochain niveau conseillé pour la source
+S515	Utiliser le niveau actuel
+S516	Si vous modifiez ces cinq niveaux, ils remplaceront tous les points confirmés à l’enregistrement.
+S517	Le moniteur n’a pas confirmé le niveau demandé. Essayez une valeur proche.
+S518	Cet étalonnage correspond à un autre écran de référence. Il ne s’applique pas à la source actuelle.
+S519	Les couleurs diffèrent, mais cet écran ne permet pas d’appliquer la correction RVB proposée.
+S520	Le profil a changé. Vos modifications ne sont pas enregistrées. Quittez LumaPair depuis la zone de notification et rouvrez-le.

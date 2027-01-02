@@ -15,7 +15,7 @@ namespace LumaPair
         static readonly UTF8Encoding Utf8 = new UTF8Encoding(false,true);
         static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
         static readonly string[] Local = {
-            "Enabled","PauseEnd","TimerEnd","TimerCap","TimerMinutes","LidCandidates","Restore","AutoStart"
+            "Enabled","PauseEnd","TimerEnd","TimerCap","TimerMinutes","LidCandidates","SyncCandidates","Restore","AutoStart"
         };
         internal static readonly string[] AutomationFields = {
             "Programs", "Ranges", "Workspaces", "Weekly", "FadeMs", "FollowRules"
@@ -69,17 +69,13 @@ namespace LumaPair
             next.PresentationEnd = current.PresentationEnd;
         }
 
-        // The registry adapter writes multiple values. If any write or the new
-        // window fails, put back the live snapshot including unsaved UI changes.
-        internal static void Commit(Config current, Config next, Action<Config> store, Action publish)
+        // Flush only an outstanding local edit. The store keeps the per-value
+        // undo stack live through publication. Never replay a whole profile
+        // over another session's changes after a failed write or publication.
+        internal static void Commit(Config pending, Config next, Action<Config,Action> store, Action publish)
         {
-            try {
-                store(next);
-                publish();
-            } catch {
-                store(current);
-                throw;
-            }
+            if (pending!=null) store(pending,null);
+            store(next,publish);
         }
 
         internal static Config Decode(byte[] bytes, Config current)
@@ -126,15 +122,22 @@ namespace LumaPair
 
         internal static void Save(string path, Config c)
         {
+            Save(path,c,(file,bytes)=>file.Write(bytes,0,bytes.Length));
+        }
+
+        internal static void Save(string path, Config c, Action<Stream,byte[]> write)
+        {
             if (!String.Equals(Path.GetExtension(path),".json",StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException();
             byte[] bytes = Encode(c);
-            string temp = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)),Path.GetRandomFileName());
+            path = Path.GetFullPath(path);
+            string temp = Path.Combine(Path.GetDirectoryName(path),Path.GetRandomFileName());
             bool created = false;
             try {
                 using (var file = new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None)) {
                     created = true;
-                    file.Write(bytes,0,bytes.Length);
+                    write(file,bytes);
+                    if (file.Length!=bytes.Length) throw new IOException();
                     file.Flush(true);
                 }
                 if (File.Exists(path)) File.Replace(temp,path,null);

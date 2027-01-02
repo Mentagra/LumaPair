@@ -13,6 +13,7 @@ namespace LumaPair
     {
         void ManualOverride()
         {
+            initialDesktopUntil=0;
             if (c.HasBrightnessRules) c.FollowRules=false;
         }
 

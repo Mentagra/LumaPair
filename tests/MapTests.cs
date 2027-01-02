@@ -43,7 +43,8 @@ namespace LumaPair
             ui.Render(v);
             var map=new Interface.DisplayMap(ui,ui.Window,second.Id,false);
             Func<string,bool> has = text=>Controls<TextBlock>(map.Detail).Any(t=>t.Text.Contains(text));
-            Expect(has("07:00") && has("+5") && has("30 %"),"explanation of cap and end time");
+            Expect(has("07:00") && has(L.Text("After manual adjustment")) && has("69 %") && has("30 %"),
+                "explanation of manual setting and active cap");
             c.SetCalibration(second.Id,new[] {0,16,38,65,95});
             map.Refresh();
             Expect(has(L.Text("Brightness calibration")) && has(c.Calibrated(second.Id,64)+" %"),"curve precedes offset and cap");

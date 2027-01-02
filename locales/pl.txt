@@ -151,7 +151,7 @@ S150	Wspólna jasność
 S151	Suwak jest nieaktywny podczas pauzy. Kliknij „Wznów”, aby znów sterować ekranami.
 S152	Wybierz ekrany w kolumnie „Synchr.”.
 S153	Kliknij wartość procentową ekranu, aby sprawdzić sposób obliczania jasności lub dostosować kalibrację.
-S154	Przy zerowej korekcie ekrany powtarzają jasność źródła. Suwak włącza tryb ręczny.
+S154	Kalibracja działa także przy korekcie równej 0. Przesuń suwak, aby przejść do trybu ręcznego.
 S155	Wersja
 S156	Napisz do autora w aplikacji pocztowej
 S157	Nie udało się otworzyć aplikacji pocztowej. Skopiuj adres przyciskiem obok.
@@ -406,19 +406,19 @@ S405	Pipeta
 S406	Profile ICC
 S407	Utwórz kod QR
 S408	Zakończ sesję
-S409	Korzystaj tylko z zaufanej sieci Wi-Fi. Lokalne połączenie HTTP nie jest szyfrowane. Wysyłanych jest tylko sześć wartości RGB.
-S410	Otwórz link z kodu QR. Sfotografuj oba szare kwadraty razem. Kliknij ramkę, aby tu wrócić. Sesja trwa 10 minut.
+S409	Korzystaj z zaufanej sieci Wi-Fi. Lokalne połączenie HTTP nie jest szyfrowane. Zdjęcia pozostają na telefonie. Wysyłane są wartości RGB oraz identyfikatory pomiaru i próby.
+S410	Zeskanuj kod QR. Zrób po jednym zdjęciu każdego ekranu w kolejności numerów. Sesja trwa 10 minut.
 S411	Brak połączenia z siecią lokalną. Sprawdź Wi-Fi i rozpocznij nową sesję.
 S412	Różnica kolorów
 S413	Przed
 S414	Po
 S415	Przed włączeniem podglądu sprawdź proponowane wartości RGB na tym komputerze.
-S416	Podgląd przez 45 sekund
-S417	Teraz ponownie sfotografuj te same pola.
+S416	Wypróbuj przez 90 sekund
+S417	Teraz sfotografuj osobno ekran wzorcowy i ekran regulowany.
 S418	Brak wyraźnej poprawy. Przywracanie poprzednich ustawień.
 S419	Kolory są bardziej zbliżone. Zachowaj wynik, jeśli Ci odpowiada.
 S420	Przy tej dokładności korekta jest zbędna.
-S421	Zrób zdjęcie ponownie. Sprawdź oświetlenie i upewnij się, że widać obie ramki w całości.
+S421	Sprawdź oświetlenie i ponownie zrób zdjęcia.
 S422	Pobierz wzorzec
 S423	Pobierz próbkę
 S424	Przesuń wskaźnik na wybrany ekran. Pobranie próbki za
@@ -430,4 +430,91 @@ S429	Profile zawierają za mało danych do korekty.
 S430	Względne różnice RGB są przybliżone. Im mniejsza wartość, tym lepiej.
 S431	Nowe porównanie
 S432	Jeśli strona wygasła, rozpocznij nową sesję z telefonem.
-S433	Ujmij obie kolorowe ramki na jednym zdjęciu. Telefon automatycznie znajdzie ich środki.
+S433	Na każdym zdjęciu jedna ramka powinna wypełniać cały kadr. Jeśli to możliwe, zablokuj ekspozycję i balans bieli.
+S434	Oczekiwanie na połączenie telefonu
+S435	Telefon połączony
+S436	Oczekiwanie na ponowne połączenie telefonu
+S437	Ten kod QR wygasł. Utwórz nowy.
+S438	Nowy kod QR
+S439	Ekrany do sfotografowania
+S440	Wymagane zdjęcia
+S441	Następny ekran
+S442	Zrób pierwsze zdjęcia
+S443	Wypróbuj nowe kolory
+S444	Zrób jeszcze dwa zdjęcia
+S445	Wybierz kolory, które chcesz zachować
+S446	Kolory są już bardzo zbliżone
+S447	Zapisano nowe kolory
+S448	Czas minął, zanim dotarły oba zdjęcia.
+S449	Czas minął przed zapisaniem zmian.
+S450	Drugi pomiar nie wykazał wyraźnej poprawy.
+S451	Anulowano podgląd.
+S452	Monitor nie zastosował nowych kolorów.
+S453	Nie udało się zapisać nowych ustawień.
+S454	Nie udało się zweryfikować nowych kolorów.
+S455	Pomiary zbyt mocno się różnią, aby potwierdzić wynik.
+S456	Przywrócono pierwotne kolory.
+S457	Zmienią się tylko kolory na tym ekranie. Kliknij przycisk poniżej i zrób dwa nowe zdjęcia. Jeśli nie zapiszesz zmian, wrócą pierwotne kolory.
+S458	Pozostaw stronę otwartą na telefonie. Zrób po jednym zdjęciu każdej ramki w podanej kolejności i wyślij wyniki pomiarów.
+S459	Zdjęcia pozostają na telefonie.
+S460	Nic nie zapisano.
+S461	Zakończ porównanie przed końcem sesji.
+S462	Wybierz „Nowe porównanie”, aby spróbować ponownie. Nie potrzebujesz nowego kodu QR.
+S463	Kolory były bardziej zbliżone. Następnym razem kliknij „Zachowaj zmiany”, zanim upłynie czas.
+S464	Gotowe. Możesz zamknąć to okno.
+S465	Zaczynamy? Miej telefon pod ręką.
+S466	Opcje sesji
+S467	Odebrano pierwsze pomiary. Kolory jeszcze się nie zmieniły.
+S468	Ten tryb kolorów blokuje regulację RGB
+S469	Włącz własne kolory
+S470	Sprawdź tryb
+S471	Przed zrobieniem zdjęć włącz na monitorze własny tryb kolorów. Zmiana trybu może wpłynąć na kolory. Tryb pozostanie włączony po zamknięciu aplikacji LumaPair.
+S472	Monitor nie zmienił trybu. Wybierz własny tryb kolorów w menu monitora, a następnie kliknij „Sprawdź tryb”.
+S473	Przywróć poprzedni tryb
+S474	Własny tryb kolorów jest włączony. Zrób nowe zdjęcia.
+S475	Zmiana trybu kolorów…
+S476	Nie udało się przywrócić poprzedniego trybu. Sprawdź menu monitora.
+S477	Po zmianie trybu bieżące pomiary zostaną utracone.
+S478	Po upływie czasu podglądu przywracane są tylko wartości RGB w bieżącym trybie kolorów.
+S479	Korekcja kolorów w Windows · tryb monitora bez zmian
+S480	Korekcja kolorów w Windows jest niedostępna. Sprawdź ustawienia HDR lub inne ustawienia kolorów i kliknij „Odśwież”.
+S481	Przygotowywanie monitora do zdjęć…
+S482	Monitor jest gotowy. Zeskanuj kod QR.
+S483	Ustaw na
+S484	Wybierz jasność tego ekranu. Nadal będzie ona zależeć od źródła. Lista uwzględnia kalibrację i aktywne ograniczenia.
+S485	Użyj jasności po kalibracji
+S486	Po ręcznej regulacji
+S487	Jeśli system Windows zresetuje kolory, wybierz „Zapisany balans”, aby ponownie zastosować korekcję.
+S488	Przed rozpoczęciem podglądu zeskanuj nowy kod QR. Pomiary zostaną zachowane.
+S489	Zeskanuj kod QR, aby kontynuować z tymi pomiarami.
+S490	Zrób ponownie zdjęcie ekranu
+S491	Podgląd nadal trwa. Postępuj zgodnie z instrukcjami na telefonie. Odliczanie nie zaczęło się od nowa.
+S492	Dopasuj jasność
+S493	Szacowanie na podstawie danych ekranów
+S494	Porównaj białe i szare pasy. Dostosuj jasność tego ekranu tak, aby jasnoszare pasy wyglądały tak samo.
+S495	Brak wiarygodnych danych ekranów. Zacznij od bieżącej jasności i porównaj pasy wzrokowo.
+S496	Maksymalna jasność znamionowa bieli na całym ekranie
+S497	Testuj przez 90 sekund
+S498	Nowa krzywa zastąpi ręczną regulację tego ekranu. Anuluj, aby przywrócić poprzednie ustawienia.
+S499	Ustawienia jasności uległy zmianie. Zamknij to okno i spróbuj ponownie.
+S500	Monitor jest blisko granicy jasności. Aby lepiej dopasować ekrany, zmniejsz jasność źródła.
+S501	Wybierz ekran jako źródło jasności i włącz synchronizację tego monitora.
+S502	Monitor nie potwierdził jeszcze tego poziomu jasności.
+S503	Zachowaj tę jasność
+S504	Potwierdzone poziomy
+S505	Zapisz ten punkt
+S506	Wyrównaj jasność jasnoszarych pasów i zapisz ten poziom. Powtórz przy niskiej, średniej i wysokiej jasności, używając zwykłych klawiszy regulacji jasności.
+S507	Zapisanie zastąpi poprzednią krzywą i usunie ręczną korektę dla tego ekranu.
+S508	Krzywa zachowa pozostałe potwierdzone poziomy.
+S509	Ten poziom koliduje z innym potwierdzonym poziomem. Sprawdź źródło i jasność lub zacznij od nowa.
+S510	Zacznij od nowa
+S511	Zmień jasność źródła i ponownie otwórz „Dopasuj jasność”, aby dodać kolejny punkt.
+S512	Ekran wzorcowy się zmienił. Zapisanie rozpocznie nową kalibrację.
+S513	Obowiązuje limit jasności. Wyłącz go przed zapisaniem tego punktu.
+S514	Następny zalecany poziom jasności źródła
+S515	Użyj bieżącego poziomu
+S516	Jeśli zmienisz te pięć poziomów, przy zapisywaniu zastąpią one wszystkie potwierdzone punkty.
+S517	Monitor nie potwierdził żądanego poziomu jasności. Spróbuj zbliżonej wartości.
+S518	Ta kalibracja dotyczy innego ekranu wzorcowego. Nie jest stosowana dla bieżącego źródła.
+S519	Kolory się różnią, ale na tym ekranie nie można zastosować proponowanej korekty RGB.
+S520	Profil się zmienił. Nie zapisano zmian. Zamknij LumaPair w obszarze powiadomień i uruchom ponownie.

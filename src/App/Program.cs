@@ -10,8 +10,9 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyCompany("LumaPair")]
 [assembly: AssemblyProduct("LumaPair")]
 [assembly: AssemblyDescription("Brightness sync and monitor control")]
-[assembly: AssemblyVersion("1.6.0.0")]
-[assembly: AssemblyFileVersion("1.6.0.0")]
+[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyFileVersion("2.0.0.20")]
+[assembly: AssemblyInformationalVersion("2.0.0")]
 [assembly: System.Runtime.InteropServices.DefaultDllImportSearchPaths(System.Runtime.InteropServices.DllImportSearchPath.System32)]
 
 namespace LumaPair
@@ -19,7 +20,7 @@ namespace LumaPair
     internal sealed class Program : IDisposable
     {
         readonly Application app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-        readonly DispatcherTimer saveTimer = new DispatcherTimer { Interval=TimeSpan.FromMilliseconds(300) };
+        readonly DeferredSave saveTimer;
         Config config;
         readonly Engine engine;
         Interface ui;
@@ -34,6 +35,8 @@ namespace LumaPair
         Program(EventWaitHandle activate)
         {
             config = Prefs.Load();
+            saveTimer=new DeferredSave(()=>Prefs.Save(config),
+                ()=>MessageBox.Show(Prefs.SaveFailure(L.Text("Could not save settings to your Windows profile.")),"LumaPair"));
             L.Select(config.Language);
             hotkeys = new Hotkeys(n => ui.QuickAdjust(n), i => ui.QuickPreset(i));
             Theme.Select(Theme.Read(config.ThemeChoice));
@@ -48,7 +51,6 @@ namespace LumaPair
                 Exit();
             };
             Microsoft.Win32.SystemEvents.UserPreferenceChanged += PreferenceChanged;
-            saveTimer.Tick += delegate { Flush(); };
             menu = CreateMenu();
             icon = System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
             tray = new Forms.NotifyIcon { Icon = icon, Text="LumaPair", ContextMenuStrip=menu, Visible=true };
@@ -67,6 +69,10 @@ namespace LumaPair
                 delegate { if (!exiting) app.Dispatcher.BeginInvoke(new Action(Open)); }, null,Timeout.Infinite,false);
             engine = new Engine(config, v => app.Dispatcher.BeginInvoke(new Action(delegate {
                 if (exiting) return;
+                if (v.LaptopInput!=null) {
+                    if (!engine.ResumeLaptop(v,config)) return;
+                    Save(false);
+                }
                 ui.Render(v);
                 TrayStatus(v);
             })));
@@ -88,11 +94,29 @@ namespace LumaPair
             // keys. Those changes must not reach the old profile or running agent.
             var result = new Interface(profile,startup,scan => { if (profile == config) Save(scan); },SetStartup,Exit,
                 enable => hotkeys.Configure(enable,profile.Shortcuts),PolicyClient.Installed);
+            result.KeysRegistered = () => hotkeys.Enabled;
             result.Window.Closing += Closing;
+            result.StoreCalibration = (candidate,publish) => {
+                if (exiting || result!=ui || profile!=config) throw new InvalidOperationException();
+                try { ProfileFile.Commit(saveTimer.IsEnabled ? config : null,candidate,Prefs.SaveAndPublish,publish); }
+                catch (Exception failure) {
+                    if (failure is Prefs.WriteConflictException || failure is AggregateException) saveTimer.Stop();
+                    throw;
+                }
+            };
+            result.CalibrationSaved = () => { Save(false); saveTimer.Stop(); };
+            result.TestCurve = trial => {
+                if (exiting || result!=ui || profile!=config) return null;
+                return engine.Preview(trial);
+            };
+            result.RgbEditing = () => engine.MarkRgbEditor();
+            result.CurrentLayout = () => engine.CurrentLayout(result.LastView);
+            result.PointSaved = check => engine.PointSaved(check);
+            result.ManualRequested = () => engine.ManualRequested();
             result.RequestProbe = (id,cancel,done) => engine.Diagnose(id,cancel,
                 report => { if (!exiting) app.Dispatcher.BeginInvoke(new Action(() => done(report))); });
             result.RequestControl = (id,command,cancel,done) => engine.Control(id,command,cancel,
-                reply => { if (!exiting) app.Dispatcher.BeginInvoke(new Action(() => done(reply))); });
+                reply => { if (!exiting) app.Dispatcher.BeginInvoke(new Action(() => done(reply))); },result.LastView);
             result.LanguageChanged = delegate { Save(false); QueueAppearance("LanguageChoice"); };
             result.ThemeChanged = delegate { Save(false); QueueAppearance("ThemeChoice"); };
             result.ImportProfile = next => result == ui && ApplyProfile(next);
@@ -184,9 +208,10 @@ namespace LumaPair
                     tray.ContextMenuStrip = nextMenu;
                     app.MainWindow = target;
                 };
-                if (importing) ProfileFile.Commit(config,next,Prefs.Save,publish);
+                if (importing) ProfileFile.Commit(saveTimer.IsEnabled ? config : null,next,Prefs.SaveAndPublish,publish);
                 else publish();
-            } catch {
+            } catch (Exception failure) {
+                if (failure is Prefs.WriteConflictException || failure is AggregateException) saveTimer.Stop();
                 tray.ContextMenuStrip = previousMenu;
                 app.MainWindow = window;
                 if (nextMenu != null) nextMenu.Dispose();
@@ -264,7 +289,7 @@ namespace LumaPair
 
         void Save(bool scan)
         {
-            saveTimer.Stop();
+            if (ui!=null) ui.BrightnessRevision++;
             saveTimer.Start();
             engine.Configure(config,scan);
             UpdateTray();
@@ -274,13 +299,6 @@ namespace LumaPair
         {
             bool ok = wheel.Configure(config.TrayWheel && ui.QuickAvailable, ui.WheelDevices());
             ui.RefreshFlyouts(ok);
-        }
-        void Flush()
-        {
-            if (!saveTimer.IsEnabled) return;
-            saveTimer.Stop();
-            try { Prefs.Save(config); }
-            catch { MessageBox.Show(L.Text("Could not save settings to your Windows profile."),"LumaPair"); }
         }
         bool SetStartup(bool value)
         {
@@ -307,6 +325,7 @@ namespace LumaPair
         {
             if (exiting) return;
             if (ui!=null && ui.DeferRgbExit(Exit)) return;
+            if (ui!=null && ui.DeferBrightnessExit(Exit)) return;
             exiting = true;
             ui.CloseFlyouts();
             ui.Window.Hide();
@@ -323,7 +342,7 @@ namespace LumaPair
             tray.Dispose();
             menu.Dispose();
             icon.Dispose();
-            Flush();
+            saveTimer.Flush(true);
             engine.Dispose();
         }
 
@@ -363,6 +382,70 @@ namespace LumaPair
                     "LumaPair",MessageBoxButton.OK,MessageBoxImage.Error);
                 return 1;
             }
+        }
+    }
+
+    internal sealed class DeferredSave
+    {
+        readonly DispatcherTimer timer=new DispatcherTimer();
+        readonly Action write, warn;
+        bool dirty, retried, warned, warnedConflict;
+
+        // An import must also account for an edit waiting only for shutdown.
+        internal bool IsEnabled { get { return dirty; } }
+
+        internal DeferredSave(Action write, Action warn)
+        {
+            this.write=write;
+            this.warn=warn;
+            timer.Tick+=delegate { Flush(); };
+        }
+
+        internal void Start()
+        {
+            timer.Stop();
+            dirty=true;
+            retried=false;
+            timer.Interval=TimeSpan.FromMilliseconds(300);
+            timer.Start();
+        }
+
+        // A committed import supersedes any queued changes to the old profile.
+        internal void Stop()
+        {
+            timer.Stop();
+            dirty=retried=warned=warnedConflict=false;
+        }
+
+        internal void Flush(bool final=false)
+        {
+            if (!dirty || (!final && !timer.IsEnabled)) return;
+            timer.Stop();
+            try { write(); }
+            catch (Exception error) {
+                // Retry a temporary storage failure once. A conflict or failed
+                // rollback must never cause another write, including on exit.
+                bool temporary=error is System.IO.IOException || error is UnauthorizedAccessException ||
+                    error is TimeoutException ||
+                    error is System.Security.SecurityException;
+                if (temporary && !final && !retried) {
+                    retried=true;
+                    timer.Interval=TimeSpan.FromMilliseconds(1500);
+                    timer.Start();
+                    return;
+                }
+                // Preserve unsaved edits for shutdown without polling a failed
+                // store or repeating the warning on every adjustment.
+                dirty=temporary && !final;
+                bool conflict=error is Prefs.WriteConflictException;
+                if (!warned || (conflict && !warnedConflict)) {
+                    warned=true;
+                    warnedConflict=conflict;
+                    warn();
+                }
+                return;
+            }
+            Stop();
         }
     }
 }

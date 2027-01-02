@@ -2,6 +2,32 @@
 
 [English](README.md) · [Русский](README.ru.md) · [Releases](https://github.com/Mentagra/LumaPair/releases)
 
+## [2.0.0](https://github.com/Mentagra/LumaPair/releases/tag/v2.0.0) · 2027-01-02
+
+### English · Match brightness across the range
+
+[Windows installer · 412 KiB](https://github.com/Mentagra/LumaPair/releases/download/v2.0.0/LumaPair-2.0.0-x64.msi) · [Portable EXE · 703.5 KiB](https://github.com/Mentagra/LumaPair/releases/download/v2.0.0/LumaPair.exe) · [SHA-256](https://github.com/Mentagra/LumaPair/releases/download/v2.0.0/SHA256SUMS.txt) · [User guide](https://github.com/Mentagra/LumaPair/blob/v2.0.0/docs/guide.en.md)
+
+- Match a monitor to your laptop at several brightness levels. Compare the light gray bars, save a point, then repeat at a different level. LumaPair calculates the levels in between.
+- Choose a target percentage under **Set to** while keeping sync on. When the laptop was the source, its brightness keys can take control again after you use the shared slider.
+- Open **RGB** on a trusted network. With two ready displays in Extend mode, the QR code appears automatically. Photograph each numbered frame separately. During the 90-second trial, photograph the reference and the adjusted monitor again before saving on the PC.
+- Photos stay on the phone. The local page sends RGB readings and session data over unencrypted HTTP. Keep the QR code private.
+- Before updating, finish any trials and quit LumaPair from the tray in each Windows session. Leave the old version installed. The x64 MSI offers a choice of whether to use the Windows service.
+
+The EXE and MSI are unsigned. Compare each download with the checksums above. In **Settings → About**, look for **2.0.0**. The EXE file version is `2.0.0.20`.
+
+### Русский · Подбор яркости на нескольких уровнях
+
+[Установщик Windows · 412 КиБ](https://github.com/Mentagra/LumaPair/releases/download/v2.0.0/LumaPair-2.0.0-x64.msi) · [Переносной EXE · 703,5 КиБ](https://github.com/Mentagra/LumaPair/releases/download/v2.0.0/LumaPair.exe) · [SHA-256](https://github.com/Mentagra/LumaPair/releases/download/v2.0.0/SHA256SUMS.txt) · [Руководство](https://github.com/Mentagra/LumaPair/blob/v2.0.0/docs/guide.ru.md)
+
+- Подберите яркость монитора для нескольких уровней яркости ноутбука. Сравните светло-серые полосы, сохраните точку и повторите при другой яркости. Промежуточные значения LumaPair рассчитает сама.
+- В столбце **Вручную** выберите нужный процент, сохранив синхронизацию. Если источником был ноутбук, после общего ползунка можно вернуться к управлению клавишами яркости.
+- В доверенной сети нажмите **RGB**. Когда на расширенном рабочем столе готовы два экрана, QR-код появится автоматически. Снимите каждую рамку отдельно по порядку. За 90 секунд пробы снова снимите эталон и настраиваемый монитор. Подтвердите результат на компьютере.
+- Фото остаются на телефоне. Страница передаёт значения RGB и данные сеанса по локальному HTTP без шифрования. Никому не показывайте QR-код.
+- Перед обновлением завершите пробы и выберите **Выйти** в меню значка LumaPair у часов во всех сеансах Windows. Оставьте прежнюю версию установленной. Установщик MSI x64 предложит выбрать, нужна ли служба Windows.
+
+У EXE и MSI нет цифровой подписи издателя. Сверьте каждый файл с контрольными суммами выше. В разделе **Настройки → О программе** указано **2.0.0**, версия файла EXE — `2.0.0.20`.
+
 ## [1.6.0](https://github.com/Mentagra/LumaPair/releases/tag/v1.6.0)
 
 ### English · RGB balance and Color Match

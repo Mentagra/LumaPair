@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.IO.Compression;
@@ -23,11 +24,13 @@ namespace LumaPair
         readonly Action<bool> save;
         readonly List<string> choices = new List<string>();
         readonly Dictionary<string,TextBlock> levels = new Dictionary<string,TextBlock>();
+        readonly Dictionary<string,TextBlock> calculations = new Dictionary<string,TextBlock>();
         readonly List<Action> updates = new List<Action>();
         readonly string deepNote = L.Text("If a monitor wakes up by itself, use D6 = 5 instead of D6 = 4. You may need its power button to turn it back on.");
         const string Contact = "anton.tsu@gmail.com";
-        static readonly string VersionText = Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
+        static readonly string VersionText = UpdateCheck.DisplayVersion;
         bool filling;
+        long initialDesktopUntil;
         View view;
         internal View LastView { get { return view; } }
         internal Action LanguageChanged, ThemeChanged;
@@ -46,6 +49,7 @@ namespace LumaPair
         {
             c = config;
             this.save = save;
+            updates.Add(RefreshCalculations);
             this.configureKeys = configureKeys;
             using (Stream raw = Assembly.GetExecutingAssembly().GetManifestResourceStream("ui"))
             using (var input = new GZipStream(raw, CompressionMode.Decompress))
@@ -116,6 +120,7 @@ namespace LumaPair
             Get<CheckBox>("Enabled").Click += delegate { Toggle(); };
             Get<Button>("Decrease").Click += delegate { Adjust(-1); };
             Get<Button>("Increase").Click += delegate { Adjust(1); };
+            Get<Slider>("Level").PreviewMouseLeftButtonDown += delegate { initialDesktopUntil=0; };
             Get<Slider>("Level").ValueChanged += delegate {
                 Slider slider = Get<Slider>("Level");
                 if (filling || view == null || !slider.IsEnabled) return;
@@ -219,14 +224,16 @@ namespace LumaPair
         void SetManualLevel(int level)
         {
             ManualOverride();
-            c.Individual.Clear();
+            c.ClearIndividual();
             bool switched = c.Source != "manual";
             if (switched) c.LastSource = c.Source;
             c.Manual = level;
             c.Source = "manual";
             Get<TextBlock>("Value").Text = level + " %";
             if (switched || Get<Slider>("Level").Value != level) Render(view);
+            else RefreshCalculations();
             save(false);
+            if (view!=null && view.JournalUnavailable && ManualRequested!=null) ManualRequested();
         }
 
         void Label()
@@ -451,6 +458,146 @@ namespace LumaPair
             Grid.SetColumn(child,index);
             grid.Children.Add(child);
         }
+        const string SyncHelp="Choose the brightness you want on this screen. It will keep following the source. The list respects calibration and active limits.";
+
+        // The stored correction follows the source. Show the actual percentage
+        // it produces here, including calibration, per-panel bounds and caps.
+        sealed class BrightnessPicker
+        {
+            internal readonly ComboBox Box=new ComboBox { Width=88, Margin=new Thickness(2,0,4,0) };
+            internal int Low=-1, High=-1, Reset=-1;
+            internal bool Updating;
+
+            internal void Refresh(int low,int high,int value,int reset)
+            {
+                Updating=true;
+                try {
+                    bool active=value>=0;
+                    if (Low!=low || High!=high || Reset!=reset || Box.Items.Count==0) {
+                        Box.IsDropDownOpen=false;
+                        Box.Items.Clear();
+                        Low=low; High=high; Reset=reset;
+                        if (!active) Box.Items.Add("—");
+                        else {
+                            for (int i=low;i<=high;++i) Box.Items.Add(i+" %");
+                            if (reset>=0) Box.Items.Add(L.Text("Use calibrated brightness")+"  ·  "+reset+" %");
+                        }
+                    }
+                    Box.IsEnabled=active && (low<high || reset>=0);
+                    Box.SelectedIndex=active ? value-low : 0;
+                } finally { Updating=false; }
+            }
+        }
+
+        readonly Dictionary<string,BrightnessPicker> targets=new Dictionary<string,BrightnessPicker>();
+
+        BrightnessPicker MakeTarget(string id,string displayName)
+        {
+            var picker=new BrightnessPicker();
+            var box=picker.Box;
+            AutomationProperties.SetName(box,L.Text("Target brightness")+" · "+displayName);
+            box.ToolTip=L.Text(SyncHelp);
+            box.PreviewMouseWheel+=delegate(object sender,MouseWheelEventArgs e) {
+                if (box.IsDropDownOpen) return;
+                e.Handled=true;
+                var page=Get<ScrollViewer>("Page");
+                page.ScrollToVerticalOffset(page.VerticalOffset-e.Delta*.4);
+            };
+            box.SelectionChanged+=delegate {
+                BrightnessPicker live;
+                if (picker.Updating || filling || !box.IsEnabled || box.SelectedIndex<0 || view==null ||
+                    !targets.TryGetValue(id,out live) || live!=picker) return;
+                var panel=view.Panels.Find(p=>p.Id==id);
+                int basis=CurrentLevel();
+                string master=view.ActiveSource(c);
+                if (!ShowsTarget(panel,basis,master)) { RefreshCalculations(); return; }
+                int chosen=picker.Low+box.SelectedIndex;
+                initialDesktopUntil=0;
+                string previousSource=c.Source;
+                // Never use the drop-down index as a monitor gain or brightness.
+                if (chosen>picker.High) c.SetOffset(id,0);
+                else if (HasIndividual(id)) {
+                    SetIndividual(id,chosen);
+                    return;
+                } else {
+                    int calibrated=c.Calibrated(id,basis,view.Automatic && c.FollowRules ? null : master);
+                    int delta=chosen-calibrated;
+                    if (chosen==Math.Min(view.Cap,c.ClampLevel(id,calibrated))) delta=0;
+                    if (Math.Abs(delta)>Config.MaxOffset ||
+                        Math.Min(view.Cap,c.ClampLevel(id,calibrated+delta))!=chosen) {
+                        RefreshCalculations();
+                        return;
+                    }
+                    c.SetOffset(id,delta);
+                }
+                if (previousSource!=c.Source) Render(view);
+                else RefreshCalculations();
+                save(false);
+            };
+            if (Config.ValidId(id)) targets[id]=picker;
+            return picker;
+        }
+
+        bool HasIndividual(string id)
+        {
+            return !(view.Automatic && c.FollowRules) && c.Source=="manual" && c.Individual.ContainsKey(id);
+        }
+
+        bool ShowsTarget(Panel p,int basis,string master)
+        {
+            return basis>=0 && c.Enabled && !view.Conflict && !view.Dark && !view.BlockKeys &&
+                CanAdjust(p) && p.Id!=master;
+        }
+
+        void RefreshCalculations()
+        {
+            if (view==null || calculations.Count==0) return;
+            int basis=CurrentLevel();
+            string master=view.ActiveSource(c);
+            string reference=view.Automatic && c.FollowRules ? null : master;
+            foreach (var p in view.Panels) {
+                TextBlock note;
+                BrightnessPicker picker;
+                if (p.Id==null || !calculations.TryGetValue(p.Id,out note) ||
+                    !targets.TryGetValue(p.Id,out picker)) continue;
+                if (!ShowsTarget(p,basis,master)) {
+                    note.Text="";
+                    note.Visibility=Visibility.Collapsed;
+                    picker.Refresh(-1,-1,-1,-1);
+                    continue;
+                }
+                bool individual=HasIndividual(p.Id);
+                int calibrated=c.Calibrated(p.Id,basis,reference);
+                int requested=individual ? c.Requested(p.Id,basis,reference) : c.SharedTarget(p.Id,basis,reference);
+                int goal=Math.Min(view.Cap,requested);
+                int reset=Math.Min(view.Cap,c.ClampLevel(p.Id,calibrated));
+                int min=individual ? 0 : calibrated-Config.MaxOffset;
+                int max=individual ? 100 : calibrated+Config.MaxOffset;
+                picker.Refresh(Math.Min(view.Cap,c.ClampLevel(p.Id,min)),Math.Min(view.Cap,c.ClampLevel(p.Id,max)),
+                    goal,individual || c.Offset(p.Id)!=0 ? reset : -1);
+                int beforeLimits=individual ? c.Individual[p.Id] : Math.Max(0,Math.Min(100,calibrated+c.Offset(p.Id)));
+                string text="";
+                if (individual) text=L.Text("Individual brightness")+"  "+beforeLimits+" %";
+                else {
+                    if (calibrated!=basis)
+                        text=L.Text("Brightness calibration")+"  "+basis+" % → "+calibrated+" %";
+                    else if (goal!=basis || c.Offset(p.Id)!=0)
+                        text=L.Text("Shared brightness")+"  "+basis+" %";
+                    if (c.Offset(p.Id)!=0)
+                        text+="   ·   "+L.Text("After manual adjustment")+"  "+beforeLimits+" %";
+                }
+                if (beforeLimits!=requested)
+                    text+=(text.Length==0 ? "" : "   ·   ")+L.Text("Brightness range")+"  "+
+                        c.Floor(p.Id)+" – "+c.Ceiling(p.Id)+" %";
+                if (goal<requested) text+=(text.Length==0 ? "" : "   ·   ")+L.Text("Brightness capped at")+" "+goal+" %";
+                else if (goal!=p.Percent || beforeLimits!=requested)
+                    text+=(text.Length==0 ? "" : "   ·   ")+L.Text("Target brightness")+"  "+goal+" %";
+                note.Text=text;
+                note.Visibility=text.Length==0 ? Visibility.Collapsed : Visibility.Visible;
+            }
+        }
+
+
         void Rows(List<Panel> displays)
         {
             string master = view.ActiveSource(c);
@@ -465,6 +612,8 @@ namespace LumaPair
             }
             rowKey = key;
             levels.Clear();
+            calculations.Clear();
+            targets.Clear();
             var rows = Get<StackPanel>("MonitorRows");
             rows.Children.Clear();
             if (displays.Count == 0) {
@@ -472,8 +621,17 @@ namespace LumaPair
                 return;
             }
             var header = Columns();
-            string[] labels = { L.Text("Device"),L.Text("Level"),L.Text("Offset"),L.Text("Sync"),L.Text("Off") };
-            for (int i=0;i<labels.Length;++i) Cell(header,i,Text(labels[i],12,false));
+            string[] labels = { L.Text("Device"),L.Text("Level"),L.Text("Set to"),L.Text("Sync"),L.Text("Off") };
+            for (int i=0;i<labels.Length;++i) {
+                var title=Text(labels[i],12,false);
+                if (i==2) {
+                    title.ToolTip=L.Text(SyncHelp);
+                    title.MaxWidth=92;
+                    title.TextAlignment=TextAlignment.Center;
+                    title.TextWrapping=TextWrapping.Wrap;
+                }
+                Cell(header,i,title);
+            }
             rows.Children.Add(Row(header,false,10));
             foreach (var panel in displays.OrderByDescending(p=>p.BuiltIn)) {
                 var grid = Columns();
@@ -501,7 +659,23 @@ namespace LumaPair
                     detail.Text = L.Text("Source")+"   ·   "+detail.Text;
                     detail.Foreground = Color("#5A48C9");
                 }
-                name.Children.Add(detail);
+                if (!source && panel.Usable && Config.ValidId(panel.Id)) {
+                    var info=new DockPanel();
+                    DockPanel.SetDock(detail,Dock.Left);
+                    info.Children.Add(detail);
+                    var matchLabel=Text(L.Text("Match brightness"),12,false);
+                    matchLabel.TextTrimming=TextTrimming.CharacterEllipsis;
+                    matchLabel.Foreground=Color("#5A48C9");
+                    var match=new Button { Content=matchLabel,ToolTip=L.Text("Match brightness"),
+                        Style=(Style)Window.FindResource(typeof(Button)), Padding=new Thickness(0),
+                        Margin=new Thickness(4,2,0,0),BorderThickness=new Thickness(0),
+                        HorizontalAlignment=HorizontalAlignment.Left,Background=Brushes.Transparent };
+                    string id=panel.Id;
+                    AutomationProperties.SetName(match,L.Text("Match brightness")+" · "+displayName);
+                    match.Click+=delegate { MatchBrightness(id,Window); };
+                    info.Children.Add(match);
+                    name.Children.Add(info);
+                } else name.Children.Add(detail);
                 device.Children.Add(name);
                 Cell(grid,0,device);
                 var level = Text(view.Live(panel) ? panel.Percent+" %" : "—",15,true);
@@ -520,16 +694,16 @@ namespace LumaPair
                     Cell(grid,3,new Border { Background=Color("#F0EDFF"), CornerRadius=new CornerRadius(7),
                         Padding=new Thickness(9,4,9,4), VerticalAlignment=VerticalAlignment.Center, Child=badge });
                 } else {
-                    var offset = Choice(L.Text("Offset in percentage points —") + " "+displayName, Enumerable.Range(-50,101),
-                        c.Offset(panel.Id), n => n.ToString("+0;-0;0",CultureInfo.InvariantCulture),
-                        n => c.SetOffset(panel.Id,n),78);
-                    offset.IsEnabled = Config.ValidId(panel.Id) && c.Linked.Contains(panel.Id);
-                    Cell(grid,2,offset);
+                    var target=MakeTarget(panel.Id,displayName);
+                    Cell(grid,2,target.Box);
                     var sync = Switch(c.Linked.Contains(panel.Id),L.Text("Sync brightness —") + " "+displayName, b => {
+                        initialDesktopUntil=0;
+                        string previousSource=c.Source;
+                        c.SyncCandidates.Remove(panel.Id);
                         if (b) c.Linked.Add(panel.Id);
-                        else { c.Linked.Remove(panel.Id); c.Individual.Remove(panel.Id); }
-                        offset.IsEnabled = b;
-                        Label();
+                        else { c.Linked.Remove(panel.Id); c.RemoveIndividual(panel.Id); }
+                        if (previousSource!=c.Source) Render(view);
+                        else Label();
                     });
                     sync.IsEnabled = Config.ValidId(panel.Id) && (panel.Usable || c.Linked.Contains(panel.Id));
                     Cell(grid,3,sync);
@@ -542,7 +716,19 @@ namespace LumaPair
                     off.IsEnabled = Config.ValidId(panel.Id);
                     Cell(grid,4,PowerControls(panel,off,displayName));
                 }
-                rows.Children.Add(Row(grid,true,13));
+                var note=Text("",12,false);
+                note.Margin=new Thickness(49,2,4,0);
+                note.TextWrapping=TextWrapping.Wrap;
+                note.Foreground=Color("#5A48C9");
+                note.ToolTip=L.Text(SyncHelp);
+                note.Visibility=Visibility.Collapsed;
+                if (Config.ValidId(panel.Id)) calculations[panel.Id]=note;
+                grid.RowDefinitions.Add(new RowDefinition { Height=GridLength.Auto });
+                grid.RowDefinitions.Add(new RowDefinition { Height=GridLength.Auto });
+                Grid.SetRow(note,1);
+                Grid.SetColumnSpan(note,grid.ColumnDefinitions.Count);
+                grid.Children.Add(note);
+                rows.Children.Add(Row(grid,true,8));
             }
         }
 
@@ -569,18 +755,42 @@ namespace LumaPair
 
         internal void Render(View next)
         {
+            Render(next,Stopwatch.GetTimestamp());
+        }
+
+        internal void Render(View next,long now)
+        {
             view = next;
             if (rgbEditor!=null) rgbEditor.OnView();
-            bool switched = !next.Dark && !next.Conflict && !next.RestoringAttached
+            // Empty scans (including a worker failure) are retried. Do not
+            // discard the user's desk choice until we have a real inventory.
+            bool switched = next.Panels.Count!=0 && !next.Dark && !next.Conflict && !next.RestoringAttached
                 && c.SwitchWorkspace(next.Panels);
             if (switched) rowKey=choiceKey="";
             bool first = !switched && c.Known.Count == 0;
-            bool learned = c.Learn(next.Panels) || switched;
-            if (first && learned && c.Source == "auto" && !next.Panels.Any(p=>p.BuiltIn) &&
-                next.Panels.Any(p=>p.Usable)) {
-                c.Source = "manual";
-                c.Manual = next.Panels.First(p=>p.Usable).Percent;
+            // Start a desktop immediately, but let a single late laptop finish
+            // this first automatic selection. Never persist the grace period.
+            bool externalOnly=!next.Panels.Any(p=>p.BuiltIn);
+            if (switched || !c.Enabled || c.ActiveWorkspace!=null || c.Individual.Count!=0 ||
+                (c.Source!="manual" && c.Source!="auto") || now>=initialDesktopUntil)
+                initialDesktopUntil=0;
+            if (first && c.Enabled && c.ActiveWorkspace==null && c.Source=="auto" &&
+                externalOnly && next.Panels.Any(p=>Config.ValidId(p.Id)))
+                initialDesktopUntil=now+12L*Stopwatch.Frequency;
+            if (initialDesktopUntil!=0 && !externalOnly) {
+                initialDesktopUntil=0;
+                var laptop=next.Panels.First(p=>p.BuiltIn);
+                if (next.Panels.Count(p=>p.BuiltIn)==1 && Config.ValidId(laptop.Id)) {
+                    c.Source="auto";
+                    // No known screens preceded this first desk. An explicit
+                    // change of source, level or selection cancels this path.
+                    c.SyncCandidates.UnionWith(c.Known.Except(c.Linked));
+                    c.SyncCandidates.Add(laptop.Id);
+                }
             }
+            bool learned = c.Learn(next.Panels) || switched;
+            if ((first && learned || initialDesktopUntil!=0) && next.StartDesktop(c,initialDesktopUntil!=0))
+                learned=true;
             filling = true;
             try {
                 Label();
@@ -601,14 +811,15 @@ namespace LumaPair
                     !Conflict && !slider.IsEnabled ? L.Text("Select screens in the Sync column.") :
                     c.Source == Config.Adaptive ? L.Text("Use the brightness keys or a monitor’s own controls. Other selected screens follow within a few seconds.") :
                     L.Text("Click a screen’s percentage to see how its brightness is calculated or adjust its calibration.");
-                bool issue = !String.IsNullOrEmpty(next.Error);
+                bool issue = next.JournalUnavailable || !String.IsNullOrEmpty(next.Error);
                 bool standby = next.StandbyWarning && c.EffectiveMode(next.StandbyDisplay) == 4 &&
                     (next.StandbyDisplay == null || c.Blackout.Contains(next.StandbyDisplay)) && c.Enabled && !issue && !Conflict && String.IsNullOrEmpty(keyError);
                 Get<System.Windows.Shapes.Ellipse>("StatusDot").Fill = Color(issue || standby || next.Conflict || (c.Enabled && (level < 0 || !String.IsNullOrEmpty(keyError))) ? "#D98C37" :
                     c.Enabled ? "#2AA583" : "#9DA5B7");
                 var status = Get<TextBlock>("Status");
                 if (standby) StandbyNotice(status);
-                else status.Text = issue ? L.Message(next.Error) : !c.Enabled && !Conflict ? PauseLabel() :
+                else status.Text = next.JournalUnavailable ? L.Text("Could not save settings to your Windows profile.") :
+                    issue ? L.Message(next.Error) : !c.Enabled && !Conflict ? PauseLabel() :
                     !String.IsNullOrEmpty(keyError) && !Conflict ? keyError : L.Message(next.Status);
                 if (!standby && !issue && c.Enabled && !next.Conflict && !next.Dark && !next.BlockKeys &&
                     String.IsNullOrEmpty(keyError)) {
@@ -739,7 +950,8 @@ namespace LumaPair
             section(L.Text("Global shortcuts"),L.Text("Enable or customize global shortcuts in Presets. Pausing LumaPair releases them.") + " " +
                 ShortcutSummary() + " " +
                 L.Text("On some keyboard layouts these shortcuts may conflict with AltGr."));
-            section(L.Text("Presets and offsets"),L.Text("Offsets adjust individual screens by a number of percentage points. The lowest active limit applies after the offset. The timer and idle dimming temporarily cap brightness without moving the slider."));
+            section(L.Text("Presets and offsets"),L.Text(SyncHelp)+" "+
+                L.Text("Offsets adjust individual screens by a number of percentage points. The lowest active limit applies after the offset. The timer and idle dimming temporarily cap brightness without moving the slider."));
             section(L.Text("Quick actions"),L.Text("In the window, press Alt+1–4 for presets or Ctrl+1–4 to switch tabs. Use + and − or scroll over the slider to adjust brightness by one step. Press F5 to refresh screens."));
             section(L.Text("Power-off rules"),L.Text("Select monitors in the Off column on Screens. Choose triggers in Events. Test locking and unlocking with one monitor first, keeping its power button within reach."));
             section(L.Text("If a screen does not respond"),L.Text("Enable DDC/CI in the monitor menu. Try a direct cable without a dock and extend your desktop. Some models lock brightness in HDR. Check your screen selections after changing ports."));

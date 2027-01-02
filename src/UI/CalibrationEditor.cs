@@ -10,6 +10,32 @@ namespace LumaPair
 {
     internal sealed partial class Interface
     {
+        internal Action<Config,Action> StoreCalibration;
+        internal Action CalibrationSaved;
+
+        void NotifyCalibration()
+        {
+            if (CalibrationSaved!=null) CalibrationSaved();
+            else save(false);
+        }
+
+        string CommitCalibration(string id,Func<Config,bool> update,Func<bool> valid=null)
+        {
+            string failure=L.Text("The new settings could not be saved.");
+            var next=c.Copy();
+            if (StoreCalibration==null || !update(next) || (valid!=null && !valid())) return failure;
+            try {
+                StoreCalibration(next,delegate {
+                    if (valid!=null && !valid()) throw new OperationCanceledException();
+                    c.AcceptCalibration(id,next);
+                });
+                return null;
+            } catch (Exception error) {
+                return error is AggregateException || error is Prefs.WriteConflictException ?
+                    Prefs.SaveFailure(L.Text("Could not save settings to your Windows profile.")) : failure;
+            }
+        }
+
         internal void EditCalibration(Panel panel, Window owner)
         {
             if (panel == null || !Config.ValidId(panel.Id)) return;
@@ -49,6 +75,9 @@ namespace LumaPair
         internal DockPanel CalibrationEditor(Panel panel, Action close)
         {
             var draft = c.Calibration(panel.Id);
+            var original = (int[])draft.Clone();
+            var measured = c.ConfirmedLevels(panel.Id);
+            bool explicitReset = false;
             var root = new DockPanel { Background=Color("#FFFFFF") };
             var stack = new StackPanel { Margin=new Thickness(22,14,22,0) };
             var name = Text(DisplayName(panel),19,true);
@@ -63,6 +92,16 @@ namespace LumaPair
             tip.TextWrapping = TextWrapping.Wrap;
             tip.Margin = new Thickness(0,5,0,10);
             stack.Children.Add(tip);
+            if (measured!=null) {
+                string active=view==null || view.Automatic ? null : view.ActiveSource(c);
+                var note=Text(L.Text("Confirmed levels")+"   "+BrightnessDialog.FormatPoints(measured)+
+                    "\n"+L.Text("Editing these five levels replaces all confirmed points when you save."),13,false);
+                if (Config.ValidId(active) && active!=panel.Id && !c.Measured(panel.Id,active).Any(n=>n>=0))
+                    note.Text+="\n"+L.Text("This calibration belongs to another reference screen. It is inactive for the current source.");
+                note.TextWrapping=TextWrapping.Wrap;
+                note.Margin=new Thickness(0,0,0,8);
+                stack.Children.Add(note);
+            }
             var plot = new Canvas { Width=416, Height=104, FlowDirection=FlowDirection.LeftToRight };
             for (int i=0; i<=4; i++) {
                 var grid = Color("#E2E5F0");
@@ -129,17 +168,28 @@ namespace LumaPair
                     line.Points.Add(new Point(8+100*i,y));
                 }
                 int x = (int)Math.Round(preview.Value);
-                int calibrated = Config.Interpolate(draft,x);
+                bool unchanged=measured!=null && !explicitReset && draft.SequenceEqual(original);
+                if (unchanged) {
+                    line.Points.Clear();
+                    for (int n=0;n<=100;n++)
+                        line.Points.Add(new Point(8+4*n,96-.88*c.Calibrated(panel.Id,n)));
+                }
+                int calibrated = unchanged ? c.Calibrated(panel.Id,x) : Config.Interpolate(draft,x);
                 int adjustment = c.Offset(panel.Id);
+                int adjusted = Math.Max(0,Math.Min(100,calibrated+adjustment));
+                int bounded = c.ClampLevel(panel.Id,adjusted);
                 int cap = view == null ? 100 : view.Cap;
                 input.Text = x+" %";
-                previewOutput.Text = Math.Min(cap,c.ClampLevel(panel.Id,calibrated+adjustment))+" %";
+                previewOutput.Text = Math.Min(cap,bounded)+" %";
                 Canvas.SetLeft(marker,1.5+4*x);
                 Canvas.SetTop(marker,89.5-.88*calibrated);
                 bool valid = Config.ValidCurve(draft);
                 submit.IsEnabled = valid;
                 submit.Opacity = valid ? 1 : .5;
-                status.Text = valid ? L.Text("Offset")+" "+adjustment.ToString("+0;-0;0")+
+                status.Text = valid ? L.Text("Brightness calibration")+"  "+x+" % → "+calibrated+" %"+
+                    (adjustment!=0 ? "   ·   "+L.Text("After manual adjustment")+"  "+adjusted+" %" : "")+
+                    (bounded!=adjusted ? "   ·   "+L.Text("Brightness range")+"  "+
+                        c.Floor(panel.Id)+" – "+c.Ceiling(panel.Id)+" %" : "")+
                     (cap < 100 ? "   ·   "+L.Text("Brightness capped at")+" "+cap+" %" : "") :
                     L.Text("Each level must be at least as high as the previous one.");
                 if (valid && view != null && view.ActiveSource(c)==panel.Id)
@@ -147,12 +197,22 @@ namespace LumaPair
                 status.Foreground = Color(valid ? "#606880" : "#A45219");
             };
             foreach (var slider in sliders.Concat(new[]{preview})) slider.ValueChanged += delegate { render(); };
-            reset.Click += delegate { for (int i=0; i<5; ++i) sliders[i].Value=i*25; };
+            reset.Click += delegate {
+                explicitReset=true;
+                for (int i=0; i<5; ++i) sliders[i].Value=i*25;
+                render();
+            };
             submit.Click += delegate {
                 if (!Config.ValidCurve(draft)) return;
-                if (!draft.SequenceEqual(c.Calibration(panel.Id)) && c.SetCalibration(panel.Id,draft)) {
+                if ((explicitReset && measured!=null) || !draft.SequenceEqual(original)) {
+                    string failure=CommitCalibration(panel.Id,next=>next.SetCalibration(panel.Id,draft));
+                    if (failure!=null) {
+                        status.Text=failure;
+                        status.Foreground=Color("#A45219");
+                        return;
+                    }
                     if (view != null) Render(view);
-                    save(false);
+                    NotifyCalibration();
                 }
                 close();
             };

@@ -5,6 +5,7 @@ import {en,ru} from './content.mjs'
 import {icon} from './icons.mjs'
 import {guidesFor, buildGuides} from './guides.mjs'
 import {colors, colorSection, hasColorMatch} from './color-match.mjs'
+import {release2} from './release-2.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 const repo = 'https://github.com/Mentagra/LumaPair'
@@ -13,25 +14,38 @@ const [input, output] = process.argv.slice(2)
 if (!input || !output) throw Error('Usage: node site/build.mjs RELEASE.json OUTPUT')
 const data = JSON.parse(readFileSync(input, 'utf8'))
 const tag = data.tag_name
-if (!/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(tag) || data.draft !== false || data.prerelease !== false)
+if (typeof tag !== 'string' || !/^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(tag) ||
+    !tag.slice(1).split('.').every(n=>Number.isSafeInteger(Number(n))) ||
+    data.draft !== false || data.prerelease !== false || !Array.isArray(data.assets))
   throw Error('Expected a stable GitHub release')
-// A merge to main can deploy before the new Windows release is published.
+// Validation on main can still resolve the previous release before promotion.
 const [major, minor] = tag.slice(1).split('.').map(Number)
+const modern = major >= 2
+if (modern && (data.html_url !== `${repo}/releases/tag/${tag}` ||
+    typeof data.published_at !== 'string' || !(Date.parse(data.published_at) <= Date.now())))
+  throw Error('Expected a stable published GitHub release from Mentagra/LumaPair')
 const hasAutomation = major > 1 || (major === 1 && minor >= 5)
 const guides = guidesFor(tag)
 const showColor = hasColorMatch(tag)
 function file(name) {
   const url = `${repo}/releases/download/${tag}/${name}`
-  const assets = data.assets.filter(a => a.name === name)
+  const assets = data.assets.filter(a => a?.name === name)
   const item = assets[0]
   if (assets.length !== 1 || item.browser_download_url !== url || item.state !== 'uploaded' ||
-      !Number.isSafeInteger(item.size) || item.size <= 0 || !/^sha256:[a-f0-9]{64}$/.test(item.digest))
+      !Number.isSafeInteger(item.size) || item.size <= 0 || typeof item.digest !== 'string' ||
+      !/^sha256:[a-f0-9]{64}$/.test(item.digest) || /^sha256:([a-f0-9])\1{63}$/.test(item.digest))
     throw Error(`Invalid release asset: ${name}`)
   return {url, name, size: Math.ceil(item.size/1024), sha:item.digest.slice(7)}
 }
 const msi = file(`LumaPair-${tag.slice(1)}-x64.msi`)
 const exe = file('LumaPair.exe')
 const sums = file('SHA256SUMS.txt')
+// The public source archive is a separately uploaded, checked file. GitHub's
+// automatically generated archives are not part of the release asset list.
+const source = modern ? file(`LumaPair-${tag.slice(1)}-source.zip`) : null
+const bundle = source ? [msi,exe,sums,source] : [msi,exe,sums]
+if ((modern && data.assets.length !== bundle.length) ||
+    new Set(bundle.map(a=>a.sha)).size !== bundle.length) throw Error('Invalid release asset set or digests')
 const out = resolve(output)
 function save(path, content) {
   const dest = join(out, path)
@@ -49,19 +63,23 @@ copy('../docs/images/icon.png','media/icon.png')
 if (showColor) {
   copy('color-match.css')
   copy('color-match.js')
-  copy('media/color-match.svg')
+  if (modern) {
+    copy('sequence.js')
+    copy('sequence.css')
+    copy('media/color-steps.svg')
+  } else copy('media/color-match.svg')
 }
 
 for (const [lang,defaults] of Object.entries({en,ru})) {
-  const color = showColor ? colors[lang] : null
-  const t = color ? {...defaults, title:color.title, description:color.description, sub:color.sub} : defaults
+  const color = modern ? release2[lang].color : showColor ? colors[lang] : null
+  const t = modern ? release2[lang] : color ? {...defaults, title:color.title, description:color.description, sub:color.sub} : defaults
   const russian = lang === 'ru'
   const path = russian ? 'ru/' : ''
   const p = russian ? '../' : './'
   const page = base + path
   const other = russian ? '../' : './ru/'
   const unit = russian ? 'КиБ' : 'KiB'
-  const guide = `${repo}/blob/main/docs/guide.${lang}.md`
+  const guide = `${repo}/blob/${tag}/docs/guide.${lang}.md`
   const cover = `media/cover-${lang}.png`
   const application = {
     '@context': 'https://schema.org',
@@ -136,7 +154,9 @@ for (const [lang,defaults] of Object.entries({en,ru})) {
 <link rel="stylesheet" href="${p}style.css">
 <script defer src="${p}app.js"></script>
 ${color?`<link rel="stylesheet" href="${p}color-match.css">
-<script defer src="${p}color-match.js"></script>`:''}
+<script defer src="${p}color-match.js"></script>`:''}${modern?`
+<link rel="stylesheet" href="${p}sequence.css">
+<script defer src="${p}sequence.js"></script>`:''}
 </head>
 <body>
 <a class="skip" href="#main">${t.skip}</a>
@@ -154,7 +174,8 @@ ${color?`<link rel="stylesheet" href="${p}color-match.css">
 <a class="button primary" href="${msi.url}">${icon('windows')}<span>${t.download}<small>${msi.size} ${unit} · ${t.free}</small></span></a>
 <a class="button" href="${exe.url}">${icon('download')}<span>${t.standalone}<small>${exe.size} ${unit} · x64</small></span></a>
 </div>
-<div class="meta">${color?`<a href="#color-match">${color.jump}</a><span>·</span>`:''}<a href="${repo}/releases/tag/${tag}">${t.release}</a><span>·</span><a href="#verify">${t.check}</a><span>·</span><a href="#guides">${howTo}</a></div>
+${modern?`<div class="download-check">${t.unsigned} <a href="#verify">${t.check}</a></div>`:''}
+<div class="meta">${color?`<a href="#color-match">${color.jump}</a><span>·</span>`:''}<a href="${repo}/releases/tag/${tag}">${t.release}</a><span>·</span>${modern?'':`<a href="#verify">${t.check}</a><span>·</span>`}<a href="#guides">${howTo}</a></div>
 </div>
 <div class="demo" role="group" aria-label="${t.demo}">
 <div class="desk" aria-hidden="true">
@@ -166,7 +187,8 @@ ${color?`<link rel="stylesheet" href="${p}color-match.css">
 <output for="light" aria-live="off">80%</output></div>
 <button id="lid" aria-expanded="true" aria-label="${t.close}" data-open="${t.open}" data-close="${t.close}" aria-controls="light">${icon('hinge')}<span>${t.close}</span></button>
 </div>
-<div class="hint" id="help"><span>${t.demo}</span> <span>${t.demoHelp}</span></div>
+<div class="hint" id="help"><span>${t.demo}</span> <span>${t.demoHelp}</span></div>${modern?`
+<div class="curve-example" hidden><span>${t.source} <b data-input></b></span><span aria-hidden="true">→</span><span>${t.receiver} <b data-output></b></span><a href="guides/sync-two-monitors/">${t.match}</a></div>`:''}
 </div>
 </section>
 <ul class="benefits wrap">${t.benefits.map((s,i)=>`<li>${icon(['offline','privacy','lang','service'][i])}${s}</li>`).join('')}</ul>
@@ -206,12 +228,12 @@ ${t.panels.map(([key,,,alt],idx)=>`<a href="images/${key}.png" id="view-${key}" 
 ${questions.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('\n')}
 <details id="verify"><summary>${t.verify}</summary><p>${t.verifyText}</p>
 ${[msi,exe].map(a=>`<b>${a.name}</b><code>${a.sha}</code>`).join('')}
-<p><a href="${sums.url}">${t.hashes}</a> · <a href="${repo}/blob/main/SECURITY.md#${russian?'проверка-файлов':'checking-downloads'}">${t.instructions}</a></p></details>
+${source?`<b><a href="${source.url}">${source.name}</a></b><code>${source.sha}</code>`:''}<p><a href="${sums.url}">${t.hashes}</a> · <a href="${repo}/blob/${tag}/SECURITY.md#${russian?'проверка-файлов':'checking-downloads'}">${t.instructions}</a></p></details>
 </div>
 </section>
 </main>
 <footer class="wrap">${brand}<span>© 2026 ${russian?'Антон Цуканов':'Anton Tsukanov'} (Mentagra)</span>
-<a href="${repo}/blob/main/${russian?'README.ru.md#о-проекте':'README.md#project'}">${t.terms}</a>
+<a href="${repo}/blob/${tag}/${russian?'README.ru.md#о-проекте':'README.md#project'}">${t.terms}</a>
 <a href="${repo}">GitHub</a><a href="#top" aria-label="${t.top}">${icon('up')}</a></footer>
 </body></html>`)
 }
