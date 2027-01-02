@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
+using System.Text;
 
 namespace LumaPair
 {
@@ -13,16 +14,25 @@ namespace LumaPair
         static readonly string good=new string('A',64), hang=new string('B',64),
             eof=new string('C',64), bad=new string('D',64);
 
+        // Match the reader in Transport.Child, including preamble detection.
+        static StreamReader OpenInput(Stream stream)
+        {
+            return new StreamReader(stream,Encoding.ASCII);
+        }
+
         internal static int Child(string[] args)
         {
             if (args.Length==2 && args[1]=="reader") {
-                string line;
-                while ((line=Console.ReadLine())!=null) {
-                    if (line=="internal "+hang) Thread.Sleep(15000);
-                    else if (line=="external "+eof) return 7;
-                    else if (line=="external "+bad) { Console.WriteLine("LP1.99"); continue; }
-                    else if (line!="external "+good) return 8;
-                    Console.WriteLine(line=="external "+good ? "LP2.43" : "LP2.99");
+                using (var input=OpenInput(Console.OpenStandardInput()))
+                using (var output=new StreamWriter(Console.OpenStandardOutput(),Encoding.ASCII) { AutoFlush=true }) {
+                    string line;
+                    while ((line=input.ReadLine())!=null) {
+                        if (line=="internal "+hang) Thread.Sleep(15000);
+                        else if (line=="external "+eof) return 7;
+                        else if (line=="external "+bad) { output.WriteLine("LP1.99"); continue; }
+                        else if (line!="external "+good) return 8;
+                        output.WriteLine(line=="external "+good ? "LP2.43" : "LP2.99");
+                    }
                 }
                 return 0;
             }
@@ -33,9 +43,32 @@ namespace LumaPair
             return 0;
         }
 
+        // A Windows UTF-8 console can cause a redirected writer to start with a BOM.
+        // Exercise both wire encodings even on machines using a legacy code page.
+        static void CheckReaderEncoding(Action<bool,string> expect, bool bom)
+        {
+            var encoding=new UTF8Encoding(bom);
+            using (var stream=new MemoryStream()) {
+                using (var writer=new StreamWriter(stream,encoding,1024,true)) {
+                    writer.WriteLine("external "+good);
+                    writer.WriteLine("external "+good);
+                }
+                stream.Position=0;
+                using (var input=OpenInput(stream))
+                using (var output=new StringWriter()) {
+                    int result=Transport.Serve(input,output,()=>true,(kind,id)=>kind=="external" && id==good ? "43" : "0");
+                    expect(result==0 && output.ToString()=="LP2.43"+Environment.NewLine+"LP2.43"+Environment.NewLine,
+                        "production reader handles two commands, BOM="+bom);
+                }
+            }
+        }
+
         internal static void Run(Action<bool,string> expect)
         {
             try {
+                CheckReaderEncoding(expect,false);
+                CheckReaderEncoding(expect,true);
+                Console.WriteLine("Reader input preamble length: "+Console.InputEncoding.GetPreamble().Length);
                 expect(Transport.Read("external",good)==43,"real pipe round trip");
                 foreach (var id in new[]{eof,bad}) {
                     expect(Transport.Read("external",id)==-1,"reject reader EOF and wrong protocol");
