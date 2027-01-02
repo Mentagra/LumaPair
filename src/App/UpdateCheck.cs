@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Net.Http;
+using System.Reflection;
 using System.Security.Authentication;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -11,6 +12,35 @@ namespace LumaPair
     {
         const string Releases = "https://github.com/Mentagra/LumaPair/releases/";
         internal const string Tag = Releases + "tag/v";
+
+        static readonly Assembly Build = typeof(UpdateCheck).Assembly;
+        static readonly Version Current = Build.GetName().Version;
+        static readonly string Label = GetLabel();
+        internal static readonly string DisplayVersion = FormatVersion(Label);
+
+        static string GetLabel()
+        {
+            var label = Build.GetCustomAttribute<AssemblyInformationalVersionAttribute>();
+            return label == null ? Current.ToString(3) : label.InformationalVersion;
+        }
+
+        internal static string FormatVersion(string label)
+        {
+            return Regex.Replace(label,@"\A([0-9]+\.[0-9]+\.[0-9]+)-rc\.([1-9][0-9]*)\z","$1 RC$2");
+        }
+
+        // Compare the original prerelease label even when About displays "RC1".
+        internal static bool IsUpdate(Version latest)
+        {
+            return IsUpdate(latest, Current, Label);
+        }
+
+        internal static bool IsUpdate(Version latest, Version installed, string label)
+        {
+            var numeric = new Version(installed.Major, installed.Minor, installed.Build);
+            return latest > numeric || (latest == numeric &&
+                label.StartsWith(numeric + "-", StringComparison.Ordinal));
+        }
 
         // A single unauthenticated HEAD. Never follow links from a remote body,
         // download files or open the browser without a second explicit action.

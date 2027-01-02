@@ -14,25 +14,37 @@ using System.Threading;
 namespace LumaPair
 {
     // A temporary endpoint for one comparison, never started by the service.
-    // The QR fragment stays in the browser. Only the six samples and the
-    // session header are sent back over the user's trusted local network.
+    // The browser sends the session key in a header, never in the request
+    // URL. A measurement carries a round number and one RGB triplet per
+    // screen in the initial series or per screen in the preview pair.
     internal sealed class PhoneSession : IDisposable
     {
         const int Lifetime = 10 * 60 * 1000;
-        const int MaxHeader = 8192, MaxBody = 23, ReadBudget = 3500;
-        readonly IPAddress local, mask;
+        internal const int MaxScreens = 16;
+        const int MaxHeader = 8192, ReadBudget = 3500;
+        readonly int screens;
+        readonly Adapter local;
         readonly string host, token;
         readonly byte[] page;
         readonly TcpListener listener;
         readonly Timer expiry;
         readonly Stopwatch clock = Stopwatch.StartNew();
         readonly List<TcpClient> clients = new List<TcpClient>();
-        Func<int[],bool> receive;
+        Func<int[],int,bool> receive;
+        Func<string> stage;
         int closed, delivering, connections;
+        Receipt accepted;
         long intervalStart;
 
         internal string Url { get { return Active ? "http://" + host + "/#" + token : ""; } }
         internal bool Active { get { return Volatile.Read(ref closed)==0 && clock.ElapsedMilliseconds<Lifetime; } }
+        internal int SecondsLeft { get { return Active ? RemainingSeconds(clock.ElapsedMilliseconds) : 0; } }
+        internal bool Expired { get { return clock.ElapsedMilliseconds>=Lifetime; } }
+
+        internal static int RemainingSeconds(long elapsed)
+        {
+            return elapsed>=Lifetime ? 0 : (Lifetime-(int)elapsed+999)/1000;
+        }
 
         static uint Number(IPAddress address)
         {
@@ -56,7 +68,6 @@ namespace LumaPair
 
         static bool Lan(NetworkInterface nic)
         {
-            if (nic.OperationalStatus!=OperationalStatus.Up) return false;
             switch (nic.NetworkInterfaceType) {
                 case NetworkInterfaceType.Ethernet:
                 case NetworkInterfaceType.GigabitEthernet:
@@ -72,40 +83,84 @@ namespace LumaPair
             return true;
         }
 
-        static Dictionary<IPAddress,IPAddress> Networks()
+        // A different adapter can acquire the previous interface's address
+        // and mask. Keep the interface ID local to the picker and listener.
+        internal sealed class Adapter
         {
-            var result=new Dictionary<IPAddress,IPAddress>();
+            readonly string id;
+            internal readonly IPAddress Address,Mask;
+            internal Adapter(string id,IPAddress address,IPAddress mask)
+            {
+                this.id=id; Address=address; Mask=mask;
+            }
+            public override string ToString() { return Address.ToString(); }
+            public override int GetHashCode() { return Address.GetHashCode(); }
+            public override bool Equals(object obj)
+            {
+                var other=obj as Adapter;
+                return other!=null && id==other.id && Address.Equals(other.Address) && Mask.Equals(other.Mask);
+            }
+        }
+
+        internal static void RecordAddress(Dictionary<IPAddress,Adapter> result,IPAddress address,
+            IPAddress subnet,string id,bool eligible)
+        {
+            // The listener binds an address, not a NIC ID. Even a VPN or
+            // an adapter with an unusable mask can make that address ambiguous.
+            result[address]=result.ContainsKey(address) || !eligible ||
+                String.IsNullOrWhiteSpace(id) || !SameSubnet(address,subnet,address)
+                ? null : new Adapter(id,address,subnet);
+        }
+
+        static Dictionary<IPAddress,Adapter> Networks()
+        {
+            var result=new Dictionary<IPAddress,Adapter>();
             try {
                 foreach (NetworkInterface nic in NetworkInterface.GetAllNetworkInterfaces()) {
-                    if (!Lan(nic)) continue;
+                    if (nic.OperationalStatus!=OperationalStatus.Up) continue;
+                    bool lan=Lan(nic);
                     foreach (var ip in nic.GetIPProperties().UnicastAddresses) {
-                        if (ip.Address.AddressFamily!=AddressFamily.InterNetwork ||
-                            ip.DuplicateAddressDetectionState!=DuplicateAddressDetectionState.Preferred) continue;
-                        IPAddress address=ip.Address, subnet=ip.IPv4Mask;
-                        if (SameSubnet(address,subnet,address))
-                            result[address]=result.ContainsKey(address) ? null : subnet;
+                        if (ip.Address.AddressFamily!=AddressFamily.InterNetwork) continue;
+                        bool eligible=lan && ip.DuplicateAddressDetectionState==DuplicateAddressDetectionState.Preferred;
+                        RecordAddress(result,ip.Address,eligible ? ip.IPv4Mask : null,eligible ? nic.Id : null,eligible);
                     }
                 }
-            } catch (NetworkInformationException) { result.Clear(); }
-              catch (SocketException) { result.Clear(); }
-              catch (NotSupportedException) { result.Clear(); }
+            } catch (NetworkInformationException) { return null; }
+              catch (SocketException) { return null; }
+              catch (NotSupportedException) { return null; }
             return result;
         }
 
-        internal static IPAddress[] Addresses()
+        internal static Adapter[] Addresses()
         {
-            var addresses=new List<IPAddress>();
-            foreach (var item in Networks()) if (item.Value!=null) addresses.Add(item.Key);
+            var addresses=new List<Adapter>();
+            var networks=Networks();
+            if (networks!=null)
+                foreach (var adapter in networks.Values) if (adapter!=null) addresses.Add(adapter);
             return addresses.ToArray();
         }
 
-        internal PhoneSession(IPAddress address, Func<int[],bool> receive)
+        internal enum AdapterState { Unavailable, Changed, Verified }
+
+        internal static AdapterState CheckAdapter(Dictionary<IPAddress,Adapter> snapshot,Adapter selected)
         {
+            if (snapshot==null) return AdapterState.Unavailable;
+            Adapter current;
+            return selected!=null && snapshot.TryGetValue(selected.Address,out current) && selected.Equals(current)
+                ? AdapterState.Verified : AdapterState.Changed;
+        }
+
+        internal PhoneSession(Adapter address, Func<int[],int,bool> receive, Func<string> stage, int screens=2)
+        {
+            if (screens<2 || screens>MaxScreens) throw new ArgumentOutOfRangeException("screens");
+            this.screens=screens;
             if (receive==null) throw new ArgumentNullException("receive");
-            if (address==null || !Networks().TryGetValue(address,out mask) || mask==null)
+            if (stage==null) throw new ArgumentNullException("stage");
+            if (CheckAdapter(Networks(),address)!=AdapterState.Verified)
                 throw new ArgumentException("address");
             local=address;
             this.receive=receive;
+            this.stage=stage;
             using (Stream resource=Assembly.GetExecutingAssembly().GetManifestResourceStream("PhoneMatch.html"))
             using (var buffer=new MemoryStream()) {
                 if (resource==null) throw new InvalidDataException();
@@ -115,11 +170,11 @@ namespace LumaPair
             byte[] key=new byte[16];
             using (var rng=RandomNumberGenerator.Create()) rng.GetBytes(key);
             token=BitConverter.ToString(key).Replace("-","").ToLowerInvariant();
-            listener=new TcpListener(address,0);
+            listener=new TcpListener(local.Address,0);
             try {
                 listener.ExclusiveAddressUse=true;
                 listener.Start(4);
-                host=address.ToString()+":"+((IPEndPoint)listener.LocalEndpoint).Port.ToString(CultureInfo.InvariantCulture);
+                host=local.Address.ToString()+":"+((IPEndPoint)listener.LocalEndpoint).Port.ToString(CultureInfo.InvariantCulture);
                 expiry=new Timer(delegate { Dispose(); },null,Lifetime,Timeout.Infinite);
                 new Thread(Listen) { IsBackground=true, Name="LumaPair RGB" }.Start();
             } catch {
@@ -133,7 +188,7 @@ namespace LumaPair
         bool Admit(TcpClient client)
         {
             var remote=client.Client.RemoteEndPoint as IPEndPoint;
-            if (remote==null || !SameSubnet(local,mask,remote.Address)) return false;
+            if (remote==null || !SameSubnet(local.Address,local.Mask,remote.Address)) return false;
             long now=clock.ElapsedMilliseconds;
             if (now-intervalStart>=10000) { intervalStart=now; connections=0; }
             if (connections>=32) return false;
@@ -149,21 +204,69 @@ namespace LumaPair
         {
             try {
                 while (Active) {
-                    TcpClient client=listener.AcceptTcpClient();
-                    if (!Admit(client) || !ThreadPool.QueueUserWorkItem(Serve,client)) Release(client);
+                    TcpClient client;
+                    try { client=listener.AcceptTcpClient(); }
+                    catch (SocketException error) {
+                        // A browser can cancel a pending preconnect or poll when
+                        // Android opens the camera. Keep the listener alive.
+                        if (!PeerDisconnected(error.SocketErrorCode)) break;
+                        continue;
+                    }
+                    try {
+                        if (Admit(client) && ThreadPool.QueueUserWorkItem(Serve,client)) continue;
+                    } catch (SocketException) {
+                        // The accepted peer can disappear before RemoteEndPoint.
+                    }
+                    Release(client);
                 }
-            } catch (SocketException) { }
-              catch (ObjectDisposedException) { }
+            } catch (ObjectDisposedException) { }
+              catch (InvalidOperationException) { } // Stop raced with Accept.
             finally { Dispose(); }
         }
 
-        int Deliver(int[] values)
+        internal static bool PeerDisconnected(SocketError error)
+        {
+            return error==SocketError.ConnectionAborted || error==SocketError.ConnectionReset ||
+                error==SocketError.TimedOut;
+        }
+
+        // Publish the round and its optional correlation ID together. Neither
+        // an old response nor a different browser can identify its own pair
+        // just from the round number. Never retain or echo the RGB values.
+        internal sealed class Receipt
+        {
+            internal readonly int Round;
+            readonly string attempt;
+            internal Receipt(int round,string attempt) { Round=round; this.attempt=attempt; }
+            internal string ForRetry(string state)
+            {
+                if (state==null || attempt==null || Round==Int32.MaxValue) return null;
+                string next=(Round+1).ToString(CultureInfo.InvariantCulture)+" ";
+                return state.StartsWith("retryref "+next,StringComparison.Ordinal) ||
+                    state.StartsWith("retrytarget "+next,StringComparison.Ordinal) ? attempt : null;
+            }
+        }
+
+        // Called under the single-delivery gate. The browser may retry when
+        // its POST succeeded but the response was lost. A stale round must
+        // never reach the editor twice. The phone reconciles via /stage.
+        internal static int ReceiveOnce(Func<int[],int,bool> callback,int[] values,int round,ref Receipt accepted,
+            string attempt=null)
+        {
+            if (round<=(accepted==null ? 0 : accepted.Round) || !callback(values,round)) return 409;
+            Volatile.Write(ref accepted,new Receipt(round,attempt));
+            return 200;
+        }
+
+        int Deliver(int[] values, int round,string attempt)
         {
             if (Interlocked.CompareExchange(ref delivering,1,0)!=0) return 409;
             try {
                 var callback=Volatile.Read(ref receive);
                 if (!Active || callback==null) return 409;
-                return callback(values) ? 200 : 409;
+                // The dispatcher checks the round and receives the readings
+                // together so a delayed request cannot cross a preview change.
+                return ReceiveOnce(callback,values,round,ref accepted,attempt);
             } catch (Exception) { return 409; }
             finally { Volatile.Write(ref delivering,0); }
         }
@@ -175,14 +278,25 @@ namespace LumaPair
                 client.SendTimeout=2000;
                 using (NetworkStream stream=client.GetStream()) {
                     int[] values;
-                    int status=Request(stream,host,token,out values);
+                    int round;
+                    bool readStage;
+                    string attempt;
+                    int status=Request(stream,host,token,out values,out round,out readStage,out attempt,screens);
                     if (!Active) return;
-                    IPAddress current;
-                    if (!Networks().TryGetValue(local,out current) || !mask.Equals(current)) {
-                        Dispose();
+                    var adapter=CheckAdapter(Networks(),local);
+                    if (adapter==AdapterState.Changed) { Dispose(); return; }
+                    if (adapter==AdapterState.Unavailable) {
+                        // Fail this request closed on a transient Windows adapter
+                        // enumeration error. Every retry revalidates the subnet.
+                        if (status==200) Reply(stream,503,null);
                         return;
                     }
-                    if (status==200 && values!=null) status=Deliver(values);
+                    if (status!=200) { Reply(stream,status,null); return; }
+                    if (readStage) {
+                        StageReply(stream,Volatile.Read(ref stage),()=>SecondsLeft,ref delivering,ref accepted);
+                        return;
+                    }
+                    if (values!=null) status=Deliver(values,round,attempt);
                     if (Active) Reply(stream,status,values==null && status==200 ? page : null);
                 }
             } catch (IOException) { }
@@ -201,6 +315,7 @@ namespace LumaPair
         {
             if (Interlocked.Exchange(ref closed,1)!=0) return;
             Interlocked.Exchange(ref receive,null);
+            Interlocked.Exchange(ref stage,null);
             if (expiry!=null) expiry.Dispose();
             listener.Stop();
             // A delivery may be awaiting Dispatcher.Invoke. Never join it here.
@@ -219,11 +334,17 @@ namespace LumaPair
 
         // One request per connection. No decoder for multipart data, file
         // uploads, URLs, compression, chunked messages or persistent requests.
-        internal static int Request(Stream input, string host, string token, out int[] values)
+        internal static int Request(Stream input, string host, string token, out int[] values,
+            out int round, out bool readStage, out string attempt, int screens=2)
         {
+            attempt=null;
             values=null;
+            round=0;
+            readStage=false;
+            if (screens<2 || screens>MaxScreens) return 400;
             var budget=Stopwatch.StartNew();
-            var bytes=new byte[MaxHeader+MaxBody];
+            int maxBody=3*screens*4-1; // Three decimal digits and one separator per channel.
+            var bytes=new byte[MaxHeader+maxBody];
             int count=0, end=0;
             while (end==0) {
                 if (count==MaxHeader) return 400;
@@ -238,17 +359,28 @@ namespace LumaPair
                     }
                 }
             }
-            int length;
-            int status=Headers(bytes,end-4,host,token,out length);
+            int length, number;
+            bool stageRequest;
+            string id;
+            int status=Headers(bytes,end-4,host,token,maxBody,out length,out number,out stageRequest,out id);
             if (status!=200) return status;
             if (count>end+length) return 400;
-            if (length==0) return 200;
+            if (length==0) {
+                readStage=stageRequest;
+                return 200;
+            }
             while (count<end+length) {
                 int read=Read(input,bytes,count,end+length-count,budget);
                 if (read==0) return 400;
                 count+=read;
             }
-            int[] rgb=new int[6];
+            // Short numbers make the byte lengths of a pair and a series
+            // overlap. Count fields, then validate all channels before delivery.
+            // The editor binds the exact shape to the current round.
+            int channels=1;
+            for (int i=end;i<count;i++) if (bytes[i]==',') ++channels;
+            if (channels!=6 && channels!=3*screens) return 400;
+            int[] rgb=new int[channels];
             int pos=end;
             for (int index=0;index<rgb.Length;index++) {
                 int start=pos;
@@ -257,22 +389,30 @@ namespace LumaPair
                     rgb[index]=10*rgb[index]+bytes[pos++]-'0';
                 }
                 if (pos==start || rgb[index]>255 || (pos-start>1 && bytes[start]=='0')) return 400;
-                if (index<5 && (pos>=count || bytes[pos++]!=',')) return 400;
+                if (index<channels-1 && (pos>=count || bytes[pos++]!=',')) return 400;
             }
             if (pos!=count) return 400;
             values=rgb;
+            round=number;
+            attempt=id;
             return 200;
         }
 
-        static int Headers(byte[] bytes, int size, string host, string token, out int length)
+        static int Headers(byte[] bytes, int size, string host, string token, int maxBody, out int length,
+            out int round, out bool readStage,out string attempt)
         {
+            attempt=null;
             length=0;
+            round=0;
+            readStage=false;
             for (int i=0;i<size;i++)
                 if ((bytes[i]<32 && bytes[i]!=10 && bytes[i]!=13) || bytes[i]>126) return 400;
             string[] lines=Encoding.ASCII.GetString(bytes,0,size).Split(new[]{"\r\n"},StringSplitOptions.None);
             if (lines.Length<2 || lines.Length>41) return 400;
             bool post=lines[0]=="POST /measure HTTP/1.1";
-            if (!post && lines[0]!="GET / HTTP/1.1") return 404;
+            readStage=lines[0]=="GET /stage HTTP/1.1";
+            bool paired=post || readStage;
+            if (!paired && lines[0]!="GET / HTTP/1.1") return 404;
             var headers=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
             for (int i=1;i<lines.Length;i++) {
                 string line=lines[i];
@@ -286,38 +426,74 @@ namespace LumaPair
             string value;
             if (!headers.TryGetValue("Host",out value) || value!=host) return 403;
             if (headers.TryGetValue("Origin",out value) ? value!="http://"+host : post) return 403;
-            if (headers.TryGetValue("Sec-Fetch-Site",out value) && value!="same-origin" && (post || value!="none"))
+            if (headers.TryGetValue("Sec-Fetch-Site",out value) && value!="same-origin" && (paired || value!="none"))
                 return 403;
             if (headers.ContainsKey("Transfer-Encoding") || headers.ContainsKey("Content-Encoding") ||
                 headers.ContainsKey("Expect") || headers.ContainsKey("Upgrade") || headers.ContainsKey("Trailer"))
                 return 400;
-            if (!post) return !headers.TryGetValue("Content-Length",out value) || value=="0" ? 200 : 400;
-            if (!headers.TryGetValue("X-LumaPair",out value) || value.Length!=32 || token.Length!=32) return 403;
-            int different=0;
-            for (int i=0;i<32;i++) different|=value[i]^token[i];
-            if (different!=0) return 403;
+            if (paired) {
+                if (!headers.TryGetValue("X-LumaPair",out value) || value.Length!=32 || token.Length!=32) return 403;
+                int different=0;
+                for (int i=0;i<32;i++) different|=value[i]^token[i];
+                if (different!=0) return 403;
+            }
+            if (headers.TryGetValue("X-LumaPair-Attempt",out attempt)) {
+                if (!post || attempt.Length!=24) return 400;
+                foreach (char c in attempt)
+                    if (!(c>='0' && c<='9') && !(c>='a' && c<='f')) return 400;
+            }
+            if (!post) {
+                if (headers.ContainsKey("X-LumaPair-Round")) return 400;
+                return !headers.TryGetValue("Content-Length",out value) || value=="0" ? 200 : 400;
+            }
+            if (!headers.TryGetValue("X-LumaPair-Round",out value) || value.Length==0 ||
+                value.Length>10 || value[0]=='0' ||
+                !Int32.TryParse(value,NumberStyles.None,CultureInfo.InvariantCulture,out round) || round<=0)
+                return 400;
             if (!headers.TryGetValue("Content-Type",out value)) return 400;
             string[] type=value.Split(';');
             if (!String.Equals(type[0].Trim(),"text/plain",StringComparison.OrdinalIgnoreCase) ||
                 type.Length>2 || (type.Length==2 &&
                 !String.Equals(type[1].Trim(),"charset=utf-8",StringComparison.OrdinalIgnoreCase))) return 400;
-            if (!headers.TryGetValue("Content-Length",out value) || value.Length!=2 ||
+            if (!headers.TryGetValue("Content-Length",out value) || value.Length<2 || value.Length>3 || value[0]=='0' ||
                 !Int32.TryParse(value,NumberStyles.None,CultureInfo.InvariantCulture,out length) ||
-                length<11 || length>MaxBody) return 400;
+                length<11 || length>maxBody) return 400;
             return 200;
         }
 
-        static void Reply(Stream stream, int status, byte[] html)
+        // Never return the page or a dispatcher exception as a stage.
+        internal static void StageReply(Stream stream, Func<string> callback, Func<int> secondsLeft,
+            ref int delivering,ref Receipt accepted)
+        {
+            string state=null;
+            try { if (callback!=null) state=callback(); }
+            catch (Exception) { }
+            if (String.IsNullOrWhiteSpace(state) || state.Length>64) state=null;
+            if (state!=null) foreach (char c in state)
+                if (c<' ' || c>'~') { state=null; break; }
+            int seconds=secondsLeft();
+            if (seconds<=0 || seconds>Lifetime/1000) state=null;
+            // The dispatcher may already show the retake while the POST
+            // worker is publishing its receipt. Let the next poll reconcile.
+            if (Volatile.Read(ref delivering)!=0) state=null;
+            var receipt=Volatile.Read(ref accepted);
+            Reply(stream,state==null ? 409 : 200,null,state,seconds,receipt==null ? null : receipt.ForRetry(state));
+        }
+
+        static void Reply(Stream stream, int status, byte[] html, string state=null,int seconds=0,string attempt=null)
         {
             string reason=status==200 ? "OK" : status==403 ? "Forbidden" :
-                status==404 ? "Not Found" : status==409 ? "Conflict" : "Bad Request";
-            byte[] body=html ?? Encoding.ASCII.GetBytes(reason);
+                status==404 ? "Not Found" : status==409 ? "Conflict" :
+                status==503 ? "Service Unavailable" : "Bad Request";
+            byte[] body=html ?? Encoding.ASCII.GetBytes(state ?? reason);
             string header="HTTP/1.1 "+status.ToString(CultureInfo.InvariantCulture)+" "+reason+"\r\n"+
+                (state==null ? "" : "X-LumaPair-Seconds: "+seconds.ToString(CultureInfo.InvariantCulture)+"\r\n")+
+                (attempt==null ? "" : "X-LumaPair-Attempt: "+attempt+"\r\n")+
                 "Connection: close\r\nCache-Control: no-store\r\nReferrer-Policy: same-origin\r\n"+
                 "X-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nCross-Origin-Resource-Policy: same-origin\r\n"+
                 "Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; "+
                 "script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; connect-src 'self'\r\n"+
-                "Content-Type: "+(html==null ? "text/plain" : "text/html")+"; charset=utf-8\r\n"+
+                "Content-Type: "+(html==null ? "text/plain; charset=us-ascii" : "text/html; charset=utf-8")+"\r\n"+
                 "Content-Length: "+body.Length.ToString(CultureInfo.InvariantCulture)+"\r\n\r\n";
             byte[] prefix=Encoding.ASCII.GetBytes(header);
             stream.Write(prefix,0,prefix.Length);

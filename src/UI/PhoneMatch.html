@@ -34,7 +34,21 @@ main{padding:clamp(15px,4.5vw,26px);border:1px solid var(--line);border-radius:2
 h1{font-size:clamp(23px,5.8vw,30px);line-height:1.15;letter-spacing:-.55px;margin:8px 0 10px}
 p{margin:0;color:var(--muted)}
 #kicker{font-size:13px;font-weight:700;color:var(--accent)}
-#stage[data-step="done"] #kicker{color:var(--good)}
+#count{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--soft);color:var(--accent);
+  font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
+#count[data-urgent=true]{background:var(--notice);color:var(--warning)}
+#guide .role{justify-content:flex-start;max-width:max-content;margin:10px auto 0}
+#stage[data-tone=good] #kicker,#stage[data-tone=good] h1{color:var(--good)}
+#stage[data-tone=warn] #kicker{color:var(--warning)}
+#journey{margin:7px 0 10px;font-size:13px;font-weight:650;color:var(--muted)}
+#journey:after{content:"";display:block;border-radius:4px;height:5px;margin-top:7px;
+  background:linear-gradient(to right,var(--accent) var(--filled),var(--line) var(--filled));
+  mask:repeating-linear-gradient(90deg,black 0 calc(25% - 4px),transparent calc(25% - 4px) 25%)}
+#stage[data-sequence=true][data-step=done] #hint{padding:13px 15px;color:var(--ink);
+  background:var(--soft);border-radius:14px;line-height:1.5;white-space:pre-line}
+#stage[data-sequence=true][data-tone=warn] #hint{background:var(--notice)}
+#details{margin-top:12px}
+#summary{color:var(--accent);font-size:14px;font-weight:600;cursor:pointer;padding:5px 0}
 .primary{background:#5741c9;color:white;border-color:transparent;width:100%;min-height:50px}
 .file{position:relative;overflow:hidden}
 .file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
@@ -47,6 +61,26 @@ p{margin:0;color:var(--muted)}
 #files .file+.file{margin-top:9px}
 #guide,.samples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
 #guide{background:var(--soft);padding:14px 10px;border-radius:16px;text-align:center}
+#focus{display:flex;align-items:center;gap:16px;margin-top:16px;padding:16px;border-radius:16px;background:var(--soft)}
+#focus .diagram{width:clamp(70px,21vw,96px);flex:none;margin:0}
+#focus strong{display:block;line-height:1.25;font-size:17px}
+#progress{display:block;font-size:13px;color:var(--muted);margin-top:6px}
+#readings{white-space:pre-line;font-size:14px;color:var(--good);margin-top:12px;font-weight:600;font-variant-numeric:tabular-nums}
+#undo{margin-top:10px;width:100%}
+#stage[data-sequence=true]{display:flex;flex-direction:column}
+#stage[data-sequence=true] #scene{max-width:310px;margin:12px auto 0}
+#stage[data-sequence=true][data-step=retry] #files{flex-direction:column;order:1}
+#stage[data-sequence=true][data-step=retry] #picker{order:3}
+#stage[data-sequence=true][data-step=retry] #details,#stage[data-sequence=true] #undo{order:2}
+#stage[data-sequence=true][data-step=pick] #picker{order:3}
+#stage[data-sequence=true][data-step=pick] #details{order:2}
+#stage[data-sequence=true][data-step=retry] #hint{display:none}
+#stage[data-sequence=true][data-step=retry] #focus{padding:9px 12px;margin-top:10px}
+#stage[data-sequence=true][data-step=retry] .diagram{width:42px}
+#stage[data-sequence=true][data-step=retry] .diagram:before{outline-width:3px}
+#stage[data-sequence=true] #readings{max-height:18vh;overflow:auto}
+#stage[data-sequence=true] #kicker{clear:both;padding-top:4px}
+#stage[data-sequence=true] #linkTime{float:none;margin:0;font-size:12px}
 .diagram{width:clamp(68px,23vw,112px);aspect-ratio:1;background:#ff1060;display:grid;place-items:center;margin:auto}
 .second .diagram{background:#00f5d0}
 .diagram:before{content:"";width:60%;height:60%;background:#808080;outline:clamp(5px,1.82vw,9px) solid #101010}
@@ -71,7 +105,10 @@ p{margin:0;color:var(--muted)}
 @media(max-width:390px){
   .reading{font-size:clamp(11px,3.4vw,13px);word-spacing:-.3em;gap:3px}
   .reading i{width:11px;height:11px}}
-#send{margin-top:13px}
+#send,#retryLink{margin-top:13px}
+#linkTime{float:right;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;margin-left:6px}
+#linkTime[data-urgent=true]{color:var(--warning)}
+#connection{margin-top:10px;color:var(--warning);font-size:14px}
 #message{margin-top:12px;background:var(--notice);color:var(--warning);border-radius:13px;
   padding:12px 14px;font-size:14px}
 footer{font-size:13px;color:var(--muted);margin:15px 9px 0;line-height:1.5}
@@ -89,8 +126,17 @@ footer{font-size:13px;color:var(--muted);margin:15px 9px 0;line-height:1.5}
   <div class="switch"><button id="en" lang="en" aria-label="English">EN</button><button id="ru" lang="ru" aria-label="Русский">RU</button></div>
 </header>
 <main id="stage">
+  <span id="linkTime" hidden></span>
+  <div id="journey" hidden></div>
   <div aria-live="polite"><div id="kicker"></div><h1 id="heading">LumaPair · RGB</h1><p id="hint"></p></div>
+  <div id="count" hidden></div>
+  <p id="connection" role="status" hidden></p>
+  <button id="retryLink" hidden></button>
   <p id="message" role="alert" hidden></p>
+  <div id="focus" hidden>
+    <div class="diagram" aria-hidden="true"></div>
+    <div><strong id="frameLabel"></strong><span id="progress"></span></div>
+  </div>
   <noscript>Enable JavaScript to sample a photo locally. Для анализа фото на телефоне нужен JavaScript.</noscript>
   <div id="guide" hidden>
     <div><div class="diagram" aria-hidden="true"></div>
@@ -103,13 +149,17 @@ footer{font-size:13px;color:var(--muted);margin:15px 9px 0;line-height:1.5}
       <canvas id="photo" width="1" height="1" aria-describedby="hint"></canvas>
       <span id="one" class="pin" data-n="1" hidden></span><span id="two" class="pin" data-n="2" hidden></span>
     </div>
-    <div class="samples">
+    <div class="samples" id="pairReadings">
       <div class="sample"><span class="role"><span class="number">1</span><span data-label="reference"></span></span>
         <span class="reading"><i hidden></i><span></span></span></div>
       <div class="sample second"><span class="role"><span class="number">2</span><span data-label="target"></span></span>
         <span class="reading"><i hidden></i><span></span></span></div>
     </div>
   </div>
+  <details id="details" hidden>
+    <summary id="summary"></summary>
+    <div id="readings" hidden></div>
+  </details>
   <button id="send" class="primary" hidden></button>
   <button id="reset" data-label="reset" hidden style="margin-top:9px;width:100%"></button>
   <div id="files" hidden>
@@ -122,60 +172,177 @@ footer{font-size:13px;color:var(--muted);margin:15px 9px 0;line-height:1.5}
       <span data-label="gallery"></span><input id="gallery" type="file" accept="image/*">
     </label>
   </div>
+  <button id="undo" hidden></button>
 </main>
-<footer data-label="privacy"></footer>
+<footer id="privacy" data-label="privacy"></footer>
 <script>
 'use strict';
 const strings={
   en:{
-    start:'Photograph both screens together',
-    startHelp:'Each screen shows a gray square. Fit both colored frames in one photo. The phone compares their centers automatically. Keep LumaPair visible.',
+    screen:'Screen',laptop:'Laptop',pink:'Pink frame',aqua:'Turquoise frame',
+    singleHelp:'Fill the photo with one frame. Keep all four sides visible and the flash off.',
+    repeatHelp:'The colors are temporary. Photograph this screen from the same spot as before.',
+    retryScreen:'Retake screen',retryBoth:'Retake both screens',
+    retryOneHelp:'The preview is still running. We kept the reading for №{n}. Photograph only №{screen} from the same spot as before.',
+    retryBothHelp:'The preview is still running. Take two fresh photos, first №1 and then №{n}.',
+    retryShort:'If time runs out, the original colors will return.',
+    singleRetry:'Retake just this screen',singleReady:'All photos ready',singleCheck:'Send the readings to compare colors. This leaves your settings unchanged.',
+    verifyHelp:'Send the new readings to check the colors. Only you can save the result on the PC.',
+    steps:['First photos','Try the colors','Check the result','Choose on the PC'],
+    captured:'Captured',details:'RGB',outcome:'Result',onPC:'On the PC',sendFirst:'Compare on PC',sendCheck:'Check the new colors',
+    singleMissing:'Move closer to the numbered frame. Include all four sides and the gray center.',
+    wrongColor:'That is the other frame. Check the number and color shown above.',
+    singleAmbiguous:'Center just the numbered frame and move closer to it.',
+    singleDuplicate:'This photo has already been used. Take a fresh photo of this screen.',
+    singleStale:'This photo belongs to an earlier step. Take a new photo of the screen shown here.',
+    singleBorder:'Keep all four sides of this frame in the photo.',
+    singleDark:'The gray square is too dark, bright or colorful. Check the exposure and retake this screen.',
+    singleMismatch:'The brightness differs too much from screen №1. Use the same camera exposure and avoid glare.',
+    singleUndo:'Retake screen',singleStart:'Photograph screen',singleCount:'Photo',singleOf:'of',
+    singlePrivacy:'The PC receives RGB readings and the measurement number. Each preview check can include a temporary ID for that attempt. Photos stay on this phone. Use trusted Wi-Fi. Local HTTP is unencrypted.',
+    another:'To continue, select “Next screen” on the PC.',
+    unlock:'Get the monitor ready for photos',
+    unlockHelp:'Follow the instructions in LumaPair on the PC. When the camera button appears, photograph all screens in order.',
+    locked:'The monitor is not ready yet',
+    lockedHelp:'Check the message in LumaPair on the PC. Keep this page open while you check the color settings.',
+    singleReview:'On the PC, click “Try for 90 seconds”.\nPhotograph №1 and then №{n} again. Use the time left to decide whether to save the colors on the PC.',
+    renew:'Give yourself time to check the colors',
+    renewHelp:'On the PC, open “Session options” and click “New QR code”. Scan it to continue with the same readings. You need more than 90 seconds left to start the preview.',
+    sessionTimer:'Session ends in',sessionClosed:'The session has ended. You can close this page.',
+    afterResult:'The PC confirmed this result. If you ended the session, you can close this page.',
+    refreshHelp:'After refreshing, select “Phone camera · QR” on the PC and scan the code.',
+    checking:'Checking the current step on the PC…',
+    start:'Fit both frames in one photo',
+    startHelp:'Leave a little space around both squares. Face the screens, turn off flash and hold still. No need to tap the photo.',
+    sync:'Connecting to LumaPair…',base:'First photo',preview:'Check the preview',
+    previewHelp:'Take a fresh photo of both frames from the same spot. Keep flash off and use the same zoom.',
+    timer:'Preview remaining',seconds:'s',wait:'Checking the monitor…',
+    confirm:'The colors are closer',confirmHelp:'Compare the screens by eye. On the PC, click “Keep changes” before time runs out or “Revert” to restore the previous colors.',
+    matched:'No change needed',matchedHelp:'The difference is too small for a useful adjustment.',
+    limited:'The colors still differ',limitedHelp:'This screen cannot apply the suggested RGB adjustment. No settings were changed.',
+    retake:'We couldn’t compare the colors',retakeHelp:'The original colors are back. Next time, photograph each screen from the same spot both times.',
+    timeout:'Time ran out',timeoutHelp:'The PC did not get both new readings in time. The original colors are back. Have the phone ready before starting.',
+    missed:'Time ran out before you saved',missedHelp:'The colors were closer, but the original colors are back. Next time click “Keep changes” on the PC before the timer ends.',
+    unchanged:'No clear improvement',unchangedHelp:'The second comparison did not show a closer match. The original colors are back. Try again in even light.',
+    reverted:'Preview canceled',revertedHelp:'The original colors are back. Nothing new was saved.',
+    notapplied:'Could not start the preview',notappliedHelp:'The original colors are in place. Check HDR and color settings in Windows. If LumaPair uses DDC/CI for color, check the monitor connection.\nThen click “Refresh” on the PC.',
+    savefailed:'Could not save the new colors',savefailedHelp:'The original colors are in place. Check your Windows profile on the PC.',
+    verifyfailed:'Could not verify the new colors',verifyfailedHelp:'The original colors are back. Read the message on the PC and click “Refresh”.',
+    again:'To retry, click “New comparison” on the PC. Keep this page open.',
+    ended:'Preview ended',endedHelp:'Check the result on your PC. Choose New comparison to try again.',
+    saved:'Colors saved on your PC',savedHelp:'You can end the session in LumaPair.',
+    check:'Check the monitor',checkHelp:'The current colors could not be verified. Read the message on the PC and click “Refresh” before continuing.',
+    stale:'This image belongs to an earlier step. Take a fresh photo of both screens.',
+    reconnect:'Reconnecting… Keep this tab and the QR session on the PC open.',
+    lost:'No response from LumaPair. Check Wi-Fi and the timer on the PC. If you replaced the QR code, scan the new one.',
+    retryLink:'Check connection',time:'Session',retrySend:'Send again',
     rejected:'Could not measure both screens',noSend:'Nothing was sent to the PC.',
     other:'Take another photo',unreadable:'The photo could not be analyzed. Choose a smaller JPEG from your gallery.',
     neither:'No frames found. Restore the LumaPair window on your PC. Wait until a gray square appears on each screen, then photograph both frames together.',
     noReference:'The pink frame is missing. Include the whole reference screen marker.',
     noTarget:'The turquoise frame is missing. Include the whole target screen marker.',
-    ambiguous:'Multiple matching frames. Include only the two test charts and avoid reflections.',
+    ambiguous:'More than one frame matches the same color. Move closer so both frames fill the photo. Keep reflections and objects around the screens out of view.',
+    shape:'A colored object looks like a marker. Keep the two square charts in view and exclude reflections.',
     camera:'Take a photo',gallery:'Choose a photo',next:'Take the next photo',
     reference:'Reference screen',target:'Adjusted screen',photo:'Screen photo',
     ready:'Both screens found',readyHelp:'The pink frame marks the reference. The turquoise frame marks the adjusted screen. Send the readings if both markers are centered.',
     send:'Send RGB values to the PC',sending:'Sending…',reset:'New photo',
-    reading:'Preparing the photo…',step:'Step',done:'Values sent',review:'Check LumaPair on your PC',
-    reviewHelp:'Review the suggestion on your PC. During the 45-second preview, photograph both frames again. Confirm the result on the PC.',
+    reading:'Preparing the photo…',step:'Step',done:'Values sent',review:'Ready to try new colors',
+    reviewHelp:'On your PC, select “Try for 90 seconds”, then take a new photo.',
     invalid:'Scan a new QR code',invalidHelp:'Start a phone session in LumaPair on your PC. Open the new QR code on this phone.',
     decode:'This photo could not be opened. Try a smaller JPEG or take a new photo.',
     border:'Keep both frames inside the photo.',uneven:'Glare or strong shadows. Take another photo without flash.',
+    bands:'Too much variation in the gray square. Move the phone slightly closer or farther away to reduce screen patterns.',
+    singleUneven:'The gray square is uneven. Check for glare or shadows and hold the phone straight in front of this screen.',
     dark:'The gray patches are too dark, bright or colorful. Change exposure and try again.',
     mismatch:'The panels differ too much in brightness. Match their brightness and retake the photo.',
     duplicate:'This photo was already sent. Take another photo for a new comparison.',
     busy:'The PC is not ready for this sample. Check LumaPair, then try again.',
-    offline:'No reply. Check LumaPair before retrying. Keep the PC and phone on the same Wi-Fi.',
-    privacy:'The photo stays on this phone. Only six RGB values are sent to the PC. Local HTTP is unencrypted. Use trusted Wi-Fi.'
+    offline:'The readings are still on your phone. Checking whether the PC received them…',
+    privacy:'Photos stay on your phone. LumaPair checks the current step and sends six RGB values with the measurement number. Use trusted Wi-Fi. Local HTTP is unencrypted.'
   },
   ru:{
-    start:'Снимите оба экрана вместе',
-    startHelp:'На каждом экране есть серый квадрат. Снимите оба квадрата вместе с рамками в одном кадре. Телефон сам найдёт центры для сравнения. Оставьте окно LumaPair открытым.',
+    screen:'Экран',laptop:'Ноутбук',pink:'Малиновая рамка',aqua:'Бирюзовая рамка',
+    singleHelp:'Снимите одну рамку крупно и без вспышки. В кадре должны остаться все четыре стороны.',
+    repeatHelp:'Цвета изменены временно. Снимите этот экран с того же места, что и в первый раз.',
+    retryScreen:'Переснимите экран',retryBoth:'Переснять оба экрана',
+    retryOneHelp:'Проба ещё идёт. Замер №{n} сохранён. Снимите только экран №{screen} с того же места, что и в первый раз.',
+    retryBothHelp:'Проба ещё идёт. Сделайте два новых снимка по очереди. Сначала №1, затем №{n}.',
+    retryShort:'Если время выйдет, вернутся прежние цвета.',
+    singleRetry:'Переснимите только этот экран',singleReady:'Снимки готовы',singleCheck:'Отправьте замеры для сравнения цветов. Настройки пока не изменятся.',
+    verifyHelp:'Отправьте новые замеры для проверки цвета. Сохранить результат можно только на компьютере.',
+    steps:['Первые снимки','Проба цвета','Повторная съёмка','Выбор на компьютере'],
+    captured:'Снято',details:'RGB',outcome:'Результат',onPC:'На компьютере',sendFirst:'Сравнить на компьютере',sendCheck:'Проверить новые цвета',
+    singleMissing:'Поднесите телефон ближе к нужной рамке. В кадре должны быть видны все четыре стороны и серый центр.',
+    wrongColor:'Это рамка другого цвета. Проверьте номер и цвет нужной рамки.',
+    singleAmbiguous:'Оставьте в центре кадра только рамку с нужным номером. Снимите её крупнее.',
+    singleDuplicate:'Этот снимок уже использован. Сделайте новое фото этого экрана.',
+    singleStale:'Этот снимок относится к предыдущему этапу. Снимите экран с указанным номером.',
+    singleBorder:'Оставьте в кадре все четыре стороны этой рамки.',
+    singleDark:'Серый квадрат слишком тёмный, яркий или цветной. Проверьте экспозицию и переснимите этот экран.',
+    singleMismatch:'Яркость сильно отличается от №1. Снимите без бликов с той же экспозицией, что и №1.',
+    singleUndo:'Переснять экран',singleStart:'Снять экран',singleCount:'Снимок',singleOf:'из',
+    singlePrivacy:'На ПК передаются значения RGB и номер замера. При проверке цветов может добавляться временный идентификатор отправки. Фото остаются на телефоне. Используйте доверенный Wi-Fi. Локальный HTTP не зашифрован.',
+    another:'Для следующего монитора нажмите «Следующий экран» на компьютере.',
+    unlock:'Подготовьте монитор к съёмке',
+    unlockHelp:'Следуйте подсказкам LumaPair на компьютере. Когда появится кнопка камеры, снимите все экраны по порядку.',
+    locked:'Монитор пока не готов',
+    lockedHelp:'Прочитайте сообщение в LumaPair на компьютере. Оставьте страницу открытой, пока проверяете настройки цвета.',
+    singleReview:'На компьютере нажмите «Попробовать на 90 секунд».\nСнова снимите №1 и №{n} по порядку. До конца отсчёта решите на компьютере, сохранять ли новые цвета.',
+    renew:'Обновите QR-код перед пробой',
+    renewHelp:'На компьютере откройте «Параметры сеанса» и нажмите «Новый QR-код». Отсканируйте его, чтобы продолжить с теми же замерами. Для начала пробы нужно больше 90 секунд.',
+    sessionTimer:'До конца сеанса',sessionClosed:'Сеанс завершён. Эту страницу можно закрыть.',
+    afterResult:'Компьютер подтвердил результат. Если вы завершили сеанс, страницу можно закрыть.',
+    refreshHelp:'После обновления выберите «Камера телефона · QR» на компьютере и отсканируйте код.',
+    checking:'Сверяю этап с компьютером…',
+    start:'Обе рамки в одном кадре',
+    startHelp:'Снимайте прямо перед экранами без вспышки. Оставьте немного места вокруг квадратов. Нажимать на фото не нужно.',
+    sync:'Подключаюсь к LumaPair…',base:'Первый снимок',preview:'Проверьте результат',
+    previewHelp:'Снова снимите обе рамки с той же точки. Оставьте прежний масштаб и не включайте вспышку.',
+    timer:'До возврата настроек',seconds:'с',wait:'Проверяю монитор…',
+    confirm:'Цвета стали ближе',confirmHelp:'Сравните экраны глазами. До конца отсчёта нажмите «Сохранить изменения» на компьютере или «Вернуть», чтобы восстановить прежние цвета.',
+    matched:'Поправка не нужна',matchedHelp:'Разница слишком мала для точной подстройки.',
+    limited:'Цвета всё ещё различаются',limitedHelp:'Этот экран не поддерживает предложенную поправку RGB. Настройки не изменились.',
+    retake:'Не удалось сравнить цвета',retakeHelp:'Прежние цвета вернулись. В следующий раз снимайте каждый экран с того же места, что и при первом замере.',
+    timeout:'Время вышло',timeoutHelp:'Компьютер не получил оба новых замера вовремя. Прежние цвета вернулись. В следующий раз заранее подготовьте телефон.',
+    missed:'Время на сохранение вышло',missedHelp:'Цвета стали ближе, но подтверждение не пришло вовремя. Прежние цвета вернулись. В следующий раз нажмите «Сохранить изменения» до конца отсчёта.',
+    unchanged:'Цвета не стали заметно ближе',unchangedHelp:'Повторная съёмка не показала улучшения. Программа вернула прежние цвета. Попробуйте ещё раз при ровном освещении.',
+    reverted:'Проба отменена',revertedHelp:'Программа вернула прежние цвета. Новые настройки не сохранены.',
+    notapplied:'Не удалось начать пробу',notappliedHelp:'Цвета остались прежними. Проверьте HDR и настройки цвета в Windows. Если LumaPair регулирует цвет через DDC/CI, проверьте подключение монитора.\nЗатем нажмите «Обновить» на компьютере.',
+    savefailed:'Не удалось сохранить настройки',savefailedHelp:'На мониторе прежние цвета. Проверьте, доступен ли ваш профиль Windows на компьютере.',
+    verifyfailed:'Не удалось проверить новые цвета',verifyfailedHelp:'Прежние цвета вернулись. Прочитайте сообщение на компьютере и нажмите «Обновить».',
+    again:'Чтобы повторить, нажмите «Новое сравнение» на компьютере. Оставьте эту страницу открытой.',
+    ended:'Предпросмотр завершён',endedHelp:'Проверьте результат на ПК. Чтобы повторить, выберите «Новое сравнение».',
+    saved:'Настройки цвета сохранены на ПК',savedHelp:'Можно завершить сеанс в LumaPair.',
+    check:'Проверьте монитор',checkHelp:'Не удалось проверить, какие настройки сейчас действуют. Прочитайте сообщение на компьютере и нажмите «Обновить».',
+    stale:'Этот кадр относится к предыдущему этапу. Снимите оба экрана ещё раз.',
+    reconnect:'Восстанавливаю связь… Оставьте вкладку и сеанс с QR-кодом на ПК открытыми.',
+    lost:'LumaPair не отвечает. Проверьте Wi-Fi и таймер на ПК. Если заменили QR-код, отсканируйте новый.',
+    retryLink:'Проверить связь',time:'Сеанс',retrySend:'Отправить ещё раз',
     rejected:'Не удалось измерить оба экрана',noSend:'На компьютер ничего не отправлено.',
     other:'Снять другое фото',unreadable:'Телефону не удалось обработать фото. Выберите из галереи JPEG меньшего размера.',
     neither:'Рамки не найдены. Разверните окно LumaPair на ПК. Когда на каждом экране появится серый квадрат, снимите обе рамки целиком в одном кадре.',
     noReference:'Не вижу малиновую рамку. Включите в кадр всю мишень эталонного экрана.',
     noTarget:'Не вижу бирюзовую рамку. Включите в кадр всю мишень настраиваемого монитора.',
-    ambiguous:'В кадре лишние мишени. Снимите только две рамки без отражений.',
+    ambiguous:'Вижу несколько похожих рамок одного цвета. Снимите оба экрана крупнее, без отражений и предметов вокруг. Обе рамки должны попасть в кадр целиком.',
+    shape:'В кадре есть объект, похожий на метку. Оставьте в кадре две квадратные мишени без отражений.',
     camera:'Сделать снимок',gallery:'Выбрать фото',next:'Сделать следующий снимок',
     reference:'Эталонный экран',target:'Настраиваемый экран',photo:'Фото экранов',
     ready:'Оба экрана найдены',readyHelp:'Малиновая рамка — эталон, бирюзовая — настраиваемый монитор. Если метки в центре, отправьте значения.',
     send:'Отправить значения RGB на ПК',sending:'Отправка…',reset:'Новое фото',
-    reading:'Подготовка фото…',step:'Шаг',done:'Значения отправлены',review:'Посмотрите на окно LumaPair на ПК',
-    reviewHelp:'Проверьте предложенную настройку на ПК. Если запустите предпросмотр на 45 секунд, за это время снова снимите те же поля. Подтвердите результат на ПК.',
+    reading:'Подготовка фото…',step:'Шаг',done:'Значения отправлены',review:'Можно попробовать новые цвета',
+    reviewHelp:'На компьютере нажмите «Попробовать на 90 секунд». Затем сделайте ещё один снимок.',
     invalid:'Сканируйте новый QR-код',invalidHelp:'В LumaPair на ПК запустите новый сеанс для телефона. Отсканируйте новый код этим телефоном.',
     decode:'Не удалось открыть фото. Выберите JPEG меньшего размера или сделайте новый снимок.',
     border:'Оставьте обе рамки внутри кадра.',uneven:'На образцах блики или сильные тени. Снимите ещё раз без вспышки.',
+    bands:'Серый квадрат получился рябым. Немного приблизьте или отдалите телефон, чтобы уменьшить полосы.',
+    singleUneven:'Серый квадрат освещён неравномерно. Проверьте, нет ли бликов и тени. Держите телефон прямо перед экраном.',
     dark:'Образцы слишком тёмные, яркие или цветные. Измените экспозицию и переснимите.',
     mismatch:'Яркость экранов слишком разная. Выровняйте её и переснимите.',
     duplicate:'Этот снимок уже отправлен. Сделайте новое фото для сравнения.',
     busy:'ПК пока не готов принять данные. Проверьте окно LumaPair и повторите попытку.',
-    offline:'Нет ответа. Перед повторной отправкой проверьте LumaPair. Телефон и ПК должны быть в одной сети Wi-Fi.',
-    privacy:'Фото остаётся на телефоне. На ПК поступают только шесть значений RGB. Локальное соединение HTTP не зашифровано. Используйте доверенную сеть Wi-Fi.'
+    offline:'Замер остался на телефоне. Проверяю, получил ли его компьютер…',
+    privacy:'Фото остаётся на телефоне. LumaPair сверяет этап с ПК и отправляет шесть значений RGB с номером замера. Локальное соединение HTTP не зашифровано. Используйте доверенную сеть Wi-Fi.'
   }
 };
 const $=id=>document.getElementById(id), photo=$('photo');
@@ -184,9 +351,42 @@ let language=/^ru(?:-|$)/i.test(navigator.language||'')?'ru':'en';
 // A fragment never goes in the request for this page. Keep it in memory only.
 let token=/^#[0-9a-f]{32}$/.test(location.hash)?location.hash.slice(1):'';
 try { history.replaceState(null,'',location.pathname); } catch (_) {}
-let step=token?'start':'invalid', issue='', points=[], source='', key='', request=null;
-const complete=()=>points.length===2;
-const sent=new Set();
+let step=token?'sync':'invalid', issue='', points=[], source='', key='', request=null;
+let phase='',round='',photoRound='',remaining=0,disconnected=false;
+let poll=null,pollTimer=null,previewSince=0,previewUntil=0,resuming=false;
+let expires=Date.now()+600000,failures=0,unconfirmed=false;
+const secondsLeft=()=>Math.max(0,Math.ceil((expires-Date.now())/1000));
+const trialLeft=()=>Math.min(remaining,Math.max(0,Math.ceil((previewUntil-Date.now())/1000)));
+const trialElapsed=()=>remaining>0&&trialLeft()===0;
+// New sessions describe the numbered displays. No names, identifiers or
+// images cross the network. Older paired stages keep their single-photo flow.
+let sequence=null,lastPair=null;
+const shots=[];
+const retakes=['retryref','retrytarget'];
+const checkingColors=name=>name==='preview'||retakes.includes(name);
+const orderedShots=()=>shots.slice().sort((a,b)=>a.number-b.number);
+const screenToShoot=()=>sequence.one?(phase==='retryref'?1:sequence.adjusted):
+  sequence.order[Math.min(shots.length,sequence.order.length-1)];
+const brightnessOf=rgb=>rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
+const complete=()=>sequence?shots.length===sequence.order.length:points.length===2;
+const sent=new Set(),uncertain=new Set();
+const modeSteps=['unlock','locked'];
+const retryStages=['retake','timeout','missed','unchanged','reverted','limited'];
+const results=[...retryStages,'notapplied','savefailed','verifyfailed','check','saved','matched','ended'];
+const previewSeconds=90;
+function remember(keys){
+  if(sequence)for(const shot of shots)keys.add(shot.key);
+  else keys.add(key);
+}
+function sequenceCount(total,count){
+  if(language==='en')return total+' screens · '+count+' photos';
+  const plural=n=>n<5;
+  return total+(plural(total)?' экрана':' экранов')+' · '+count+(plural(count)?' снимка':' снимков');
+}
+function textIfChanged(id,text){
+  const element=$(id);
+  if(element.textContent!==text)element.textContent=text;
+}
 function draw(){
   const t=strings[language], picking=step==='pick', loading=step==='reading', sending=step==='sending';
   const retry=step==='retry';
@@ -194,35 +394,117 @@ function draw(){
   $('stage').dataset.step=step;
   for (const code of ['en','ru']) $(code).setAttribute('aria-pressed',String(code===language));
   document.querySelectorAll('[data-label]').forEach(el=>el.textContent=t[el.dataset.label]);
-  let title=t.start, help=t.startHelp, kicker='RGB · '+t.step+' 1 / 2';
+  const preview=checkingColors(phase);
+  const left=secondsLeft(),trial=trialLeft(),elapsed=remaining>0&&trial===0;
+  const renewal=sequence&&phase==='review'&&left<=previewSeconds;
+  const checking=resuming||disconnected||elapsed;
+  const final=step==='done'&&results.includes(phase);
+  const stageNumber=phase==='base'?1:phase==='review'?2:preview?3:phase==='confirm'?4:0;
+  $('journey').hidden=!sequence||!stageNumber||step==='invalid';
+  if(!$('journey').hidden){
+    $('journey').textContent=t.step+' '+stageNumber+' / 4 · '+t.steps[stageNumber-1];
+    $('journey').style.cssText='--filled:'+stageNumber*25+'%';
+  }
+  let tone='neutral';
+  if(final&&['saved','matched'].includes(phase))tone='good';
+  else if(renewal||modeSteps.includes(phase)||(final&&phase!=='reverted'))tone='warn';
+  $('stage').dataset.tone=tone;
+  let title=preview?t.preview:t.start,help=preview?t.previewHelp:t.startHelp;
+  let kicker='RGB · '+(preview?t.step+' 2 / 2':t.base);
+  if(step==='sync'){kicker='RGB';title=t.sync;help='';}
   if(loading){title=t.reading;help='';}
   if(retry){title=t.rejected;help=t.noSend;}
   if(picking||sending){
-    kicker='RGB · '+t.step+' 2 / 2';title=t.ready;help=t.readyHelp;
+    title=t.ready;help=t.readyHelp;
   }
-  if(step==='done'){kicker=t.done;title=t.review;help=t.reviewHelp;}
+  if(step==='done'){
+    kicker=final?t.outcome:t.onPC;title=t[phase]||t.wait;help=t[phase+'Help']||'';
+  }
   if(step==='invalid'){kicker='RGB';title=t.invalid;help=t.invalidHelp;}
-  $('heading').textContent=title;
-  $('kicker').textContent=kicker;
-  $('hint').textContent=help;
-  $('guide').hidden=step!=='start';
-  $('picker').hidden=!picking&&!sending&&!(retry&&photo.width>1);
-  $('files').hidden=!retry&&step!=='start'&&step!=='done';
-  $('captureLabel').textContent=retry?t.other:step==='done'?t.next:t.camera;
+  const separate=!!sequence;
+  $('stage').dataset.sequence=String(separate);
+  $('focus').hidden=$('details').hidden=$('readings').hidden=$('undo').hidden=true;
+  $('pairReadings').hidden=separate;
+  $('privacy').textContent=separate||!phase?t.singlePrivacy:t.privacy;
+  let screen=0;
+  if(separate){
+    const {total,order,laptop,adjusted}=sequence;
+    const index=Math.min(shots.length,order.length-1);
+    screen=screenToShoot();
+    if(['start','reading','retry','pick','sending'].includes(step)){
+      kicker=preview?t.preview+' · №1 + №'+adjusted:sequenceCount(total,order.length);
+      title=loading?t.reading:retry?t.singleRetry:picking||sending?t.singleReady:
+        (screen===1&&laptop?t.laptop:t.screen)+' №'+screen;
+      help=picking||sending?(preview?t.verifyHelp:t.singleCheck):retry?t.noSend:loading?'':preview?t.repeatHelp:t.singleHelp;
+      if(step==='start'&&retakes.includes(phase)){
+        if(sequence.one){
+          title=t.retryScreen+' №'+screen;
+          help=t.retryOneHelp.replace('{n}',shots[0].number).replace('{screen}',screen);
+        }else if(!shots.length)help=t.retryBothHelp.replace('{n}',adjusted);
+        if(Math.min(trial,left)<=10)help+=' '+t.retryShort;
+      }
+      $('focus').hidden=picking||sending;
+      $('focus').classList.toggle('second',screen!==1);
+      $('frameLabel').textContent=(screen===1?t.pink:t.aqua)+' №'+screen;
+      $('progress').textContent=t.singleCount+' '+(sequence.one?1:index+1)+' '+t.singleOf+' '+(sequence.one?1:order.length);
+      $('details').hidden=$('readings').hidden=!shots.length;
+      const ordered=orderedShots();
+      $('summary').textContent=t.captured+' '+ordered.map(s=>'№'+s.number).join(', ')+' · '+t.details;
+      $('readings').textContent=ordered.map(s=>'✓  №'+s.number+'    RGB   '+s.rgb.join(' · ')).join('\n');
+      $('undo').hidden=!shots.length||loading||picking||sending;
+      if(shots.length)$('undo').textContent=sequence.one?t.retryBoth:t.singleUndo+' №'+shots[shots.length-1].number;
+    }else if(step==='done'){
+      if(renewal){title=t.renew;help=t.renewHelp;}
+      else if(phase==='review')help=t.singleReview.replace('{n}',adjusted);
+      if(phase!=='wait')kicker+=' · '+t.screen+' №'+adjusted;
+      if(retryStages.includes(phase))help+='\n'+t.again;
+      if(['check','notapplied','verifyfailed'].includes(phase))help+='\n'+t.refreshHelp;
+      else if(final&&adjusted<total){
+        if(phase==='saved')help=t.another;
+        else help+='\n'+t.another;
+      }
+    }
+  }
+  if(elapsed||(checking&&['review','confirm'].includes(phase))){title=t.checking;help='';}
+  if(elapsed)$('focus').hidden=$('undo').hidden=true;
+  if(final&&!token)help=t.sessionClosed;
+  // The live region should announce a new instruction only once per step.
+  textIfChanged('heading',title);
+  textIfChanged('kicker',kicker);
+  textIfChanged('hint',help);
+  $('hint').hidden=!help;
+  const budget=Math.min(trial,left);
+  $('count').hidden=!budget||checking;
+  $('count').dataset.urgent=String(budget<=10);
+  $('count').textContent=(left<trial?t.sessionTimer:t.timer)+' · '+budget+' '+t.seconds;
+  $('linkTime').hidden=!token||!phase||remaining>0;
+  $('linkTime').dataset.urgent=String(renewal||left<=60);
+  $('linkTime').textContent=t.time+' '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+  $('connection').hidden=!disconnected;
+  textIfChanged('connection',disconnected?(tone==='good'?t.afterResult:failures>=3?t.lost:t.reconnect):'');
+  $('retryLink').hidden=!disconnected||sending;
+  $('retryLink').textContent=t.retryLink;
+  $('guide').hidden=elapsed||separate||step!=='start';
+  $('picker').hidden=elapsed||(!picking&&!sending&&!(retry&&photo.width>1));
+  $('files').hidden=elapsed||(!retry&&step!=='start');
+  $('captureLabel').textContent=separate?t.singleStart+' №'+screen:retry?t.other:preview?t.next:t.camera;
   const fileLabels=document.querySelectorAll('#files .file');
   if(fileLabels.length===2){
-    fileLabels[0].classList.toggle('primary',!retry);
-    fileLabels[1].classList.toggle('primary',retry);
+    fileLabels[0].classList.toggle('primary',separate||!retry);
+    fileLabels[1].classList.toggle('primary',!separate&&retry);
   }
   $('message').hidden=!issue;
-  $('message').textContent=issue?t[issue]:'';
-  $('send').hidden=!complete();
-  $('send').disabled=sending||!picking;
-  $('send').textContent=sending?t.sending:t.send;
-  $('reset').hidden=!picking;
+  textIfChanged('message',issue==='singleMismatch'&&shots.length?t[issue].replace('№1','№'+shots[0].number):issue?t[issue]:'');
+  $('send').hidden=elapsed||!complete();
+  $('send').disabled=sending||!picking||checking;
+  $('send').textContent=sending?t.sending:unconfirmed?t.retrySend:separate?(preview?t.sendCheck:t.sendFirst):t.send;
+  $('reset').hidden=elapsed||!picking;
+  if(separate)$('reset').textContent=t.singleUndo+' №'+screen;
   photo.setAttribute('aria-label',t.photo);
   document.querySelectorAll('.sample').forEach((node,i)=>{
-    const sample=points[i], marker=i?$('two'):$('one'), chip=node.querySelector('i');
+    const sample=separate?(i===Number(screen>1)?points[0]:null):points[i];
+    const marker=i?$('two'):$('one'), chip=node.querySelector('i');
+    marker.dataset.n=String(separate?screen:i+1);
     node.querySelector('.reading span').textContent=sample?sample.rgb.join(' · '):'—';
     marker.hidden=chip.hidden=!sample;
     if(!sample)return;
@@ -235,30 +517,35 @@ function draw(){
 }
 for(const code of ['en','ru']) $(code).onclick=()=>{language=code;draw();};
 function clearPhoto(){
+  $('details').open=false;
+  $('readings').textContent=$('summary').textContent='';
   if(source)URL.revokeObjectURL(source);
-  source=key=issue='';
+  unconfirmed=false;
+  source=key=issue=photoRound='';
   photo.width=photo.height=1;
   points=[];
 }
 function resize(w,h){
   photo.width=w;photo.height=h;
-  $('scene').style.maxWidth=(52*w/h)+'vh';
+  $('scene').style.maxWidth=((sequence?23:52)*w/h)+'vh';
 }
-function photoKey(){
-  // File pickers can give the same photo a fresh timestamp. Keep a compact,
-  // session-only checksum of spaced scan lines, without a second full bitmap.
+function photoKey(rgba){
+  // A tripod shot can change only inside a small target between two scan
+  // lines. Use every pixel from the detector buffer, without a second copy.
+  const words=new Uint32Array(rgba.buffer,rgba.byteOffset,rgba.length/4);
   let value=2166136261;
-  for(let i=0;i<17;i++){
-    const y=Math.floor((i+.5)*photo.height/17);
-    const row=ctx.getImageData(0,y,photo.width,1).data;
-    for(let j=0;j<row.length;j++)value=Math.imul(value^row[j],16777619);
+  for(let i=0;i<words.length;i++){
+    value=Math.imul(value^words[i],16777619);
+    value^=value>>>16;
   }
   return [photo.width,photo.height,value].join('-');
 }
 function loadFile(event){
   const input=event.target,file=input.files[0];
   input.value='';
-  if(!file||!['start','done','retry'].includes(step))return;
+  if(!file||!['start','retry'].includes(step))return;
+  if(!secondsLeft()){expire();return;}
+  if(trialElapsed()){draw();refreshStage();return;}
   clearPhoto();
   function fail(reason){
     if(source)clearPhoto();
@@ -268,12 +555,22 @@ function loadFile(event){
     draw();
     if(window.scrollTo)window.scrollTo(0,0);
   }
-  if(file.size>40*1024*1024||!/^image\/(p?jpe?g|png|webp|avif|hei[cf])$/i.test(file.type)){
+  const opened=input.dataset&&input.dataset.round;
+  if((opened&&opened!==captureStep())||(checkingColors(phase)&&file.lastModified>0&&file.lastModified<previewSince-2000)){
+    fail(sequence?'singleStale':'stale');return;
+  }
+  photoRound=round;
+  // Some Android document providers report a generic type for a JPEG.
+  const generic=!file.type||file.type==='application/octet-stream';
+  if(file.size===0||file.size>40*1024*1024||!(/^image\/(p?jpe?g|png|webp|avif|hei[cf])$/i.test(file.type)||
+      (generic&&/\.(jpe?g|png|webp|avif|hei[cf])$/i.test(file.name||'')))){
     fail('decode');return;
   }
   // A normal file picker works on local HTTP. The browser's image decoder
   // honors camera orientation.
-  const image=new Image(),url=URL.createObjectURL(file);
+  const image=new Image();
+  let url;
+  try{url=URL.createObjectURL(file);}catch(_){fail('decode');return;}
   source=url;step='reading';draw();
   image.onerror=()=>{if(source===url)fail('decode');};
   image.onload=()=>{
@@ -285,27 +582,157 @@ function loadFile(event){
       ctx.imageSmoothingQuality='high';
       ctx.drawImage(image,0,0,photo.width,photo.height);
       URL.revokeObjectURL(url);source='';
-      key=photoKey();
-      if(sent.has(key)){fail('duplicate');return;}
-      const problem=frames();
-      if(problem){fail(problem);return;}
+      const number=sequence?screenToShoot():0;
+      const problem=frames(number);
+      if(problem){
+        if(sequence&&problem==='border')fail('singleBorder');
+        else if(sequence&&problem==='dark')fail('singleDark');
+        else fail(problem);
+        return;
+      }
+      if(sequence){
+        const p=points[0],other=shots.length?brightnessOf(shots[0].rgb):0;
+        if(other&&Math.max(other,p.brightness)>1.35*Math.min(other,p.brightness)){
+          fail('singleMismatch');return;
+        }
+        shots.push({number,key,rgb:p.rgb});
+        if(!complete()){
+          clearPhoto();step='start';draw();
+          if(window.scrollTo)window.scrollTo(0,0);
+          return;
+        }
+      }
       step='pick';draw();
+      if(sequence&&window.scrollTo)window.scrollTo(0,0);
     }catch(_){fail('unreadable');}
   };
-  image.src=url;
+  try{image.src=url;}catch(_){fail('decode');}
 }
 $('capture').onchange=$('gallery').onchange=loadFile;
-$('reset').onclick=()=>{if(step==='pick'){clearPhoto();step='start';draw();}};
+function captureStep(){return sequence?[round,phase,sequence.total,sequence.adjusted,sequence.laptop,sequence.one,shots.length].join('/'):round;}
+$('capture').onclick=$('gallery').onclick=event=>{event.currentTarget.dataset.round=captureStep();};
+$('undo').onclick=$('reset').onclick=()=>{
+  if(step!=='pick'&&!(sequence&&shots.length&&(step==='start'||step==='retry')))return;
+  if(sequence){
+    shots.pop();
+    if(!shots.length)sequence.one=false;
+  }
+  clearPhoto();step='start';draw();
+  if(window.scrollTo)window.scrollTo(0,0);
+};
 // Locate each colored frame independently, in any orientation. Only the
 // neutral core goes into the measurement. Do not guess by screen position.
-function frames(){
+function frames(number=0){
   const w=photo.width,h=photo.height;
   const pixels=ctx.getImageData(0,0,w,h).data;
+  key=photoKey(pixels);
+  if(sent.has(key)||shots.some(s=>s.key===key))return number?'singleDuplicate':'duplicate';
   const stride=Math.max(w,h)>1280?2:1;
   const width=Math.ceil(w/stride),height=Math.ceil(h/stride);
   const labels=new Uint8Array(width*height);
   const queue=new Int32Array(labels.length);
   const found=[[],[]];
+  let circular=false;
+  // Fit the four corners of the neutral island, independently of the hue
+  // and connectivity of the outer frame. The diagonal intersection stays
+  // at the physical centre even when a monitor is viewed from the side.
+  function projectPatch(cx,cy,n,small){
+    if(n<64||small<16)return false;
+    function extreme(x,y,dx,dy){
+      let best=-Infinity,bx,by;
+      for(let i=0;i<n;i++){
+        const p=queue[i],u=(p%width)*stride-x,v=Math.floor(p/width)*stride-y;
+        const score=dx===undefined?u*u+v*v:u*dx+v*dy;
+        if(score>best){best=score;bx=u+x;by=v+y;}
+      }
+      return [bx,by];
+    }
+    const a=extreme(cx,cy),c=extreme(a[0],a[1]);
+    const nx=c[1]-a[1],ny=a[0]-c[0];
+    const b=extreme(cx,cy,nx,ny),d=extreme(cx,cy,-nx,-ny);
+    const corners=[a,b,c,d];
+    // Map the unit square to the measured quadrilateral. Reject thin
+    // objects, broken components and unstable extrapolations.
+    const ux=b[0]-c[0],uy=b[1]-c[1],vx=d[0]-c[0],vy=d[1]-c[1];
+    const ex=a[0]-b[0]+c[0]-d[0],ey=a[1]-b[1]+c[1]-d[1];
+    const det=ux*vy-uy*vx;
+    if(Math.abs(det)<small*small*.16)return false;
+    const g=(ex*vy-ey*vx)/det,k=(ux*ey-uy*ex)/det;
+    let area=0;
+    for(let j=0;j<4;j++){
+      const p=corners[j],q=corners[(j+1)%4];
+      area+=p[0]*q[1]-p[1]*q[0];
+    }
+    const density=2*n*stride*stride/Math.abs(area);
+    if(density<.76||density>1.52)return false;
+    const ax=(1+g)*b[0]-a[0],bx=(1+k)*d[0]-a[0];
+    const ay=(1+g)*b[1]-a[1],by=(1+k)*d[1]-a[1];
+    function map(u,v){
+      u+=.5;v+=.5;
+      const z=1+g*u+k*v;
+      if(z<.27)return -1;
+      const x=Math.round((a[0]+ax*u+bx*v)/z),y=Math.round((a[1]+ay*u+by*v)/z);
+      return x<0||x>=w||y<0||y>=h?-1:(y*w+x)*4;
+    }
+    const center=map(0,0);
+    if(center<0)return false;
+    const x=center/4%w,y=Math.floor(center/(4*w));
+    const light=i=>(pixels[i]+pixels[i+1]+pixels[i+2])/3;
+    const base=light(center);
+    const sides=[[1,0],[0,1],[-1,0],[0,-1]];
+    const votes=[0,0],ring=[];
+    let shortest=Infinity,minX=w,minY=h,maxX=0,maxY=0;
+    // In normalized core units the black band runs from .50 to .633
+    // and the coloured band from .633 to .833. Sample several depths,
+    // since a JPEG may displace either boundary by a pixel or two.
+    const pad=Math.min(.08,.56*stride/small);
+    for(const [dx,dy] of sides){
+      const tally=[0,0];
+      for(let j=-4;j<=4;j++){
+        const t=j*.106;
+        const at=r=>map(dx*r-dy*t,dy*r+dx*t);
+        const inner=at(.34),rim=at(.81+pad);
+        if(inner<0||rim<0)return false;
+        const rx=rim/4%w,ry=Math.floor(rim/(4*w));
+        minX=Math.min(minX,rx);maxX=Math.max(maxX,rx);
+        minY=Math.min(minY,ry);maxY=Math.max(maxY,ry);
+        shortest=Math.min(shortest,Math.hypot(rx-x,ry-y));
+        const black=Math.min(light(at(.545+pad)),light(at(.595+pad)));
+        if(black>Math.min(base,light(inner))*.81)continue;
+        let best=0,kind=0;
+        for(const r of [.68,.734,.785]){
+          const i=at(r+pad);
+          if(pixels[i+3]!==255||light(i)<black+9)continue;
+          // Compare frame chroma with the nearby grey rather than fixed
+          // channel values. Preserve an absolute colour floor so a grey
+          // outline around a tinted sample cannot become a target.
+          const red=pixels[i],green=pixels[i+1],blue=pixels[i+2];
+          const score=red-green;
+          if(Math.abs(score)<9||Math.abs(score)<=best)continue;
+          const scale=light(i)/Math.max(32,light(inner));
+          const rg=score-scale*(pixels[inner]-pixels[inner+1]);
+          const rb=red-blue-scale*(pixels[inner]-pixels[inner+2]);
+          if(score>0&&rg>9&&rb>rg*.12&&rb<rg*1.35)kind=1;
+          else if(score<0&&rg< -9&&rb<rg*.38&&rb>rg*1.75)kind=2;
+          else continue;
+          best=Math.abs(score);
+        }
+        if(!kind)continue;
+        tally[kind-1]++;votes[kind-1]++;ring.push(inner);
+      }
+      if(Math.max(...tally)<5)return false;
+    }
+    if(Math.min(maxX-minX,maxY-minY)<23||shortest<10||
+        Math.max(...votes)<27||Math.min(...votes)>2)return false;
+    // The same grid in screen coordinates on both displays. Stay within
+    // the inner half of the grey patch to avoid spill from a coloured rim.
+    const grid=[];
+    for(let v=-2;v<=2;v++)for(let u=-2;u<=2;u++)grid.push(map(u/8,v/8));
+    // Keep the sample proportional on close shots too. A tiny fixed centre
+    // compared with a distant perimeter can exaggerate smooth shading.
+    add(votes[0]>votes[1]?0:1,x,y,Math.min(64,Math.max(3,Math.floor(shortest*.2))),ring,grid);
+    return true;
+  }
   function role(i){
     const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
     if(pixels[i+3]!==255)return 0;
@@ -315,6 +742,10 @@ function frames(){
     return 0;
   }
 
+  // The two radial fallbacks must see grey -> dark -> brighter colour.
+  // Otherwise a shaded object on a tinted desk can count as another screen.
+  // Use the same nine-level rise as the projected fit, on summed channels.
+  const rimRise=3*9;
   // Require a dark moat inside a closed colored frame. A status icon, tinted
   // background, or solid rectangle in the photo must not become a sample.
   function looksLikeFrame(x,y,box,label,ring){
@@ -322,10 +753,10 @@ function frames(){
     // Judge the frame separately from the sample. A clipped core should
     // trigger exposure advice even when the outline is perfectly visible.
     const level=Math.max(46,Math.min(210,(pixels[center]+pixels[center+1]+pixels[center+2])/3));
-    let good=0,firstHit=-1,lastHit=-1;
+    let good=0,distinct=0,firstHit=-1,lastHit=-1;
     for(let ray=0;ray<24;ray++){
       const angle=ray*Math.PI/12,dx=Math.cos(angle),dy=Math.sin(angle);
-      let inner=0,run=0,crossedDark=false;
+      let inner=0,run=0,peak=0,crossedDark=false;
       for(let j=1;j<=box*.78;j++){
         const u=Math.round(x+j*dx),v=Math.round(y+j*dy);
         if(u<0||v<0||u>=w||v>=h)break;
@@ -338,17 +769,19 @@ function frames(){
         }
         if(role(i)===label){
           if(!inner)inner=j;
+          peak=Math.max(peak,pixels[i]+pixels[i+1]+pixels[i+2]);
           run++;
         }else if(run>=2)break;
-        else {inner=0;run=0;}
+        else {inner=0;run=0;peak=0;}
       }
       if(run<2||inner<box*.15||run>inner*1.15)continue;
-      let dark=0;
+      let band=765;
       for(const ratio of [.82,.87,.92]){
         const k=(Math.round(y+inner*ratio*dy)*w+Math.round(x+inner*ratio*dx))*4;
-        if((pixels[k]+pixels[k+1]+pixels[k+2])/3<level*.75)dark++;
+        band=Math.min(band,pixels[k]+pixels[k+1]+pixels[k+2]);
       }
-      if(dark>=1){
+      if(band<3*level*.75){
+        if(peak-band>=rimRise)distinct++;
         if(firstHit<0)firstHit=ray;
         // Allow isolated camera noise, but never accept an entire missing side.
         if(lastHit>=0&&ray-lastHit>4)return false;
@@ -359,7 +792,7 @@ function frames(){
         good++;
       }
     }
-    return good>=18 && firstHit+24-lastHit<=4;
+    return good>=18 && distinct>=12 && firstHit+24-lastHit<=4;
   }
 
   // Search from the inside out as well. A connected gray center stays
@@ -373,17 +806,18 @@ function frames(){
     const count=32;
     for(let ray=0;ray<count;ray++){
       const angle=2*Math.PI*ray/count,dx=Math.cos(angle),dy=Math.sin(angle);
-      let edge=0,run=0,kind=0,last=0;
+      let edge=0,run=0,kind=0,last=0,band=765,peak=0;
       for(let j=Math.max(2,Math.floor(small*.14));j<=limit;j++){
         const u=Math.round(x+j*dx),v=Math.round(y+j*dy);
         if(u<1||v<1||u>=w-1||v>=h-1)break;
         const i=(v*w+u)*4;
         const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
         if(!edge){
-          if(r+g+b<Math.min(285,level*2.22))edge=j;
+          if(r+g+b<Math.min(285,level*2.22)){edge=j;band=r+g+b;}
           continue;
         }
         if(j>edge*1.86+1)break;
+        if(!run)band=Math.min(band,r+g+b);
         if(j<edge*1.12)continue;
         // Use color only to assign the role. The neutral area, dark band
         // and radial distances have already established the local scale.
@@ -392,15 +826,23 @@ function frames(){
         if(!color){if(run>=2)break;run=0;continue;}
         if(run&&kind!==color)break;
         kind=color;
+        peak=run?Math.max(peak,r+g+b):r+g+b;
         run++;last=j;
       }
       if(run<2||edge<small*.19||edge>large*.87||last<edge*1.3)continue;
+      // The first dark transition must start at the grey patch itself.
+      // A coloured border directly against grey, followed by a dark desktop
+      // and another coloured object, can otherwise masquerade as a wider chart.
+      const before=4*(Math.round(y+edge*.84*dy)*w+Math.round(x+edge*.84*dx));
+      if(Math.abs(pixels[before]-pixels[center])+Math.abs(pixels[before+1]-pixels[center+1])+
+          Math.abs(pixels[before+2]-pixels[center+2])>115)continue;
       const check=(Math.round(y+edge*.72*dy)*w+Math.round(x+edge*.72*dx))*4;
-      hits[kind-1].push({ray,check,edge,u:Math.round(x+last*dx),v:Math.round(y+last*dy)});
+      hits[kind-1].push({ray,check,edge,distinct:peak-band>=rimRise,
+        u:Math.round(x+last*dx),v:Math.round(y+last*dy)});
     }
     const index=hits[0].length>hits[1].length?0:1;
     const group=hits[index];
-    if(group.length<24||hits[1-index].length>2)return;
+    if(group.length<24||hits[1-index].length>2||group.filter(hit=>hit.distinct).length<count/2)return;
     let prev=group[group.length-1].ray-count;
     let l=w,t=h,r=0,b=0;
     for(const hit of group){
@@ -411,20 +853,92 @@ function frames(){
     }
     if(Math.min(r-l+1,b-t+1)<24)return;
     const near=group.map(m=>m.edge).sort((a,b)=>a-b)[2];
-    add(index,x,y,Math.max(3,Math.min(25,Math.floor(near*.31))),group.map(m=>m.check));
+    add(index,x,y,Math.max(3,Math.min(25,Math.floor(near*.31))),group.map(m=>m.check),null,1);
   }
-  function add(index,x,y,r,ring){
+  function add(index,x,y,r,ring,grid=null,rank=grid?2:0){
     const list=found[index];
-    if(list.some(m=>Math.hypot(m.x-x,m.y-y)<=Math.max(5,2*Math.max(m.r,r))))return;
-    list.push({x,y,r,ring});
+    const center=(y*w+x)*4;
+    // A bright reflection itself can look round. Trace the edge relative
+    // to the unlit part of the patch and let sample() diagnose the glare.
+    const peripheral=ring.map(i=>pixels[i]+pixels[i+1]+pixels[i+2]).sort((a,b)=>a-b);
+    const level=Math.min(pixels[center]+pixels[center+1]+pixels[center+2],
+      peripheral[Math.floor(peripheral.length/2)])/3;
+    if(level>=32&&level<=242&&roundPatch({x,y,r,ring},level)){circular=true;return;}
+    // Sampling radii are capped to keep large photos fast. For association
+    // use the inner grey contours too. A perspective fit and a bounding box
+    // can disagree by many pixels on a large monitor, especially under PWM.
+    const radii=ring.map(i=>Math.hypot(i/4%w-x,Math.floor(i/(4*w))-y)).sort((a,b)=>a-b);
+    const support=radii[Math.floor(radii.length/4)];
+    const prev=list.find(m=>{
+      const distance=Math.hypot(m.x-x,m.y-y);
+      if(distance<=Math.max(5,2*Math.max(m.r,r)))return true;
+      if(distance<Math.min(m.support,support)*.9)return true;
+      // Perspective moves a bounding-box centre towards the nearer edge.
+      // Merge only when both candidates sit on one continuous grey patch.
+      if(distance>4*Math.max(m.r,r))return false;
+      const origin=4*(y*w+x);
+      for(let j=1;j<=distance;j++){
+        const u=Math.round(x+(m.x-x)*j/distance),v=Math.round(y+(m.y-y)*j/distance);
+        for(let c=0;c<3;c++)
+          if(Math.abs(pixels[4*(v*w+u)+c]-pixels[origin+c])>36)return false;
+      }
+      return true;
+    });
+    if(prev){
+      // Prefer a fitted quadrilateral, then the isolated grey core. The
+      // bounding box of a connected outline can include unrelated objects.
+      if(rank>prev.rank)Object.assign(prev,{x,y,r,ring,grid,rank,support});
+      return;
+    }
+    list.push({x,y,r,ring,grid,rank,support});
+  }
+  // A disk surrounded by concentric rings also passes radial colour tests.
+  // A quadrilateral inscribed in an ellipse covers at most 2/pi of its
+  // area. Compare the measured contour with the best four sampled corners.
+  function roundPatch(p,level){
+    const edge=[],limit=Math.max(...p.ring.map(i=>Math.hypot(i/4%w-p.x,Math.floor(i/(4*w))-p.y)))*2;
+    const count=48;
+    for(let k=0;k<count;k++){
+      const dx=Math.cos(2*Math.PI*k/count),dy=Math.sin(2*Math.PI*k/count);
+      for(let j=p.r;j<=limit;j++){
+        const x=Math.round(p.x+dx*j),y=Math.round(p.y+dy*j);
+        if(x<0||x>=w||y<0||y>=h)break;
+        const i=4*(y*w+x);
+        if(pixels[i]+pixels[i+1]+pixels[i+2]<level*2.32){
+          edge.push([dx*(j-.5),dy*(j-.5)]);break;
+        }
+      }
+    }
+    if(edge.length<44)return false;
+    let area=0;
+    for(let i=0;i<edge.length;i++){
+      const a=edge[i],b=edge[(i+1)%edge.length];
+      area+=a[0]*b[1]-a[1]*b[0];
+    }
+    for(let i=0;i<edge.length;i++){
+      const a=edge[i];
+      for(let j=i+2;j<edge.length;j++){
+        const dx=edge[j][0]-a[0],dy=edge[j][1]-a[1];
+        let lo=0,hi=0;
+        for(const b of edge){
+          const cross=dx*(b[1]-a[1])-dy*(b[0]-a[0]);
+          lo=Math.min(lo,cross);hi=Math.max(hi,cross);
+        }
+        if(hi-lo>=.73*area)return false;
+      }
+    }
+    return true;
   }
   function search(threshold){
     for(let y=0;y<height;y++){
       for(let x=0;x<width;x++){
         const i=(y*w+x)*stride*4;
         const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
-        const neutral=r+g+b>=3*threshold&&Math.max(r,g,b)<=1.62*Math.min(r,g,b)+3;
-        labels[y*width+x]=neutral?3:threshold===72?role(i):0;
+        const neutral=Math.max(r,g,b)<=1.62*Math.min(r,g,b)+3;
+        // Label low-light cores separately on the first pass too. This
+        // catches a dim third display even when a bright pair is present.
+        labels[y*width+x]=neutral&&r+g+b>=3*threshold?3:
+          threshold!==72?0:neutral&&r+g+b>=114?4:role(i);
       }
     }
     for(let pos=0;pos<labels.length;pos++){
@@ -434,7 +948,7 @@ function frames(){
       queue[0]=pos;labels[pos]=0;
       while(first<last){
         const p=queue[first++],x=p%width,y=Math.floor(p/width);
-        if(label===3){sx+=x;sy+=y;}
+        if(label>=3){sx+=x;sy+=y;}
         if(x<left)left=x;if(x>right)right=x;
         if(y<top)top=y;if(y>bottom)bottom=y;
         for(let v=Math.max(0,y-1);v<=Math.min(height-1,y+1);v++){
@@ -446,16 +960,17 @@ function frames(){
       const bw=right-left+1,bh=bottom-top+1,fill=last/(bw*bh);
       if(!left||!top||right>=width-1||bottom>=height-1)continue;
       const size=Math.min(bw,bh)*stride,box=Math.max(bw,bh)*stride;
-      if(label===3){
-        if(size<12||box>3.4*size||fill<.23)continue;
-        readCore(Math.round(sx*stride/last),Math.round(sy*stride/last),size,box);
+      if(label>=3){
+        if(size<12||box>4*size||fill<.23)continue;
+        const cx=sx*stride/last,cy=sy*stride/last;
+        if(!projectPatch(cx,cy,last,size))readCore(Math.round(cx),Math.round(cy),size,box);
       }else if(size>=24&&box<=2.35*size&&fill>=.105&&fill<=.69){
         const x=Math.round((left+right)*stride*.5),y=Math.round((top+bottom)*stride*.5);
         const ring=[];
         if(looksLikeFrame(x,y,box,label,ring))
           add(label-1,x,y,Math.max(4,Math.min(25,Math.floor(size*.097))),ring);
       }
-      if(found.some(list=>list.length>1))return;
+      if(found.some(list=>list.length>(number?12:1)))return;
     }
   }
 
@@ -463,26 +978,57 @@ function frames(){
   // and raised black levels. Only missing markers require another scan.
   for(const cutoff of [72,38,135]){
     search(cutoff);
+    if(number){
+      // A single close-up has one main subject. Ignore small distant
+      // outlines but never choose between two similarly sized frames.
+      if(found.some(list=>list.length>12))return 'singleAmbiguous';
+      const shortest=Math.min(w,h);
+      const visible=found[0].concat(found[1]).filter(p=>p.support>=shortest*.04)
+        .sort((a,b)=>b.support-a.support);
+      if(!visible.length)continue;
+      const p=visible[0];
+      if(visible.length>1&&visible[1].support>=p.support*.55)return 'singleAmbiguous';
+      if(!found[number===1?0:1].includes(p))return 'wrongColor';
+      if(Math.abs(p.x-w/2)>w*.32||Math.abs(p.y-h/2)>h*.32)return 'singleMissing';
+      const reason=sample(p,pixels,true);
+      return reason==='uneven'?'singleUneven':reason;
+    }
     if(found.some(list=>list.length>1))return 'ambiguous';
     if(found.every(list=>list.length))break;
   }
+  if(number)return 'singleMissing';
+  if(circular&&(!found[0].length||!found[1].length))return 'shape';
   if(!found[0].length&&!found[1].length)return 'neither';
   if(!found[0].length)return 'noReference';
   if(!found[1].length)return 'noTarget';
   for(const pair of found){
-    const p=pair[0],reason=sample(p.x,p.y,p.r);
+    const p=pair[0],reason=sample(p,pixels);
     if(reason)return reason;
-    const rgb=points[points.length-1].rgb;
-    for(let c=0;c<3;c++){
-      const outer=p.ring.map(i=>pixels[i+c]).sort((a,b)=>a-b);
-      if(Math.abs(outer[Math.floor(outer.length/2)]-rgb[c])>12)return 'uneven';
-    }
   }
   return '';
 }
 
-function sample(x,y,r){
+// A display seen slightly off-axis can have a gradual brightness or colour
+// slope. Fit the 5 by 5 chart in screen coordinates, before sorting. Both
+// axes have zero mean, zero cross product and sum of squares 50.
+function smoothSlope(values){
+  let mean=0,dx=0,dy=0;
+  for(let i=0;i<25;i++){
+    mean+=values[i];
+    dx+=(i%5-2)*values[i];
+    dy+=(Math.floor(i/5)-2)*values[i];
+  }
+  return values.every((v,i)=>Math.abs(v-mean/25-
+    ((i%5-2)*dx+(Math.floor(i/5)-2)*dy)/50)<=9);
+}
+
+function sample({x,y,r,ring,grid},rgba,single=false){
   const side=2*r+1,n=side*side;
+  const close=single&&grid&&r>=25;
+  // Keep the grid, perimeter and centre checks on the same spatial
+  // scale for close-ups. The largest window is 39 by 39 pixels.
+  const span=close?Math.floor(r*.3):Math.max(1,Math.floor(r/5));
+  const outerSpan=close?span:Math.floor(r/6);
   if(x<r||y<r||x+r>=photo.width||y+r>=photo.height)return 'border';
   const otherPoint=points[0];
   const pixels=ctx.getImageData(x-r,y-r,side,side).data;
@@ -496,13 +1042,68 @@ function sample(x,y,r){
     block[3]++;
   }
   if(clipped>n*.02)return 'dark';
+  // A camera can resolve scan lines or the screen's subpixel pattern.
+  // A fixed five-pixel tile may cover only the bright half of a scan
+  // cycle. On a large fitted chart, average overlapping regions scaled
+  // to the centre sample. Always include its right and bottom edges.
+  function stableTiles(c){
+    if(r<9||!grid)return false;
+    const tile=close?2*span+1:5;
+    const mean=sum[c]/n,last=side-tile,steps=Math.ceil(last/Math.max(2,Math.floor(tile/3)));
+    for(let row=0;row<=steps;row++)for(let col=0;col<=steps;col++){
+      const j=Math.round(row*last/steps),i=Math.round(col*last/steps);
+      let total=0;
+      for(let v=j;v<j+tile;v++)for(let u=i;u<i+tile;u++)total+=pixels[(v*side+u)*4+c];
+      if(Math.abs(total/(tile*tile)-mean)>15)return false;
+    }
+    return true;
+  }
   for(let c=0;c<3;c++){
     const means=blocks.map(b=>b[c]/b[3]);
-    if(square[c]/n-(sum[c]/n)**2>14*14||Math.max(...means)-Math.min(...means)>18)return 'uneven';
+    const variance=square[c]/n-(sum[c]/n)**2;
+    if(Math.max(...means)-Math.min(...means)>18)return 'uneven';
+    if(variance>24*24||(variance>14*14&&!stableTiles(c)))return single?'bands':'uneven';
   }
-  const rgb=sum.map(v=>Math.round(v/n)),lo=Math.min(...rgb),hi=Math.max(...rgb);
+  const rgb=sum.map(v=>Math.round(v/n));
+  const stride=photo.width*4;
+  function localMean(i,c,radius){
+    let total=0;
+    for(let j=-radius;j<=radius;j++)for(let k=-radius;k<=radius;k++){
+      const pos=i+stride*j+4*k;
+      if(rgba[pos+3]!==255)return NaN;
+      total+=rgba[pos+c];
+    }
+    return total/((2*radius+1)**2);
+  }
+  for(let c=0;c<3;c++){
+    const outer=ring.map(i=>localMean(i,c,outerSpan)).sort((a,b)=>a-b);
+    if(outer.some(v=>!Number.isFinite(v)))return 'uneven';
+    const perimeter=outer[Math.floor(outer.length/2)];
+    const middle=blocks[4][c]/blocks[4][3];
+    // A specular spot brightens the centre. Individual noisy perimeter
+    // samples may be brighter instead, especially under PWM dimming.
+    const scatter=Math.sqrt(Math.max(0,square[c]/n-(sum[c]/n)**2));
+    if(Math.abs(perimeter-rgb[c])>12 ||
+        (r>=8&&middle-perimeter>=Math.max(8,scatter)&&rgb[c]-perimeter>6))return 'uneven';
+    if(!grid)continue;
+    // Average a small neighbourhood per tile, then trim isolated noisy
+    // tiles. Large changes across the chart must trigger a retake instead.
+    const values=[];
+    for(const i of grid){
+      const value=localMean(i,c,span);
+      if(!Number.isFinite(value))return 'uneven';
+      values.push(value);
+    }
+    const sorted=values.slice().sort((a,b)=>a-b);
+    const spread=sorted[21]-sorted[3];
+    if(spread>22&&(!close||spread>32||!smoothSlope(values)))return 'uneven';
+    const trimmed=sorted.slice(4,-4).reduce((a,b)=>a+b)/17;
+    if(Math.abs(trimmed-rgb[c])>8)return 'uneven';
+    rgb[c]=Math.round((trimmed+sum[c]/n)/2);
+  }
+  const lo=Math.min(...rgb),hi=Math.max(...rgb);
   if(lo<32||hi>242||hi>lo*1.6)return 'dark';
-  const brightness=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
+  const brightness=brightnessOf(rgb);
   if(otherPoint){
     const other=otherPoint.brightness;
     if(Math.max(other,brightness)>Math.min(other,brightness)*1.35)return 'mismatch';
@@ -510,32 +1111,176 @@ function sample(x,y,r){
   points.push({x,y,rgb,brightness});
   return '';
 }
+// The PC is authoritative. Only explicit taps transmit measurements. While
+// the camera is away the preview may expire or a new comparison may start.
+function stopPoll(){
+  clearTimeout(pollTimer);pollTimer=null;
+  if(poll)poll.abort();
+  poll=null;
+}
+function expire(){
+  stopPoll();
+  if(request)request.abort();
+  request=null;token=round='';remaining=0;disconnected=resuming=false;
+  lastPair=null;sent.clear();uncertain.clear();shots.length=0;clearPhoto();
+  // Ending the QR session must not replace a confirmed outcome with a
+  // prompt to start over. Retain only the status and screen number.
+  if(!['saved','matched'].includes(phase)){sequence=null;phase='';step='invalid';}
+  draw();
+}
+function schedule(delay){
+  clearTimeout(pollTimer);
+  if(token&&!request&&!document.hidden)pollTimer=setTimeout(refreshStage,Math.min(delay,Math.max(0,expires-Date.now())));
+}
+function follow(message,started,receipt){
+  const m=/^([a-z]+) ([1-9]\d{0,9}) (0|[1-9]\d?)(?: seq ([1-9]\d?) ([1-9]\d?) ([01]))?$/.exec(message);
+  if(!m||!['base','review','wait','preview','confirm',...retakes,...modeSteps,...results].includes(m[1])||
+      ((modeSteps.includes(m[1])||retakes.includes(m[1]))&&!m[4])||
+      Number(m[2])>2147483647||Number(m[3])>previewSeconds||
+      ((checkingColors(m[1])||m[1]==='confirm')!==(Number(m[3])>0)))return false;
+  const total=Number(m[4]||0),adjusted=Number(m[5]||0),laptop=m[6]==='1';
+  if(total&&(total<2||total>16||adjusted<2||adjusted>total))return false;
+  const sameScreens=total===(sequence?sequence.total:0)&&adjusted===(sequence?sequence.adjusted:0)&&
+    (!sequence||sequence.laptop===laptop);
+  const changed=m[2]!==round||m[1]!==phase||!sameScreens;
+  // A missing POST response does not mean the PC missed the measurement.
+  // Follow the PC's state before enabling a manual retry. Never replay RGB.
+  // A reconnect can skip review or confirm altogether. After the PC has
+  // moved on, the images must not be selected again as a fresh measurement.
+  // A retake can replace the displayed files during an outage. Remember
+  // the keys actually posted, never the unsent replacements.
+  if(changed){
+    for(const k of uncertain)sent.add(k);
+    uncertain.clear();
+  }
+  // Replies can spend time in transit. A repeat poll, a replacement shot
+  // and confirmation all share the first deadline for this preview.
+  const continues=sameScreens&&(m[2]===round||(retakes.includes(m[1])&&Number(m[2])===Number(round)+1));
+  const prior=continues?(previewUntil||(lastPair&&lastPair.until)):0;
+  phase=m[1];round=m[2];remaining=Number(m[3]);
+  previewUntil=remaining?Math.min(started+remaining*1000,prior||Infinity):0;
+  disconnected=resuming=false;failures=0;
+  if(issue==='offline')issue='';
+  if(changed){
+    sequence=total?{total,adjusted,laptop,one:false,
+      order:phase==='base'?Array.from({length:total},(_,i)=>i+1):[1,adjusted]}:null;
+    shots.length=0;
+    clearPhoto();
+    // Only the immediate successor of our own submitted check can reuse
+    // a reading. A new phone, display, comparison or skipped round starts empty.
+    if(lastPair){
+      const same=lastPair.total===total&&lastPair.adjusted===adjusted&&lastPair.laptop===laptop&&
+        Date.now()<lastPair.until;
+      // Another tab can advance this same preview. A lost POST reply
+      // needs the PC's receipt for this exact attempt before reusing RGB.
+      const accepted=lastPair.accepted||(lastPair.attempt&&lastPair.attempt===receipt);
+      if(same&&accepted&&retakes.includes(phase)&&Number(round)===lastPair.round+1){
+        const keep=phase==='retryref'?adjusted:1;
+        shots.push(lastPair.shots.find(s=>s.number===keep));
+        sequence.one=true;
+      }
+      if(!same||phase!=='wait'||Number(round)!==lastPair.round)lastPair=null;
+    }
+    previewSince=checkingColors(phase)?previewUntil-previewSeconds*1000:0;
+    step=phase==='base'||checkingColors(phase)?'start':'done';
+  }
+  draw();
+  if(changed&&window.scrollTo)window.scrollTo(0,0);
+  return true;
+}
+async function refreshStage(){
+  if(!token||request||poll||document.hidden)return;
+  clearTimeout(pollTimer);pollTimer=null;
+  if(Date.now()>=expires){expire();return;}
+  if(remaining)draw();
+  const task=poll=new AbortController();
+  const started=Date.now();
+  const timeout=setTimeout(()=>task.abort(),4000);
+  try{
+    const res=await fetch('/stage',{method:'GET',credentials:'omit',mode:'same-origin',cache:'no-store',
+      redirect:'error',headers:{'X-LumaPair':token},signal:task.signal});
+    const message=res.ok?await res.text():'';
+    if(task!==poll)return;
+    if(res.status===403||res.status===404){expire();return;}
+    if(!res.ok)throw Error('Unavailable');
+    const ttl=Number(res.headers&&res.headers.get('X-LumaPair-Seconds'));
+    if(Number.isInteger(ttl)&&ttl>=1&&ttl<=600)expires=Math.min(expires,started+ttl*1000);
+    if(!secondsLeft()){expire();return;}
+    if(!follow(message,started,res.headers&&res.headers.get('X-LumaPair-Attempt')))throw Error('Unavailable');
+  }catch(_){
+    if(task!==poll)return;
+    resuming=false;disconnected=true;failures++;draw();
+  }finally{
+    clearTimeout(timeout);
+    if(task===poll){
+      poll=null;
+      schedule(disconnected?(failures<3?850:3000):remaining||phase==='wait'||secondsLeft()<=60?1000:phase==='base'?4000:1800);
+    }
+  }
+}
+// A per-POST correlation value, not a credential. getRandomValues is
+// available on local HTTP. If unavailable, a lost reply needs two photos.
+function attemptId(){
+  try{
+    const bytes=window.crypto.getRandomValues(new Uint8Array(12));
+    return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+  }catch(_){return '';}
+}
 $('send').onclick=async()=>{
-  if(!token||step!=='pick'||!complete()||sent.has(key))return;
-  const body=points[0].rgb.concat(points[1].rgb).join(',');
+  if(!token||document.hidden||resuming||step!=='pick'||!complete()||sent.has(key)||photoRound!==round)return;
+  if(!secondsLeft()){expire();return;}
+  if(disconnected||trialElapsed()){await refreshStage();return;}
+  stopPoll();
+  const body=sequence?orderedShots().map(s=>s.rgb.join(',')).join(','):points[0].rgb.concat(points[1].rgb).join(',');
+  // The POST may reach the PC even if its reply is lost. Hold only the
+  // submitted RGB triplets and local duplicate keys, never an image or base batch.
+  lastPair=sequence&&checkingColors(phase)?{
+    total:sequence.total,adjusted:sequence.adjusted,laptop:sequence.laptop,round:Number(round),
+    until:Math.min(expires,previewUntil),shots:shots.slice(),attempt:attemptId(),accepted:false
+  }:null;
   step='sending';issue='';draw();
   const current=request=new AbortController();
   const timeout=setTimeout(()=>current.abort(),8000);
   try{
+    const headers={'Content-Type':'text/plain','X-LumaPair':token,'X-LumaPair-Round':photoRound};
+    if(lastPair&&lastPair.attempt)headers['X-LumaPair-Attempt']=lastPair.attempt;
     const response=await fetch('/measure',{method:'POST',credentials:'omit',mode:'same-origin',cache:'no-store',redirect:'error',
-      headers:{'Content-Type':'text/plain','X-LumaPair':token},body,signal:current.signal});
+      headers,body,signal:current.signal});
     if(current!==request)return;
-    if(response.ok){sent.add(key);clearPhoto();step='done';}
-    else if(response.status===409){step='pick';issue='busy';}
-    else{token='';clearPhoto();step='invalid';}
+    if(response.ok){
+      if(lastPair)lastPair.accepted=true;
+      remember(sent);shots.length=0;clearPhoto();step='done';phase='wait';remaining=0;
+    }
+    else if(response.status===409){lastPair=null;step='pick';issue='busy';}
+    else if(response.status===403||response.status===404){expire();return;}
+    else {
+      // An explicit rejection (including a failed adapter check) cannot
+      // supply a reading for a later round completed by another page.
+      // Keep the current shots available for a deliberate same-round retry.
+      lastPair=null;
+      throw Error('Unavailable');
+    }
   }catch(_){
     if(current!==request)return;
-    step='pick';issue='offline';
+    remember(uncertain);
+    step='pick';issue='offline';unconfirmed=true;disconnected=true;failures++;
   }finally{
     clearTimeout(timeout);
-    if(current===request){request=null;draw();}
+    if(current===request){request=null;draw();schedule(0);}
   }
 };
-window.addEventListener('pagehide',()=>{
-  if(request)request.abort();
-  request=null;token='';sent.clear();clearPhoto();step='invalid';draw();
+window.addEventListener('pagehide',expire);
+$('retryLink').onclick=refreshStage;
+window.addEventListener('online',refreshStage);
+if(document.addEventListener)document.addEventListener('visibilitychange',()=>{
+  // A GET issued before opening the camera may return an obsolete step.
+  // Leave a POST alone, then reconcile its result with the PC.
+  if(document.hidden){stopPoll();return;}
+  if(token&&!request&&phase){resuming=true;draw();}
+  return refreshStage();
 });
 draw();
+if(token)refreshStage();
 </script>
 </body>
 </html>

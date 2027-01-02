@@ -151,7 +151,7 @@ S150	Shared brightness
 S151	The slider is disabled while paused. Click Resume to control your screens again.
 S152	Select screens in the Sync column.
 S153	Click a screen’s percentage to see how its brightness is calculated or adjust its calibration.
-S154	With zero offset, screens match the source. Move the slider to switch to manual control.
+S154	Calibration still applies when the offset is 0. Move the slider to switch to manual control.
 S155	Version
 S156	Email the author
 S157	Could not open your email app. Use the button next to the address to copy it.
@@ -406,19 +406,19 @@ S405	Eyedropper
 S406	ICC profiles
 S407	Create QR code
 S408	End session
-S409	Use trusted Wi-Fi only. Local HTTP is unencrypted. Only six RGB values are sent.
-S410	Scan the QR code and open the link. Photograph both gray squares together. Click a frame to return here. Session duration is 10 minutes.
+S409	Use trusted Wi-Fi. Local HTTP is unencrypted. Photos stay on your phone. The phone sends RGB values, measurement and attempt IDs.
+S410	Scan the QR code. Take one photo per screen in number order. The session lasts 10 minutes.
 S411	No local connection. Check Wi-Fi and start a new session.
 S412	Color difference
 S413	Before
 S414	After
 S415	Review the RGB suggestion on this PC before previewing.
-S416	Preview for 45 seconds
-S417	Take a new photo of the same patches now.
+S416	Try for 90 seconds
+S417	Photograph the reference and adjusted screens separately now.
 S418	No clear improvement. Reverting.
 S419	Closer match. Keep the result if it looks right.
 S420	No adjustment needed at this precision.
-S421	Retake the photo. Check the lighting and include both frames.
+S421	Check the lighting and retake the photos.
 S422	Pick reference
 S423	Pick target
 S424	Move the pointer to the selected screen. Sampling in
@@ -430,4 +430,91 @@ S429	Insufficient profile data for a correction.
 S430	Relative RGB differences are approximate. Lower is better.
 S431	New comparison
 S432	Start the phone session again if the page expires.
-S433	Fit both colored frames in one photo. The phone finds the centers automatically.
+S433	Fill the photo with one frame at a time. Keep exposure and white balance fixed if possible.
+S434	Waiting for phone
+S435	Phone connected
+S436	Waiting for the phone to reconnect
+S437	This QR code has expired. Create a new one.
+S438	New QR code
+S439	Screens to photograph
+S440	Photos needed
+S441	Next screen
+S442	Take the first photos
+S443	Try the new colors
+S444	Take two more photos
+S445	Choose which colors to keep
+S446	The colors are already close
+S447	New colors saved
+S448	Time ran out before both photos arrived.
+S449	Time ran out before you saved the changes.
+S450	The second measurement showed no clear improvement.
+S451	You canceled the preview.
+S452	The monitor did not apply the new colors.
+S453	The new settings could not be saved.
+S454	The new colors could not be verified.
+S455	The readings differ too much to verify the result.
+S456	The original colors are back.
+S457	Click “Try for 90 seconds”, then take two new photos. Only this screen will change. The original colors return unless you save.
+S458	Keep the phone page open. Take a photo of each frame in order and send the readings.
+S459	Photos stay on your phone.
+S460	Nothing was saved.
+S461	Finish the comparison before the session ends.
+S462	Choose New comparison to try again. No new QR code is needed.
+S463	The colors were closer. Next time, click Keep changes before the timer ends.
+S464	All done. You can close this window.
+S465	Ready? Have your phone nearby.
+S466	Session options
+S467	The first readings are in. Your colors have not changed yet.
+S468	This color mode locks RGB controls
+S469	Enable custom color
+S470	Check mode
+S471	The monitor needs custom color mode before you take photos. Switching modes may change the colors. The mode stays on when you close LumaPair.
+S472	The monitor did not switch modes. Select custom color in the monitor menu, then click Check mode.
+S473	Restore previous mode
+S474	Custom color mode is on. Take new photos.
+S475	Switching color mode…
+S476	The previous mode was not restored. Check the monitor menu.
+S477	Changing modes discards the current measurements.
+S478	The preview timer only restores RGB values within the current color mode.
+S479	Windows color correction · monitor mode stays unchanged
+S480	Windows color correction is unavailable. Check HDR or other color settings and click Refresh.
+S481	Preparing the monitor for photos…
+S482	The monitor is ready. Scan the QR code.
+S483	Set to
+S484	Choose the brightness you want on this screen. It will keep following the source. The list respects calibration and active limits.
+S485	Use calibrated brightness
+S486	After manual adjustment
+S487	Use the saved balance to reapply the correction if Windows resets the colors.
+S488	Scan a new QR code before starting the preview. Your readings will be kept.
+S489	Scan the QR code to continue with your readings.
+S490	Retake screen
+S491	The preview is still running. Follow the instructions on your phone. The timer has not restarted.
+S492	Match brightness
+S493	Estimate from display data
+S494	Compare the white and gray bars. Adjust this screen until the light grays look alike.
+S495	No reliable display data. Start from the current level and compare by eye.
+S496	Full-screen white, rated maximum
+S497	Test for 90 seconds
+S498	The new curve replaces this screen’s manual adjustment. Cancel to restore the previous settings.
+S499	Brightness settings changed. Close this window and try again.
+S500	The monitor is near its limit. For a closer match, lower the source brightness.
+S501	Choose a screen as the brightness source and turn on sync for this monitor.
+S502	The monitor has not confirmed this level yet.
+S503	Keep this brightness
+S504	Confirmed levels
+S505	Save this point
+S506	Match the light gray bars and save this level. Repeat at low, medium and high brightness with your usual brightness keys.
+S507	Saving replaces the previous curve and clears the manual adjustment for this screen.
+S508	The curve will keep the other confirmed levels.
+S509	This conflicts with another confirmed level. Check the source and brightness, or start over.
+S510	Start over
+S511	Adjust the source brightness, then reopen Match brightness to add another point.
+S512	The reference screen changed. Saving will start a new calibration.
+S513	A brightness limit is active. Remove the limit before saving this point.
+S514	Next suggested source level
+S515	Use the current level
+S516	Editing these five levels replaces all confirmed points when you save.
+S517	This monitor did not confirm the requested level. Try a nearby value.
+S518	This calibration belongs to another reference screen. It is inactive for the current source.
+S519	The colors differ, but this screen cannot apply the suggested RGB adjustment.
+S520	The profile changed. Your edits were not saved. Quit LumaPair from the tray and reopen it.

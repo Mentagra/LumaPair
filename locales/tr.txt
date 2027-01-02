@@ -151,7 +151,7 @@ S150	Ortak parlaklık
 S151	Duraklatıldığında kaydırıcı devre dışıdır. Ekranları yeniden yönetmek için “Sürdür” düğmesine tıklayın.
 S152	“Eşitle” sütunundan ekranları seçin.
 S153	Parlaklığın nasıl hesaplandığını görmek veya kalibrasyonu ayarlamak için ekranın parlaklık yüzdesine tıklayın.
-S154	Fark sıfırsa ekranlar kaynağın parlaklığını izler. Kaydırıcı elle ayarlama moduna geçirir.
+S154	Fark 0 olsa da kalibrasyon geçerlidir. Elle ayarlama moduna geçmek için kaydırıcıyı hareket ettirin.
 S155	Sürüm
 S156	E-posta uygulamasından geliştiriciye yaz
 S157	E-posta uygulaması açılamadı. Adresi yanındaki düğmeyle kopyalayabilirsiniz.
@@ -406,19 +406,19 @@ S405	Damlalık
 S406	ICC profilleri
 S407	QR kodu oluştur
 S408	Oturumu bitir
-S409	Yalnızca güvenilir Wi-Fi ağlarını kullanın. Yerel HTTP bağlantısı şifrelenmez. Yalnızca altı RGB değeri gönderilir.
-S410	QR kodundaki bağlantıyı açın. İki gri kareyi aynı fotoğrafa alın. Buraya dönmek için bir çerçeveye tıklayın. Oturum 10 dakika sürer.
+S409	Güvenilir bir Wi-Fi ağı kullanın. Yerel HTTP bağlantısı şifrelenmez. Fotoğraflar telefonunuzda kalır. RGB değerleri, ölçüm ve deneme kimlikleri gönderilir.
+S410	QR kodunu tarayın. Numara sırasına göre her ekranın birer fotoğrafını çekin. Oturum 10 dakika sürer.
 S411	Yerel bağlantı yok. Wi-Fi bağlantısını kontrol edip yeni bir oturum başlatın.
 S412	Renk farkı
 S413	Önce
 S414	Sonra
 S415	Önizlemeyi başlatmadan önce önerilen RGB değerlerini bu bilgisayarda inceleyin.
-S416	45 saniyelik önizleme
-S417	Şimdi aynı renk örneklerini yeniden fotoğraflayın.
+S416	90 saniye dene
+S417	Şimdi referans ekranın ve ayarlanacak ekranın fotoğraflarını ayrı ayrı çekin.
 S418	Belirgin bir iyileşme yok. Önceki ayarlara dönülüyor.
 S419	Renkler birbirine daha yakın. Sonuç size uygun görünüyorsa kaydedin.
 S420	Bu hassasiyet düzeyinde ayar gerekmiyor.
-S421	Fotoğrafı yeniden çekin. Aydınlatmayı kontrol edin ve iki çerçeveyi de tam olarak kadraja alın.
+S421	Aydınlatmayı kontrol edin ve fotoğrafları yeniden çekin.
 S422	Referanstan örnek al
 S423	Hedeften örnek al
 S424	İşaretçiyi seçilen ekrana taşıyın. Örnek almaya kalan süre
@@ -430,4 +430,91 @@ S429	Düzeltme için profil verileri yetersiz.
 S430	Göreli RGB farkları yaklaşık değerlerdir. Değer ne kadar düşükse sonuç o kadar iyidir.
 S431	Yeni karşılaştırma
 S432	Sayfanın süresi dolarsa telefon oturumunu yeniden başlatın.
-S433	İki renkli çerçeveyi tek fotoğrafa sığdırın. Telefon merkezlerini otomatik olarak bulur.
+S433	Her fotoğrafta kadrajı tek bir çerçeveyle doldurun. Mümkünse pozlamayı ve beyaz dengesini sabitleyin.
+S434	Telefonun bağlanması bekleniyor
+S435	Telefon bağlandı
+S436	Telefonun yeniden bağlanması bekleniyor
+S437	Bu QR kodunun süresi doldu. Yeni bir kod oluşturun.
+S438	Yeni QR kodu
+S439	Fotoğrafı çekilecek ekranlar
+S440	Gerekli fotoğraf sayısı
+S441	Sonraki ekran
+S442	İlk fotoğrafları çekin
+S443	Yeni renkleri deneyin
+S444	İki fotoğraf daha çekin
+S445	Hangi renkleri korumak istediğinizi seçin
+S446	Renkler zaten birbirine çok yakın
+S447	Yeni renkler kaydedildi
+S448	Her iki fotoğraf da ulaşmadan süre doldu.
+S449	Değişiklikleri kaydetmeden önce süre doldu.
+S450	İkinci ölçümde belirgin bir iyileşme görülmedi.
+S451	Önizlemeyi iptal ettiniz.
+S452	Monitör yeni renkleri uygulamadı.
+S453	Yeni ayarlar kaydedilemedi.
+S454	Yeni renkler doğrulanamadı.
+S455	Ölçümler sonucu doğrulamak için fazla farklı.
+S456	Orijinal renkler geri yüklendi.
+S457	Yalnızca bu ekranın renkleri değişecek. Aşağıdaki düğmeye tıklayın ve iki yeni fotoğraf çekin. Kaydetmezseniz orijinal renkler geri yüklenecek.
+S458	Sayfayı telefonunuzda açık tutun. Her çerçevenin sırayla birer fotoğrafını çekin ve ölçüm değerlerini gönderin.
+S459	Fotoğraflar telefonunuzda kalır.
+S460	Hiçbir şey kaydedilmedi.
+S461	Oturum sona ermeden karşılaştırmayı tamamlayın.
+S462	Tekrar denemek için “Yeni karşılaştırma” seçeneğini seçin. Yeni QR kodu gerekmez.
+S463	Renkler birbirine daha yakındı. Bir dahaki sefere süre dolmadan “Değişiklikleri koru” düğmesine tıklayın.
+S464	İşlem tamamlandı. Bu pencereyi kapatabilirsiniz.
+S465	Hazır mısınız? Telefonunuzu yanınızda bulundurun.
+S466	Oturum seçenekleri
+S467	İlk ölçümler geldi. Renkler henüz değişmedi.
+S468	Bu renk modunda RGB ayarları kilitli
+S469	Özel rengi etkinleştir
+S470	Modu kontrol et
+S471	Fotoğraf çekmeden önce monitörde özel renk modu etkin olmalıdır. Mod değiştiğinde renkler değişebilir. LumaPair kapatıldığında bu mod etkin kalır.
+S472	Monitör mod değiştirmedi. Monitör menüsünden özel rengi seçin ve “Modu kontrol et” düğmesine tıklayın.
+S473	Önceki moda dön
+S474	Özel renk modu etkin. Yeni fotoğraflar çekin.
+S475	Renk modu değiştiriliyor…
+S476	Önceki moda dönülemedi. Monitör menüsünü kontrol edin.
+S477	Modu değiştirdiğinizde mevcut ölçümler silinir.
+S478	Önizleme süresi dolduğunda yalnızca geçerli renk modundaki RGB değerleri geri yüklenir.
+S479	Windows renk düzeltmesi · monitör modu değişmez
+S480	Windows renk düzeltmesi kullanılamıyor. HDR veya diğer renk ayarlarını kontrol edip “Yenile” düğmesine tıklayın.
+S481	Monitör fotoğraf çekimi için hazırlanıyor…
+S482	Monitör hazır. QR kodunu tarayın.
+S483	Hedef
+S484	Bu ekran için istediğiniz parlaklığı seçin. Ekran, kaynaktaki değişiklikleri izlemeye devam eder. Liste, kalibrasyonu ve etkin sınırları dikkate alır.
+S485	Kalibre edilmiş parlaklığı kullan
+S486	Elle ayardan sonra
+S487	Windows renkleri sıfırlarsa düzeltmeyi yeniden uygulamak için “Kayıtlı denge” seçeneğini kullanın.
+S488	Önizlemeyi başlatmadan önce yeni bir QR kodu tarayın. Ölçümleriniz korunacak.
+S489	Bu ölçümlerle devam etmek için QR kodunu tarayın.
+S490	Yeniden fotoğraflanacak ekran
+S491	Önizleme sürüyor. Telefondaki talimatları izleyin. Sayaç yeniden başlamadı.
+S492	Parlaklığı eşleştir
+S493	Ekran verilerine dayalı tahmin
+S494	Beyaz ve gri çubukları karşılaştırın. Açık gri çubuklar aynı görünene kadar bu ekranın parlaklığını ayarlayın.
+S495	Güvenilir ekran verisi yok. Geçerli parlaklık düzeyinden başlayıp çubukları gözle karşılaştırın.
+S496	Tam ekran beyaz için belirtilen en yüksek parlaklık
+S497	90 saniye dene
+S498	Yeni eğri bu ekranın elle yapılan ayarının yerini alır. Önceki ayarlara dönmek için iptal edin.
+S499	Parlaklık ayarları değişti. Bu pencereyi kapatıp yeniden deneyin.
+S500	Monitör sınırına yaklaştı. Daha iyi bir eşleşme için kaynak ekranın parlaklığını azaltın.
+S501	Parlaklık kaynağı olarak bir ekran seçin ve bu monitör için eşitlemeyi açın.
+S502	Monitör bu parlaklık düzeyini henüz doğrulamadı.
+S503	Bu parlaklığı koru
+S504	Onaylanan düzeyler
+S505	Bu noktayı kaydet
+S506	Açık gri çubukların parlaklığını eşleştirip bu düzeyi kaydedin. Her zamanki parlaklık tuşlarınızla düşük, orta ve yüksek parlaklıkta işlemi tekrarlayın.
+S507	Kaydettiğinizde önceki eğri değiştirilir ve bu ekranın elle yapılan ayarı sıfırlanır.
+S508	Eğri, onaylanan diğer düzeyleri koruyacak.
+S509	Bu düzey, onaylanan başka bir düzeyle çelişiyor. Kaynağı ve parlaklığı kontrol edin veya baştan başlayın.
+S510	Baştan başla
+S511	Kaynak parlaklığını ayarlayın, ardından başka bir nokta eklemek için “Parlaklığı eşleştir” seçeneğini yeniden açın.
+S512	Referans ekran değişti. Kaydettiğinizde yeni bir kalibrasyon başlayacak.
+S513	Parlaklık sınırı etkin. Bu noktayı kaydetmeden önce sınırı kaldırın.
+S514	Kaynak için önerilen sonraki düzey
+S515	Geçerli düzeyi kullan
+S516	Bu beş düzeyi değiştirirseniz kaydettiğinizde tüm onaylanan noktaların yerini bu düzeyler alır.
+S517	Monitör istenen düzeyi onaylamadı. Yakın bir değer deneyin.
+S518	Bu kalibrasyon başka bir referans ekrana ait. Geçerli kaynak için etkin değil.
+S519	Renkler farklı, ancak bu ekran önerilen RGB ayarını desteklemiyor.
+S520	Profil değişti. Düzenlemeleriniz kaydedilmedi. Sistem tepsisinden LumaPairʼi kapatıp yeniden açın.

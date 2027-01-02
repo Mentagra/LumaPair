@@ -13,6 +13,8 @@ namespace LumaPair
     internal sealed partial class Interface
     {
         RgbEditor rgbEditor;
+        internal Action RgbEditing;
+        internal Func<bool> CurrentLayout;
         Action exitAfterRgb;
 
         void EditRgb(string id,Window owner)
@@ -23,11 +25,17 @@ namespace LumaPair
                     L.Text("RGB balance"),MessageBoxButton.OK,MessageBoxImage.Information);
                 return;
             }
-            rgbEditor=new RgbEditor(this,view.Panels.Find(p=>p.Id==id));
-            try { rgbEditor.Show(owner); }
+            if (RgbEditing!=null) RgbEditing();
+            try {
+                rgbEditor=new RgbEditor(this,view.Panels.Find(p=>p.Id==id));
+                rgbEditor.Show(owner);
+            }
             finally {
-                rgbEditor.Dispose();
-                rgbEditor=null;
+                try { if (rgbEditor!=null) rgbEditor.Dispose(); }
+                finally {
+                    rgbEditor=null;
+                    if (RgbEditing!=null) RgbEditing();
+                }
                 if (exitAfterRgb!=null) {
                     Window.Dispatcher.BeginInvoke(exitAfterRgb);
                     exitAfterRgb=null;
@@ -48,18 +56,21 @@ namespace LumaPair
         internal sealed partial class RgbEditor : IDisposable
         {
             readonly Interface ui;
-            readonly Panel target;
-            readonly RgbTrial trial;
+            Panel target;
+            RgbTrial trial;
+            readonly Func<Panel,int,RgbTrial> createTrial;
+            readonly TextBlock targetName;
             readonly RgbCharts charts=new RgbCharts();
             readonly DispatcherTimer timer=new DispatcherTimer { Interval=TimeSpan.FromMilliseconds(250) };
             readonly List<Panel> choices=new List<Panel>();
             readonly ComboBox reference=new ComboBox();
             readonly CheckBox compare=new CheckBox();
             readonly StackPanel edits=new StackPanel();
+            readonly Border screenOptions,manualHelp;
             readonly Slider[] sliders=new Slider[3];
             readonly TextBlock[] values=new TextBlock[3];
-            readonly TextBlock status=Note("",13), hint=Note("",12);
-            readonly Button saved, previous, preview, keep, revert, refresh, close;
+            readonly TextBlock status=Note("",13), hint=Note("",12), saveHint=Note("",12);
+            readonly Button saved, previous, preview, keep, revert, refresh, manualRgb, close;
             readonly Dictionary<RgbLook,Button> looks=new Dictionary<RgbLook,Button>();
             internal readonly DockPanel Body=new DockPanel { Background=Color("#FFFFFF") };
             Window dialog;
@@ -73,8 +84,13 @@ namespace LumaPair
                 this.ui=ui;
                 this.target=target.Copy();
                 var watch=Stopwatch.StartNew();
-                trial=new RgbTrial(target.Id,()=>watch.ElapsedMilliseconds,read,write,
-                    (cmd,cancel,done)=>ui.RequestControl(this.target.Id,cmd,cancel,done),Update);
+                // Each trial binds to its own immutable device snapshot. A delayed
+                // reply cannot redirect a monitor command to the next screen.
+                createTrial=(panel,round)=>new RgbTrial(panel.Id,()=>watch.ElapsedMilliseconds,read,write,
+                    (cmd,cancel,done)=>ui.RequestControl(panel.Id,cmd,cancel,done),Update,round,
+                    MonitorCommand.SupportsCustomPreset(panel),
+                    MonitorCommand.SupportsCustomPreset(panel) ? new WindowsBalance(panel) : null,ui.CurrentLayout);
+                trial=createTrial(this.target,1);
 
                 // Keep the countdown and undo action reachable while scrolling.
                 var footer=new StackPanel();
@@ -86,8 +102,9 @@ namespace LumaPair
                     else if (phone!=null && phone.Active && HasPair()) trial.Keep();
                     else EndPhone(true);
                 });
-                revert=Make(L.Text("Revert"),trial.Revert);
+                revert=Make(L.Text("Revert"),()=>trial.Revert());
                 refresh=Make(L.Text("Refresh"),Load);
+                manualRgb=Make(L.Text("Fine tune")+" RGB",ReturnToManual);
                 close=Make(L.Text("Close"),Close);
                 Accent(preview,true);
                 Accent(keep,true);
@@ -95,6 +112,7 @@ namespace LumaPair
                 actions.Children.Add(preview);
                 actions.Children.Add(revert);
                 actions.Children.Add(keep);
+                actions.Children.Add(manualRgb);
                 actions.Children.Add(close);
                 footer.Children.Add(actions);
                 var bottom=Row(footer,true,10);
@@ -107,9 +125,9 @@ namespace LumaPair
 
                 var screens=new StackPanel();
                 screens.Children.Add(Note(L.Text("Adjusted screen"),12));
-                var name=Text(ui.DisplayName(target),18,true);
-                name.TextWrapping=TextWrapping.Wrap;
-                screens.Children.Add(name);
+                targetName=Text(ui.DisplayName(target),18,true);
+                targetName.TextWrapping=TextWrapping.Wrap;
+                screens.Children.Add(targetName);
                 compare.Content=Note(L.Text("Compare colors"),14);
                 compare.Margin=new Thickness(0,9,0,5);
                 compare.VerticalContentAlignment=VerticalAlignment.Center;
@@ -122,7 +140,8 @@ namespace LumaPair
                 AutomationProperties.SetName(reference,label.Text);
                 screens.Children.Add(reference);
                 screens.Children.Add(hint);
-                content.Children.Add(Row(screens,false,13));
+                screenOptions=Row(screens,false,13);
+                content.Children.Add(screenOptions);
                 reference.SelectionChanged+=delegate { if (!filling) Compare(); };
                 compare.Click+=delegate { Compare(); };
                 content.Children.Add(CreateMatchPanel());
@@ -155,8 +174,8 @@ namespace LumaPair
                 fine.Children.Add(steps);
                 edits.Children.Add(Row(fine,true,11));
                 content.Children.Add(edits);
-                content.Children.Add(Row(Note(L.Text("These values are stored on this PC and never applied automatically.")+
-                    " "+L.Text("Keep the screen on until the preview ends."),12),true,9));
+                manualHelp=Row(saveHint,true,9);
+                content.Children.Add(manualHelp);
 
                 timer.Tick+=delegate { trial.Tick(); Countdown(); };
                 Update();
@@ -227,9 +246,10 @@ namespace LumaPair
             void Fill(int i,int value,int maximum)
             {
                 sliders[i].Maximum=maximum;
+                sliders[i].Minimum=trial.Software ? 65 : 0;
                 sliders[i].LargeChange=Math.Max(1,maximum/20);
                 sliders[i].Value=value;
-                values[i].Text=value+" / "+maximum;
+                values[i].Text=trial.Software ? value+" %" : value+" / "+maximum;
             }
 
             void Countdown()
@@ -237,9 +257,11 @@ namespace LumaPair
                 if (trial.State!=RgbTrial.Phase.Preview) return;
                 var photo=trial.Camera;
                 string prompt=photo==null ? L.Text("Keep the screen on until the preview ends.") :
-                    photo.Improved ? L.Text("Closer match. Keep the result if it looks right.") :
-                    L.Text("Take a new photo of the same patches now.");
-                status.Text=L.Text("Revert in")+" "+trial.Remaining+" "+L.Text("s")+"  ·  "+prompt;
+                    photo.Improved ? L.Text("Keep changes")+" / "+L.Text("Revert") :
+                    photo.RetryStage!=null ? RetryPrompt(photo.RetryStage) :
+                    L.Text("Take two more photos")+"   №1 → №"+phoneNumber;
+                int remaining=photo==null || phone==null ? trial.Remaining : Math.Min(trial.Remaining,phone.SecondsLeft);
+                status.Text=L.Text("Revert in")+" "+remaining+" "+L.Text("s")+"  ·  "+prompt;
             }
 
             void Update()
@@ -248,21 +270,37 @@ namespace LumaPair
                 bool ready=trial.State==RgbTrial.Phase.Ready;
                 bool showing=trial.State==RgbTrial.Phase.Preview;
                 bool idle=!trial.Busy && !showing && !trial.Closing;
+                bool guided=phone!=null || PreparingPhone;
+                saveHint.Text=trial.Software ?
+                    L.Text("Use the saved balance to reapply the correction if Windows resets the colors.") :
+                    L.Text("These values are stored on this PC and never applied automatically.")+
+                    " "+L.Text("Keep the screen on until the preview ends.");
+                screenOptions.Visibility=manualHelp.Visibility=tools.Visibility=guided ? Visibility.Collapsed : Visibility.Visible;
                 edits.IsEnabled=ready && idle && phone==null;
                 edits.Opacity=edits.IsEnabled ? 1 : 0.6;
-                edits.Visibility=trial.History==null ? Visibility.Collapsed : Visibility.Visible;
+                edits.Visibility=trial.History==null || guided ? Visibility.Collapsed : Visibility.Visible;
                 reference.IsEnabled=idle && choices.Count>0 && compare.IsChecked==true;
                 compare.IsEnabled=idle && choices.Count>0;
                 refresh.IsEnabled=idle;
+                manualRgb.Visibility=mode==MatchMode.Phone && !showing ? Visibility.Visible : Visibility.Collapsed;
+                manualRgb.IsEnabled=idle;
                 close.IsEnabled=!trial.Closing;
-                preview.IsEnabled=trial.CanPreview && (phone==null || trial.Camera!=null);
-                preview.Content=trial.Camera!=null ? L.Text("Preview for 45 seconds") : L.Text("Preview for 20 seconds");
+                preview.IsEnabled=trial.CanPreview && !PreparingPhone && (phone==null || trial.Camera!=null);
+                preview.Content=trial.Camera!=null ? L.Text("Try for 90 seconds") : L.Text("Preview for 20 seconds");
                 AutomationProperties.SetName(preview,(string)preview.Content);
                 keep.IsEnabled=trial.CanKeep;
                 keep.Opacity=keep.IsEnabled ? 1 : 0.53;
                 preview.Opacity=preview.IsEnabled ? 1 : 0.53;
                 preview.Visibility=refresh.Visibility=showing ? Visibility.Collapsed : Visibility.Visible;
                 keep.Visibility=revert.Visibility=showing ? Visibility.Visible : Visibility.Collapsed;
+                close.Visibility=guided && showing ? Visibility.Collapsed : Visibility.Visible;
+                if (guided) {
+                    string stage=trial.CameraStage;
+                    preview.Visibility=stage=="review" ? Visibility.Visible : Visibility.Collapsed;
+                    refresh.Visibility=stage=="check" || stage=="notapplied" || stage=="verifyfailed" ?
+                        Visibility.Visible : Visibility.Collapsed;
+                    keep.Visibility=trial.CanKeep ? Visibility.Visible : Visibility.Collapsed;
+                }
                 previous.Visibility=trial.History!=null && trial.History.Previous!=null ? Visibility.Visible : Visibility.Collapsed;
                 saved.Visibility=trial.History!=null && trial.History.Saved!=null ? Visibility.Visible : Visibility.Collapsed;
                 if (trial.Draft!=null && trial.History!=null) {
@@ -278,8 +316,9 @@ namespace LumaPair
                 }
                 status.Foreground=Color(showing || trial.State==RgbTrial.Phase.Unavailable ? "#A43D08" : "#232840");
                 status.Text=trial.Message;
+                status.FontWeight=guided ? FontWeights.SemiBold : FontWeights.Normal;
                 UpdateMatch(idle);
-                if (showing) { Countdown(); timer.Start(); }
+                if (showing || (trial.Software && trial.State==RgbTrial.Phase.Confirming)) { Countdown(); timer.Start(); }
                 else timer.Stop();
                 if (trial.Closing && !trial.Busy && !closing && !queuedClose && dialog!=null) {
                     queuedClose=true;
@@ -299,6 +338,16 @@ namespace LumaPair
                     && SameScreen(target,ui.view.Panels.Find(x=>x.Id==target.Id));
             }
 
+            // Changing the primary screen or the desktop resolution moves the
+            // chart without necessarily removing its physical output. Only
+            // permit a guarded undo on the same unique, awake GDI mapping.
+            Panel MovedOutput()
+            {
+                if (disposed || !ui.c.Enabled || ui.RequestControl==null) return null;
+                var live=MonitorCommand.RgbOutput(ui.view,target,true);
+                return SameScreen(target,live) ? null : live;
+            }
+
             bool CanUse(Panel p)
             {
                 var v=ui.view;
@@ -311,9 +360,10 @@ namespace LumaPair
                 if (!rendered || disposed) return;
                 if (!Available()) {
                     charts.Dispose();
-                    trial.Interrupt();
+                    trial.Interrupt(MovedOutput()!=null);
                     ResetMatch();
-                } else if (compare.IsChecked==true && reference.SelectedIndex>=0 && !CanUse(choices[reference.SelectedIndex])) {
+                } else if (compare.IsChecked==true && reference.SelectedIndex>=0 &&
+                    (!CanUse(choices[reference.SelectedIndex]) || !PhoneScreensAvailable())) {
                     charts.Dispose();
                     compare.IsChecked=false;
                     ResetMatch();
@@ -325,7 +375,7 @@ namespace LumaPair
             void UpdateChartHint()
             {
                 string compareHint=mode==MatchMode.Phone ?
-                    L.Text("Fit both colored frames in one photo. The phone finds the centers automatically.") :
+                    L.Text("Fill the photo with one frame at a time. Keep exposure and white balance fixed if possible.") :
                     L.Text("Match the white and gray patches by eye. Only the adjusted screen changes.");
                 hint.Text=compareHint+" "+L.Text("Use SDR and turn off Night light on both screens before comparing.");
             }
@@ -333,6 +383,11 @@ namespace LumaPair
             void Compare()
             {
                 ResetMatch();
+                ShowCharts();
+            }
+
+            void ShowCharts()
+            {
                 charts.Dispose();
                 reference.IsEnabled=compare.IsChecked==true && choices.Count>0;
                 hint.Text=L.Text("Choose a different screen in extended desktop mode.");
@@ -349,29 +404,60 @@ namespace LumaPair
                 else compare.IsChecked=false;
             }
 
-            internal void Load()
+            // The RGB command from the table and the map opens this same
+            // dialog. Only its first render carries permission to start pairing.
+            internal void Open(Action startCamera)
             {
+                if (rendered || disposed) return;
+                rendered=true;
+                Load(startCamera);
+            }
+
+            internal void Load() { Load(null); }
+
+            void Load(Action startCamera)
+            {
+                // An explicit refresh can rebuild the invalidated chart only
+                // after the old trial has finished its recovery.
+                if (trial.State==RgbTrial.Phase.Unavailable && !Available()) {
+                    var moved=MovedOutput();
+                    if (moved!=null) target=moved.Copy();
+                }
                 if (!Available()) {
                     charts.Dispose();
-                    trial.Interrupt();
+                    trial.Interrupt(MovedOutput()!=null);
                     ResetMatch();
                     status.Text=L.Text("Preview unavailable. Enable LumaPair and wake both screens.");
                     return;
                 }
-                var last=reference.SelectedIndex<0 ? null : choices[reference.SelectedIndex];
+                FillChoices(reference.SelectedIndex<0 ? null : choices[reference.SelectedIndex]);
+                if (dialog!=null) Compare();
+                if (startCamera==null || !HasReference()) {
+                    trial.Read();
+                    return;
+                }
+                int page=generation;
+                var selected=trial;
+                prepareTimeout.Start();
+                trial.Read(delegate {
+                    if (page==generation && selected==trial && mode==MatchMode.None &&
+                        HasReference() && ReadyForMatch() && trial.CameraStage=="base") startCamera();
+                });
+            }
+
+            void FillChoices(Panel last)
+            {
                 filling=true;
                 try {
                     reference.Items.Clear();
                     choices.Clear();
-                    foreach (var p in ui.view.Panels.Where(CanUse).OrderByDescending(x=>x.Primary).ThenByDescending(x=>x.BuiltIn)) {
+                    foreach (var p in ui.view.Panels.Where(CanUse).OrderByDescending(x=>x.BuiltIn).ThenByDescending(x=>x.Primary)) {
                         choices.Add(p.Copy());
                         reference.Items.Add(ui.DisplayName(p)+"   ·   "+L.Message(p.Connection));
                     }
                     if (choices.Count>0) reference.SelectedIndex=Math.Max(0,choices.FindIndex(p=>SameScreen(p,last)));
                     compare.IsChecked=choices.Count>0 && (last==null || compare.IsChecked==true);
                 } finally { filling=false; }
-                if (dialog!=null) Compare();
-                trial.Read();
             }
 
             internal void Show(Window owner)
@@ -384,7 +470,7 @@ namespace LumaPair
                     WindowStartupLocation=WindowStartupLocation.CenterOwner,Content=Body
                 };
                 Theme.StyleWindow(dialog);
-                dialog.ContentRendered+=delegate { if (!rendered) { rendered=true; Load(); } };
+                dialog.ContentRendered+=delegate { Open(()=>SelectTool(MatchMode.Phone,true)); };
                 dialog.PreviewKeyDown+=delegate(object sender,KeyEventArgs args) {
                     if (args.Key==Key.Escape && !reference.IsDropDownOpen) { args.Handled=true; Close(); }
                 };

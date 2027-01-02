@@ -8,10 +8,10 @@ param(
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$version = '1.6.0'
+$version = '2.0.0'
 # Change ProductCode for major upgrades. Keep the machine component GUIDs
 # stable as long as their resources and key paths stay in the same locations.
-$productCode = '{BEEE4378-2788-45B2-A66D-A51E02EAE531}'
+$productCode = '{BBD4BD52-DC97-403D-A2A4-0592433E1058}'
 $upgradeCode = '{6E7575D9-C20F-4D0A-B6C2-793E102EE1E5}'
 $componentCode = '{EE89C9E8-165B-485F-A717-E77A074B3277}'
 $agentCode = '{994CE6D5-7BB9-4266-A6A2-7E0ED2EDA202}'
@@ -22,7 +22,9 @@ if ($binary.Name -cne 'LumaPair.exe' -or $art.Extension -ne '.ico' -or
     [IO.Path]::GetExtension($Output) -ne '.msi') { throw 'Expected LumaPair.exe, an ICO and an MSI output path.' }
 $info = $binary.VersionInfo
 $fv = '{0}.{1}.{2}.{3}' -f $info.FileMajorPart,$info.FileMinorPart,$info.FileBuildPart,$info.FilePrivatePart
-if ($fv -ne "$version.0") { throw "Expected LumaPair.exe $version.0, got $fv" }
+if ($fv -ne "$version.20") { throw "Expected LumaPair.exe $version.20, got $fv" }
+if ($info.ProductVersion -cne $version) { throw "Expected the stable executable, got $($info.ProductVersion)" }
+$label = $version
 $Output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Output)
 [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($Output))
 $windows = [Environment]::GetFolderPath('System')
@@ -154,7 +156,7 @@ try {
         Manufacturer='LumaPair'; ProductCode=$productCode; UpgradeCode=$upgradeCode
         ARPPRODUCTICON='LumaPair.ico'; ARPNOMODIFY='1'; INSTALLLEVEL='1'
         ALLUSERS='1'; DefaultUIFont='Body'
-        SecureCustomProperties='OLDERVERSION;NEWERVERSION;INSTALLSERVICE;SERVICEINSTALLED'
+        SecureCustomProperties='OLDERVERSION;LPEQ;NEWERVERSION;INSTALLSERVICE;SERVICEINSTALLED'
         MSIRESTARTMANAGERCONTROL='DisableShutdown'
     }
     foreach ($property in $properties.GetEnumerator()) {
@@ -162,12 +164,47 @@ try {
     }
 
     New-InstallerTable Upgrade 'UpgradeCode CHAR(38) NOT NULL, VersionMin CHAR(20), VersionMax CHAR(20), Language CHAR(255), Attributes SHORT NOT NULL, Remove CHAR(255), ActionProperty CHAR(72) NOT NULL' 5
-    # Exclusive version bounds. Upgrade older installations and only detect newer ones.
+    # MSI ignores prerelease labels. Isolate equal versions with both bounds
+    # inclusive and permit only a single known earlier prerelease, never an
+    # ambiguous list that could include a stable or newer build.
     # The first machine package is 1.2.0. The user process migrates older
     # per-user packages after this transaction has succeeded.
     Add-InstallerRow Upgrade @($upgradeCode,'1.1.0',$version,$null,0,$null,'OLDERVERSION')
+    Add-InstallerRow Upgrade @($upgradeCode,$version,$version,$null,768,$null,'LPEQ')
     Add-InstallerRow Upgrade @($upgradeCode,$version,$null,$null,2,$null,'NEWERVERSION')
     New-InstallerTable LaunchCondition 'Condition CHAR(255) NOT NULL, Description CHAR(255) NOT NULL LOCALIZABLE'
+    # Lowercase p keeps these properties private. All 20 prerelease codes
+    # fit into the 255-character condition using the short property names.
+    $prereleases = @(
+        '{8E3CF98C-B85B-46FC-A994-E3565C5238DB}'
+        '{726D0526-B871-401D-91E1-8559A881645B}'
+        '{DB050B54-0DC1-4057-8822-F04C0A73B9B2}'
+        '{EE964FBE-1DFD-4881-9004-9BFE91CB88DF}'
+        '{EF08F56D-0501-4971-A635-D789F9C87E9C}'
+        '{B16C109D-7C8F-46B7-BCF1-663E2DFE8BB0}'
+        '{715604BC-9F7F-420B-BB6A-A53B00646868}'
+        '{36E72919-05DA-472E-8B09-FB57FBCD8416}'
+        '{C2AD2149-492C-4D81-8471-9706B59AE3D7}'
+        '{CD0A2B2A-D593-49DC-96E8-F4FDB8C370C5}'
+        '{DCB120FF-0FF5-4A62-AB89-E498BC1AF915}'
+        '{BAEA81D7-D45E-48BA-8CBB-B7655FFA6685}'
+        '{EE4E680A-B3A2-4B3A-890A-CF8B6FB27C9E}'
+        '{F6B94DCD-47DA-4A00-A67B-356CE3640FF9}'
+        '{EC643732-4B7C-4033-B983-F3BFE95E8132}' # RC1
+        '{BD194A2F-1DE2-4848-9237-12D8945667C4}' # RC2
+        '{A3BDC868-3461-4D1F-AD36-FCF2A922E995}' # RC3
+        '{3C7BD61B-C793-4738-9674-774A00A0E075}' # RC4
+        '{29BA6C2F-7769-4E93-923C-406FE8A07F14}' # RC5
+        '{C52718FA-38C3-4E20-8908-65150CAFDEFC}' # RC6
+    )
+    $knownBuild = 'Installed OR NOT LPEQ'
+    for ($i=0; $i -lt $prereleases.Count; $i++) {
+        $key = 'p' + ($i+1)
+        Add-InstallerRow Property @($key,$prereleases[$i])
+        $knownBuild += " OR LPEQ=$key"
+    }
+    if ($knownBuild.Length -gt 255) { throw 'Prerelease upgrade condition exceeds the MSI column width.' }
+    Add-InstallerRow LaunchCondition @($knownBuild,'Another build of LumaPair is installed. Установлена другая сборка LumaPair.')
     Add-InstallerRow LaunchCondition @('Installed OR NOT NEWERVERSION','A newer LumaPair version is already installed. Уже установлена более новая версия LumaPair.')
     Add-InstallerRow LaunchCondition @('ALLUSERS = "1"','Install LumaPair for all users. Установите LumaPair для всех пользователей.')
     Add-InstallerRow LaunchCondition @('Installed OR NOT INSTALLSERVICE OR INSTALLSERVICE = "0" OR INSTALLSERVICE = "1"','INSTALLSERVICE must be 0 or 1. Укажите INSTALLSERVICE=0 или INSTALLSERVICE=1.')
@@ -189,7 +226,7 @@ try {
     New-InstallerTable AppSearch 'Property CHAR(72) NOT NULL, Signature_ CHAR(72) NOT NULL' 2
     Add-InstallerRow AppSearch @('SERVICEINSTALLED','ServiceMarker')
     Add-InstallerRow AppSearch @('USERPRODUCT','LegacyMarker')
-    $useService = '(NOT Installed AND INSTALLSERVICE = "1") OR (SERVICEINSTALLED = "#1" AND (Installed OR (OLDERVERSION AND NOT INSTALLSERVICE)))'
+    $useService = '(NOT Installed AND INSTALLSERVICE = "1") OR (SERVICEINSTALLED = "#1" AND (Installed OR ((OLDERVERSION OR LPEQ) AND NOT INSTALLSERVICE)))'
 
     New-InstallerTable Component 'Component CHAR(72) NOT NULL, ComponentId CHAR(38), Directory_ CHAR(72) NOT NULL, Attributes SHORT NOT NULL, Condition CHAR(255), KeyPath CHAR(72)'
     Add-InstallerRow Component @('Application',$componentCode,'AppDir',256,$null,'LumaPair.exe')
@@ -240,20 +277,20 @@ try {
     New-InstallerTable ControlEvent 'Dialog_ CHAR(72) NOT NULL, Control_ CHAR(50) NOT NULL, Event CHAR(50) NOT NULL, Argument CHAR(255) NOT NULL, Condition CHAR(255), Ordering SHORT' 5
     $ru = 'Установка для всех пользователей требует прав администратора. Если LumaPair запущена, выберите «Выйти» в меню значка в трее. Настройки сохранятся.'
     $en = 'Installation for all users requires administrator permission. If LumaPair is running, right-click its tray icon and choose Quit. Your settings will be kept.'
-    Add-InstallerDialog 'WelcomeDlg' "Установить LumaPair $($version)?" $ru 'Далее' $true
-    Add-InstallerDialog 'UpgradeDlg' "Обновить LumaPair до $($version)?" $ru 'Далее' $true
-    Add-InstallerDialog 'WelcomeEn' "Install LumaPair $($version)?" $en 'Next' $true 'Cancel'
-    Add-InstallerDialog 'UpgradeEn' "Update LumaPair to $($version)?" $en 'Next' $true 'Cancel'
+    Add-InstallerDialog 'WelcomeDlg' "Установить LumaPair $($label)?" $ru 'Далее' $true
+    Add-InstallerDialog 'UpgradeDlg' "Обновить LumaPair до $($label)?" $ru 'Далее' $true
+    Add-InstallerDialog 'WelcomeEn' "Install LumaPair $($label)?" $en 'Next' $true 'Cancel'
+    Add-InstallerDialog 'UpgradeEn' "Update LumaPair to $($label)?" $en 'Next' $true 'Cancel'
     Add-ServiceDialog 'ServiceDlg' $true $false
     Add-ServiceDialog 'ServiceEn' $false $false
     Add-ServiceDialog 'KeepDlg' $true $true
     Add-ServiceDialog 'KeepEn' $false $true
-    Add-InstallerDialog 'FinishDlg' "LumaPair $version" 'Установка завершена. Запустите LumaPair из меню «Пуск».' 'Готово' $false
-    Add-InstallerDialog 'FinishEn' "LumaPair $version" 'Installation complete. Open LumaPair from the Start menu.' 'Finish' $false 'Cancel'
+    Add-InstallerDialog 'FinishDlg' "LumaPair $label" 'Установка завершена. Запустите LumaPair из меню «Пуск».' 'Готово' $false
+    Add-InstallerDialog 'FinishEn' "LumaPair $label" 'Installation complete. Open LumaPair from the Start menu.' 'Finish' $false 'Cancel'
 
     $install = 'NOT Installed AND NOT REMOVE'
-    $upgrade = '(OLDERVERSION OR USERPRODUCT = "LumaPair")'
-    $keep = '(OLDERVERSION AND SERVICEINSTALLED = "#1")'
+    $upgrade = '(OLDERVERSION OR LPEQ OR USERPRODUCT = "LumaPair")'
+    $keep = '((OLDERVERSION OR LPEQ) AND SERVICEINSTALLED = "#1")'
     New-InstallerSequence InstallUISequence ([ordered]@{
         FindRelatedProducts=25; AppSearch=50; LaunchConditions=100
         WelcomeDlg=@(600,"$install AND NOT $upgrade AND UserLanguageID = 1049")

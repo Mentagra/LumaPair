@@ -17,6 +17,7 @@ namespace LumaPair
         readonly Dictionary<string,Sample> samples = new Dictionary<string,Sample>();
         long nextExternal, nextInternal;
         int cursor, previousScale = 1;
+        internal long ReadAt { get { return nextInternal; } }
         internal bool InputChanged { get; private set; }
         internal string Leader { get; private set; }
         internal bool Started { get; private set; }
@@ -42,23 +43,30 @@ namespace LumaPair
         }
 
         internal bool Observe(Config c, List<Panel> panels, HashSet<string> pending, Devices io,
-            long now, bool scanned, bool changed, Func<bool> stale, int pollScale = 1)
+            long now, bool scanned, bool changed, Func<bool> stale, int pollScale = 1,
+            ICollection<string> previewed = null)
         {
             InputChanged = false;
+            var eligible = panels.Where(p=>c.IsCandidate(p) && !pending.Contains(p.Id)).ToList();
+            // The same laptop fallback as a pinned source. Keep the slower
+            // cadence on its own, and never accelerate external DDC polling.
+            int interval = eligible.Any(p=>!p.BuiltIn) ? 2000 : 16000;
+            // A trial receiver still needs responsive source reads, but its
+            // temporary level must never be elected after a reference failure.
+            if (previewed!=null && previewed.Count!=0) eligible.RemoveAll(p=>previewed.Contains(p.Id));
             if (previousScale > pollScale) {
                 nextExternal = Math.Min(nextExternal,now+3000);
-                nextInternal = Math.Min(nextInternal,now+16000);
+                nextInternal = Math.Min(nextInternal,now+interval);
             }
             previousScale = pollScale;
-            var eligible = panels.Where(p=>c.IsCandidate(p) && !pending.Contains(p.Id)).ToList();
             foreach (var id in samples.Keys.Where(id=>!eligible.Any(p=>p.Id==id)).ToArray()) samples.Remove(id);
             bool healthy = true;
             if (scanned) {
                 nextExternal = now + 3000 * pollScale;
-                nextInternal = now + 16000 * pollScale;
+                nextInternal = now + interval * pollScale;
             }
             if (!scanned && (changed || now >= nextInternal)) {
-                nextInternal = now + 16000 * pollScale;
+                nextInternal = now + interval * pollScale;
                 foreach (var panel in eligible.Where(p=>p.BuiltIn)) {
                     if (stale()) return true;
                     healthy &= Read(panel,io,stale);
@@ -75,6 +83,7 @@ namespace LumaPair
                 }
             }
             if (stale()) return true;
+            if (!eligible.Any(p=>p.BuiltIn && p.Usable)) nextInternal = 0;
             Started = true;
             Panel input = null;
             foreach (var panel in eligible) {
@@ -90,6 +99,9 @@ namespace LumaPair
                     }
                     // If two controls changed between polls, prefer a live WMI event.
                     if (input == null || (changed && panel.BuiltIn)) input = panel;
+                } else if (changed && panel.BuiltIn) {
+                    // WMI can notify before the new hardware value is visible.
+                    nextInternal = Math.Min(nextInternal,now+240);
                 }
                 if (old == null || panel.Percent != old.Level) samples[panel.Id] = new Sample { Level=panel.Percent };
             }

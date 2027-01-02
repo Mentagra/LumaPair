@@ -104,7 +104,7 @@ namespace LumaPair
                 return;
             }
             if (ImportProfile == null || !ImportProfile(next))
-                MessageBox.Show(Window,L.Text("Could not apply the profile. Check shortcuts and write permissions."),"LumaPair");
+                MessageBox.Show(Window,Prefs.SaveFailure(L.Text("Could not apply the profile. Check shortcuts and write permissions.")),"LumaPair");
         }
 
         string[] CurrentScreens()
@@ -204,7 +204,7 @@ namespace LumaPair
                 check.Content = previous;
             }
             if (!Window.IsVisible) return;
-            if (latest <= new Version(VersionText)) {
+            if (!UpdateCheck.IsUpdate(latest)) {
                 MessageBox.Show(Window,L.Text("You have the latest version.") + "\n\nLumaPair " + VersionText,"LumaPair");
                 return;
             }

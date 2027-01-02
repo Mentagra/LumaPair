@@ -102,7 +102,7 @@ namespace LumaPair
         {
             readonly string source,last,before;
             readonly int level;
-            readonly string[] linked;
+            readonly string[] linked,held;
             readonly Dictionary<string,int> individual;
             readonly Workspace group;
 
@@ -110,6 +110,7 @@ namespace LumaPair
             {
                 source=c.Source; last=c.LastSource; before=c.BeforeIndividual; level=c.Manual;
                 linked=c.Linked.ToArray();
+                held=c.heldLevels.ToArray();
                 individual=new Dictionary<string,int>(c.Individual);
                 group=c.selectedGroup;
             }
@@ -118,6 +119,7 @@ namespace LumaPair
                 c.Source=source; c.LastSource=last; c.BeforeIndividual=before; c.Manual=level;
                 c.Linked=new HashSet<string>(linked);
                 c.Individual=new Dictionary<string,int>(individual);
+                c.heldLevels=new List<string>(held);
                 c.selectedGroup=group!=null && c.workspaces.Contains(group) ? group : null;
             }
         }
@@ -236,8 +238,7 @@ namespace LumaPair
             original=new OriginalLevels(this);
             activeWorkspace=next;
             selectedGroup=null;
-            BeforeIndividual=null;
-            Individual.Clear();
+            ClearIndividual();
             if (next.Source=="manual" && Source!="manual") LastSource=Source;
             Source=next.Source;
             Manual=next.Level;

@@ -38,7 +38,12 @@ namespace LumaPair
 
         internal bool Compatible(RgbLevels other)
         {
-            return other!=null && Valid && other.Valid && Preset==other.Preset &&
+            return SameRanges(other) && Preset==other.Preset;
+        }
+
+        internal bool SameRanges(RgbLevels other)
+        {
+            return other!=null && Valid && other.Valid &&
                 RedMax==other.RedMax && GreenMax==other.GreenMax && BlueMax==other.BlueMax;
         }
 
@@ -76,6 +81,30 @@ namespace LumaPair
         internal static readonly MonitorCommand ReadRgb=new MonitorCommand(null,null,false);
         internal readonly RgbLevels ExpectedRgb, TargetRgb;
         internal readonly bool RestoringRgb;
+        internal bool IsColorPreset { get { return Code==MonitorFeatures.Preset; } }
+
+        // Match the hardware name from inventory, not a user-editable alias.
+        // Windows can append a display number to ambiguous names. Fail closed.
+        internal static bool SupportsCustomPreset(Panel panel)
+        {
+            return panel!=null && !panel.BuiltIn && String.IsNullOrEmpty(panel.Error) &&
+                Config.ValidId(panel.Id) && panel.Connection=="HDMI" &&
+                String.Equals(panel.Name,"MS27GQ2K-i1",StringComparison.OrdinalIgnoreCase);
+        }
+
+        MonitorCommand(RgbLevels expected,int preset)
+            : this(MonitorFeatures.Preset,expected.Preset,0,preset)
+        {
+            ExpectedRgb=expected;
+        }
+
+        internal static MonitorCommand ChangeColorPreset(RgbLevels expected,int preset)
+        {
+            if (expected==null || !expected.Valid || expected.AllZero) return null;
+            if (preset==12 ? expected.Preset!=5 && expected.Preset!=11 :
+                expected.Preset!=12 || (preset!=5 && preset!=11)) return null;
+            return new MonitorCommand(expected,preset);
+        }
 
         MonitorCommand(RgbLevels expected,RgbLevels target,bool restoring)
         {
@@ -107,6 +136,8 @@ namespace LumaPair
         internal bool Accepts(MonitorReply reply)
         {
             if (reply==null || reply.Confirmed!=(Code!=0)) return false;
+            if (IsColorPreset) return ExpectedRgb.SameRanges(reply.Rgb) && !reply.Rgb.AllZero &&
+                reply.Rgb.Preset==Target && reply.Contrast<0 && reply.Volume<0 && reply.Input<0;
             if (TargetRgb!=null) return TargetRgb.Same(reply.Rgb);
             if (this==ReadRgb) return reply.Contrast<0 && reply.Volume<0 && reply.Input<0 &&
                 (reply.Rgb==null || reply.Rgb.Valid);
@@ -120,6 +151,7 @@ namespace LumaPair
     internal sealed class RgbTransaction
     {
         static readonly byte[] channels={ MonitorFeatures.Red, MonitorFeatures.Green, MonitorFeatures.Blue };
+        static readonly int[] readbackDelays={120,240,400};
         readonly MonitorFeatures features;
         readonly ProbeReport.Reader read;
         readonly Func<byte,uint,bool> write;
@@ -148,26 +180,62 @@ namespace LumaPair
             return Available();
         }
 
-        bool Preset(out int value)
+        bool Preset(out int value,bool switching=false)
         {
             value=-1;
             if (!features.HasPreset) return true;
-            uint raw,ignored;
-            if (!Available() || !read(MonitorFeatures.Preset,out raw,out ignored) || raw>255) return false;
+            uint raw,limit;
+            if (!Available() || !read(MonitorFeatures.Preset,out raw,out limit) ||
+                raw>255 || (switching && limit!=12)) return false;
             value=(int)raw;
             return true;
         }
 
-        RgbLevels Sample()
+        RgbLevels Sample(bool switching=false)
         {
             uint r,g,b,rm,gm,bm;
             int mode;
             if (!Awake() || !read(MonitorFeatures.Red,out r,out rm) ||
                 !Available() || !read(MonitorFeatures.Green,out g,out gm) ||
                 !Available() || !read(MonitorFeatures.Blue,out b,out bm) ||
-                !Preset(out mode) || !Available()) return null;
+                !Preset(out mode,switching) || !Available()) return null;
             var levels=new RgbLevels((int)r,(int)g,(int)b,(int)rm,(int)gm,(int)bm,mode);
             return levels.Valid ? levels : null;
+        }
+
+        // Presets have independent gain banks. Verify the bank we are leaving
+        // before SET, then read the actual new triplet twice. Never copy gains,
+        // retry the SET or infer the new bank's values from the old one.
+        internal MonitorReply SwitchPreset(MonitorCommand command)
+        {
+            if (!command.IsColorPreset || !features.HasPower) return null;
+            var expected=command.ExpectedRgb;
+            int target=command.Target;
+            int mode;
+            if (!features.OffersPreset(expected.Preset) || !features.OffersPreset(target) ||
+                !Awake() || !Preset(out mode,true) || mode!=expected.Preset ||
+                !expected.Same(Sample(true)) || !expected.Same(Sample(true)) ||
+                !Awake() || !Preset(out mode,true) || mode!=expected.Preset || !Available()) return null;
+            if (!write(MonitorFeatures.Preset,(uint)target)) return null;
+            RgbLevels previous=null;
+            foreach (int delay in new[]{180,300,480}) {
+                if (!Available()) return null;
+                pause(delay);
+                if (!Awake() || !Preset(out mode,true)) return null;
+                if (mode!=target) {
+                    if (mode!=expected.Preset || previous!=null) return null;
+                    continue;
+                }
+                var actual=Sample(true);
+                if (!expected.SameRanges(actual) || actual.Preset!=target || actual.AllZero) return null;
+                if (previous!=null) {
+                    if (!previous.Same(actual) || !Awake() || !Preset(out mode,true) ||
+                        mode!=target || !Available()) return null;
+                    return new MonitorReply { Confirmed=true, Rgb=actual };
+                }
+                previous=actual;
+            }
+            return null;
         }
 
         static int Gain(RgbLevels levels,int i)
@@ -195,7 +263,7 @@ namespace LumaPair
 
         bool Verified(RgbLevels expected)
         {
-            foreach (int ms in new[]{120,240,400}) {
+            foreach (int ms in readbackDelays) {
                 if (!Available()) break;
                 pause(ms);
                 var actual=Sample();
@@ -205,15 +273,33 @@ namespace LumaPair
             return false;
         }
 
+        void SettleLostAck(int i,RgbLevels expected)
+        {
+            // Probe just the affected gain, power and preset after the first
+            // delay. If the SET is still missing, wait out the same settling
+            // window without spending the undo budget on three full samples.
+            // Restore always takes a fresh full sample before any write.
+            for (int step=0;step<readbackDelays.Length && Available();++step) {
+                pause(readbackDelays[step]);
+                if (step==0 && CanWrite(i,expected)) break;
+            }
+        }
+
         void Restore(RgbLevels original,RgbLevels target,int[] order,int attempted)
         {
             // Even a failed SET can reach a monitor. Never overwrite a
             // third value chosen on the device, or retry an unverified SET.
             while (attempted>0 && Available()) {
-                int i=order[--attempted];
                 var actual=Sample();
                 if (!original.Compatible(actual)) return;
-                if (Gain(actual,i)!=Gain(target,i) || !CanWrite(i,actual)) continue;
+                // Skip untouched or externally adjusted gains in this same
+                // snapshot. Re-sample after every write or failed precheck.
+                int i;
+                do {
+                    if (attempted==0) return;
+                    i=order[--attempted];
+                } while (Gain(actual,i)!=Gain(target,i));
+                if (!CanWrite(i,actual)) continue;
                 int value=Gain(original,i);
                 var restored=Replace(actual,i,value);
                 if (restored.AllZero) continue;
@@ -240,14 +326,14 @@ namespace LumaPair
                     int value=Gain(target,i);
                     if (!CanWrite(i,current)) return null;
                     ++attempted;
-                    if (!write(channels[i],(uint)value)) {
-                        // A failed bus acknowledgement can still precede a
-                        // delayed change. Let it settle before recovery reads.
-                        if (Available()) pause(120);
+                    bool acknowledged=write(channels[i],(uint)value);
+                    current=Replace(current,i,value);
+                    if (!acknowledged && !restoring) {
+                        SettleLostAck(i,current);
                         return null;
                     }
-                    current=Replace(current,i,value);
-                    if (!Verified(current)) return null;
+                    // A failed explicit undo must never reapply the preview.
+                    if (!Verified(current) || !acknowledged) return null;
                 }
                 if (!Available() || attempted==0) return null;
                 committed=true;

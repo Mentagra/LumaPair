@@ -143,7 +143,9 @@ namespace LumaPair
             hook = Receive;
         }
 
-        internal bool Enabled { get { return !disposed && registered == ShortcutSet.Count; } }
+        internal bool Enabled {
+            get { return !disposed && registered == ShortcutSet.Count && window != null && window.Handle != IntPtr.Zero; }
+        }
 
         internal string Configure(bool enable)
         {
@@ -155,7 +157,9 @@ namespace LumaPair
             if (disposed) return enable ? L.Text("Keyboard shortcut handling has stopped.") : "";
             if (!enable) return Release();
             if (Enabled && active == shortcuts) return "";
-            if (Enabled) {
+            // The native window can be destroyed independently of this
+            // object. Clear its stale registration count before opening another.
+            if (window != null) {
                 string error = Release();
                 if (error.Length != 0) return error;
             }
@@ -180,7 +184,7 @@ namespace LumaPair
                         ? L.Text("Shortcut") + " " + name + " " + L.Text("is in use. LumaPair global shortcuts are off.")
                         : L.Text("Windows could not register") + " " + name + " " + L.Text("(code") + " " + error + ").";
                 }
-                return "";
+                return Enabled ? "" : L.Text("Could not create a window for global shortcuts.");
             } catch (Win32Exception e) {
                 return L.Text("Could not enable global shortcuts (code") + " " + e.NativeErrorCode + ").";
             } catch (InvalidOperationException) {

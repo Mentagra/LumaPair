@@ -151,7 +151,7 @@ S150	Brilho geral
 S151	O controle deslizante fica desativado durante a pausa. Clique em “Retomar” para controlar as telas.
 S152	Em “Sincr.”, selecione as telas desejadas.
 S153	Clique na porcentagem de uma tela para ver como o brilho é calculado ou ajustar a calibração.
-S154	Com ajuste zero, as telas seguem o brilho da fonte. Mover o controle deslizante ativa o modo manual.
+S154	A calibração continua ativa mesmo com o ajuste em 0. Mova o controle deslizante para ativar o modo manual.
 S155	Versão
 S156	Escrever ao autor pelo aplicativo de e-mail
 S157	Não foi possível abrir o aplicativo de e-mail. Copie o endereço com o botão ao lado.
@@ -406,19 +406,19 @@ S405	Conta-gotas
 S406	Perfis ICC
 S407	Criar código QR
 S408	Encerrar sessão
-S409	Use apenas redes Wi-Fi confiáveis. A conexão HTTP local não é criptografada. Somente seis valores RGB são enviados.
-S410	Abra o link do código QR e fotografe os dois quadrados cinza juntos. Clique em uma moldura para voltar aqui. A sessão dura 10 minutos.
+S409	Use uma rede Wi-Fi confiável. A conexão HTTP local não é criptografada. As fotos ficam no seu celular. São enviados os valores RGB e os identificadores da medição e da tentativa.
+S410	Escaneie o código QR. Tire uma foto de cada tela em ordem numérica. A sessão dura 10 minutos.
 S411	Sem conexão local. Verifique o Wi-Fi e inicie uma nova sessão.
 S412	Diferença de cor
 S413	Antes
 S414	Depois
 S415	Confira os valores RGB sugeridos neste computador antes de iniciar a prévia.
-S416	Prévia de 45 segundos
-S417	Agora tire outra foto das mesmas amostras.
+S416	Testar por 90 segundos
+S417	Agora fotografe separadamente a tela de referência e a tela a ajustar.
 S418	Não houve melhora perceptível. Restaurando as configurações anteriores.
 S419	As cores estão mais próximas. Mantenha o resultado se estiver satisfeito.
 S420	Não é preciso fazer ajustes com esse nível de precisão.
-S421	Tire outra foto. Verifique a iluminação e inclua as duas molduras inteiras.
+S421	Verifique a iluminação e tire as fotos novamente.
 S422	Capturar referência
 S423	Capturar amostra
 S424	Mova o ponteiro até a tela selecionada. Captura em
@@ -430,4 +430,91 @@ S429	Os dados dos perfis são insuficientes para fazer a correção.
 S430	As diferenças relativas de RGB são aproximadas. Quanto menores, melhor.
 S431	Nova comparação
 S432	Se a página expirar, reinicie a sessão com o celular.
-S433	Inclua as duas molduras coloridas em uma só foto. O celular identificará os centros automaticamente.
+S433	Faça com que uma única moldura preencha cada foto. Se possível, trave a exposição e o balanço de branco.
+S434	Aguardando conexão do celular
+S435	Celular conectado
+S436	Aguardando o celular se reconectar
+S437	Este código QR expirou. Crie um novo.
+S438	Novo código QR
+S439	Telas a fotografar
+S440	Fotos necessárias
+S441	Próxima tela
+S442	Tire as primeiras fotos
+S443	Teste as novas cores
+S444	Tire mais duas fotos
+S445	Escolha quais cores manter
+S446	As cores já estão bem próximas
+S447	Novas cores salvas
+S448	O tempo acabou antes de as duas fotos chegarem.
+S449	O tempo acabou antes de você salvar as alterações.
+S450	A segunda medição não mostrou uma melhora evidente.
+S451	Você cancelou a prévia.
+S452	O monitor não aplicou as novas cores.
+S453	Não foi possível salvar as novas configurações.
+S454	Não foi possível verificar as novas cores.
+S455	As medições são muito diferentes para confirmar o resultado.
+S456	As cores originais foram restauradas.
+S457	Só as cores desta tela vão mudar. Clique no botão abaixo e tire duas novas fotos. Se você não salvar as alterações, as cores originais serão restauradas.
+S458	Mantenha a página aberta no celular. Tire uma foto de cada moldura na ordem indicada e envie as medições.
+S459	As fotos ficam no seu celular.
+S460	Nada foi salvo.
+S461	Conclua a comparação antes do fim da sessão.
+S462	Escolha “Nova comparação” para tentar de novo. Não é preciso outro código QR.
+S463	As cores ficaram mais próximas. Da próxima vez, clique em “Manter alterações” antes de o tempo acabar.
+S464	Tudo pronto. Você pode fechar esta janela.
+S465	Vamos começar? Tenha o celular à mão.
+S466	Opções da sessão
+S467	As primeiras medições chegaram. As cores ainda não mudaram.
+S468	Este modo de cor bloqueia os controles RGB
+S469	Ativar cor personalizada
+S470	Verificar modo
+S471	Antes de tirar as fotos, o monitor deve estar no modo de cor personalizada. A troca de modo pode alterar as cores. O modo continua ativo quando você fecha o LumaPair.
+S472	O monitor não mudou de modo. Selecione a cor personalizada no menu do monitor e clique em “Verificar modo”.
+S473	Restaurar modo anterior
+S474	O modo de cor personalizada está ativo. Tire novas fotos.
+S475	Alterando o modo de cor…
+S476	O modo anterior não foi restaurado. Verifique o menu do monitor.
+S477	Ao mudar de modo, você perderá as medições atuais.
+S478	Quando o tempo da prévia acabar, somente os valores RGB do modo de cor atual serão restaurados.
+S479	Correção de cores no Windows · o modo do monitor não muda
+S480	A correção de cores no Windows não está disponível. Verifique o HDR ou outras configurações de cor e clique em “Atualizar”.
+S481	Preparando o monitor para as fotos…
+S482	O monitor está pronto. Escaneie o código QR.
+S483	Definir em
+S484	Escolha o brilho desejado para esta tela. Ela continuará acompanhando a fonte. A lista considera a calibração e os limites ativos.
+S485	Usar brilho calibrado
+S486	Após o ajuste manual
+S487	Se o Windows redefinir as cores, escolha “Equilíbrio salvo” para reaplicar a correção.
+S488	Escaneie um novo código QR antes de iniciar a prévia. Suas medições serão mantidas.
+S489	Escaneie o código QR para continuar com estas medições.
+S490	Fotografe novamente a tela
+S491	A prévia continua. Siga as instruções no celular. A contagem regressiva não foi reiniciada.
+S492	Igualar o brilho
+S493	Estimativa com base nos dados das telas
+S494	Compare as barras brancas e cinzas. Ajuste o brilho desta tela até que as barras em cinza claro pareçam iguais.
+S495	Não há dados confiáveis sobre as telas. Comece com o brilho atual e compare as barras a olho nu.
+S496	Brilho máximo nominal com a tela toda branca
+S497	Testar por 90 segundos
+S498	A nova curva substitui o ajuste manual desta tela. Cancele para restaurar as configurações anteriores.
+S499	As configurações de brilho mudaram. Feche esta janela e tente novamente.
+S500	O monitor está perto do limite. Para igualar melhor o brilho, reduza o brilho da fonte.
+S501	Escolha uma tela como fonte do brilho e ative a sincronização para este monitor.
+S502	O monitor ainda não confirmou este nível de brilho.
+S503	Manter este brilho
+S504	Níveis confirmados
+S505	Salvar este ponto
+S506	Iguale o brilho das barras em cinza claro e salve este nível. Repita com brilho baixo, médio e alto usando as teclas de brilho habituais.
+S507	Ao salvar, a curva anterior será substituída e o ajuste manual desta tela será removido.
+S508	A curva manterá os outros níveis confirmados.
+S509	Este nível é incompatível com outro nível confirmado. Verifique a fonte e o brilho ou comece de novo.
+S510	Começar de novo
+S511	Ajuste o brilho da fonte e abra “Igualar o brilho” de novo para adicionar outro ponto.
+S512	A tela de referência mudou. Ao salvar, você iniciará uma nova calibração.
+S513	Há um limite de brilho ativo. Remova o limite antes de salvar este ponto.
+S514	Próximo nível sugerido para a fonte
+S515	Usar o nível atual
+S516	Se você alterar esses cinco níveis, eles substituirão todos os pontos confirmados ao salvar.
+S517	O monitor não confirmou o nível solicitado. Tente um valor próximo.
+S518	Esta calibração corresponde a outra tela de referência. Ela não se aplica à fonte atual.
+S519	As cores são diferentes, mas esta tela não permite aplicar o ajuste RGB sugerido.
+S520	O perfil mudou. Suas alterações não foram salvas. Saia do LumaPair pela bandeja do sistema e abra-o novamente.
