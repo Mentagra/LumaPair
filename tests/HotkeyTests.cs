@@ -20,7 +20,8 @@ namespace LumaPair
             internal readonly List<uint> Modifiers = new List<uint>();
             internal int FailAt = -1, Error = 1409, Disposals, FailedRelease = -1;
             internal HwndSourceHook Hook;
-            public IntPtr Handle { get { return new IntPtr(81); } }
+            internal bool Lost;
+            public IntPtr Handle { get { return Lost ? IntPtr.Zero : new IntPtr(81); } }
             public bool Posted { get; set; }
 
             internal Hotkeys.IWindow Open(HwndSourceHook hook)
@@ -57,6 +58,38 @@ namespace LumaPair
             internal bool Press(int index)
             {
                 return Send(Handle, 0x0312, Ids[index], (Keys[index] << 16) | Modifiers[index]);
+            }
+        }
+
+        internal static void WindowRecovery(List<Panel> displays,Action<bool,string> expect)
+        {
+            foreach (bool busy in new[]{false,true}) {
+                var first=new FakeWindow();
+                var replacement=new FakeWindow { FailAt=busy ? 2 : -1 };
+                var c=new Config { Hotkeys=true };
+                int requests=0;
+                using (var group=new Hotkeys(n=>{},n=>{},hook=>
+                    (first.Disposals==0 ? first : replacement).Open(hook))) {
+                    var ui=new Interface(c,true,b=>{},b=>true,delegate{},enable=>{
+                        ++requests;
+                        return group.Configure(enable,c.Shortcuts);
+                    });
+                    ui.KeysRegistered=()=>group.Enabled;
+                    try {
+                        var view=new View { Level=64,Status="",Panels=displays.Select(p=>p.Copy()).ToList() };
+                        ui.Render(view);
+                        ui.Render(view);
+                        expect(requests==1 && group.Enabled,"healthy shortcut registrations survive refresh");
+                        first.Lost=true;
+                        ui.Render(view);
+                        ui.Render(view);
+                        expect(requests==2 && first.Disposals==1 && (busy ?
+                            !c.Hotkeys && !group.Enabled && replacement.Released.Count==2 :
+                            c.Hotkeys && group.Enabled && replacement.Press(0)),
+                            busy ? "lost shortcut window conflict disables keys without retries" :
+                            "refresh replaces a lost shortcut window without toggling the setting");
+                    } finally { ui.Window.Close(); }
+                }
             }
         }
 
@@ -119,6 +152,23 @@ namespace LumaPair
             expect(!keys.Enabled && !resumed.Press(2) && resumed.Released.Count==6 && resumed.Disposals==1,
                 "dispose releases all once");
             expect(keys.Configure(true)!="" && windows.Count==2, "disposed instance cannot reactivate");
+
+            var lost=new FakeWindow();
+            var replacement=new FakeWindow();
+            int count=0;
+            using (var group=new Hotkeys(step=>count+=step,n=>{},hook=>
+                (lost.Disposals==0 ? lost : replacement).Open(hook))) {
+                expect(group.Configure(true)=="" && lost.Press(0),"initial simulated hotkey window");
+                IntPtr former=lost.Handle;
+                lost.Lost=true;
+                expect(!group.Enabled && !lost.Send(former,0x312,lost.Ids[0],ShortcutSet.Default[0]),
+                    "a destroyed HWND cannot keep global shortcuts active");
+                expect(group.Configure(true)=="" && group.Enabled && lost.Disposals==1 &&
+                    replacement.Ids.Count==6 && !lost.Ids.Intersect(replacement.Ids).Any(),
+                    "rebuild all six registrations after a lost HWND");
+                expect(!replacement.Send(former,0x312,lost.Ids[0],ShortcutSet.Default[0]) &&
+                    replacement.Press(1) && count==0,"a reused HWND only accepts its new registrations");
+            }
 
             string[] labels = { "PageUp", "PageDown", "1", "2", "3", "4" };
             for (int i=0; i<labels.Length; ++i) {
@@ -225,6 +275,7 @@ namespace LumaPair
     {
         static void ShortcutChanges(List<Panel> displays)
         {
+            HotkeyTests.WindowRecovery(displays,Expect);
             var c = new Config { Hotkeys=true };
             var active = new List<bool>();
             int saved = 0;

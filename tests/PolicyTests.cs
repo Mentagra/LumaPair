@@ -22,6 +22,22 @@ namespace LumaPair
                 PipeOptions.Asynchronous,4096,4096,acl);
         }
 
+        // The 1.6 agent used the same packet layout without SyncCandidates.
+        // Remove exactly one empty list, keeping every other wire field intact.
+        static byte[] WithoutEmptyList(byte[] packet, string key)
+        {
+            using (var buffer = new MemoryStream())
+            using (var writer = new BinaryWriter(buffer)) {
+                writer.Write(key);
+                writer.Write((byte)4);
+                writer.Write(0);
+                var field = buffer.ToArray();
+                int offset = Enumerable.Range(0,packet.Length-field.Length+1).Single(i =>
+                    packet[i]==field[0] && packet.Skip(i).Take(field.Length).SequenceEqual(field));
+                return packet.Take(offset).Concat(packet.Skip(offset+field.Length)).ToArray();
+            }
+        }
+
         internal static void Run(Action<bool,string> expect)
         {
             string id = new string('A',64);
@@ -41,6 +57,22 @@ namespace LumaPair
                 copy.Alias(id) == "Экран" && copy.Offset(id)==4 && copy.Manual==62 &&
                 copy.Source=="manual" && copy.Step==8 && copy.Language=="uk", "service profile snapshot");
             expect(!p.Blank && !p.Hold && p.Cap == 100, "open on AC");
+            byte[] legacy = WithoutEmptyList(full,"SyncCandidates");
+            var compatible = new PolicySession();
+            var old = compatible.Decide(legacy,1,0);
+            expect(old.Cap==21 && compatible.Profile.SyncCandidates.Count==0 &&
+                compatible.Profile.Linked.Contains(id) && compatible.Profile.Offset(id)==4 &&
+                compatible.Decide(PolicySession.Request(null,s),1,1).Cap==100,
+                "1.6 agent sends a full policy and subsequent samples without pending displays");
+            var current = new Config();
+            current.SyncCandidates.Add(id);
+            compatible.Decide(PolicySession.Request(current,s),1,1);
+            expect(compatible.Profile.SyncCandidates.SetEquals(new[]{id}),
+                "current agents retain their pending displays");
+            bool missing = false;
+            try { new PolicySession().Decide(WithoutEmptyList(legacy,"Known"),1,1); }
+            catch (System.Collections.Generic.KeyNotFoundException) { missing=true; }
+            expect(missing,"legacy packets must still contain the known displays list");
             s.Lid=-1;
             p = session.Decide(PolicySession.Request(null,s),0,1);
             expect(p.Blank && p.Hold && p.Lid==0, "system lid event before desktop event");

@@ -9,6 +9,7 @@ namespace LumaPair
         internal static void Run(Action<bool, string> expect)
         {
             LidDefaults(expect);
+            LaptopDiscovery(expect);
             var c = new Config { Enabled = false, Lid = true, BatteryLid = false, Hold = true, Lock = true, Idle = true, Minutes = 2 };
             var s = new State { Local = true, Lid = 0, Supply = 1, Display = 1, Hour = 14 };
             ExpectInactive(c, s, expect, "disabled");
@@ -361,6 +362,141 @@ namespace LumaPair
             var awake = new State { Local = s.Local, Suspended = s.Suspended, Conflict = s.Conflict,
                 Lid = 1, Supply = 1, Display = 1 };
             expect(Rules.Target(c, awake, 65) == -1, reason + " blocks brightness");
+        }
+
+        static void LaptopDiscovery(Action<bool, string> expect)
+        {
+            var laptop = new Panel { Id = new string('a',64), BuiltIn = true, Percent = 65 };
+            var desk = new Panel { Id = new string('b',64), Percent = 12 };
+            var other = new Panel { Id = new string('c',64), Percent = 90 };
+            var pair = new[] { laptop,desk };
+            foreach (var source in new[] { "auto", laptop.Id }) {
+                var c = new Config { Source = source, Lid = false };
+                c.Learn(new[] { laptop });
+                expect(c.Learn(pair) && c.Linked.Contains(desk.Id) && c.Blackout.Count == 0 &&
+                    !c.Learn(pair) && c.Source == source, "a new receiver follows the laptop exactly once");
+                c.Linked.Remove(desk.Id);
+                c.Learn(new[] { laptop });
+                expect(c.Learn(new[] { laptop,desk,other }) && !c.Linked.Contains(desk.Id) &&
+                    c.Linked.Contains(other.Id), "adding another receiver preserves a deliberate opt-out");
+            }
+            foreach (var source in new[] { "manual", Config.Adaptive, other.Id }) {
+                var c = new Config { Source = source };
+                c.Learn(new[] { laptop,other });
+                c.Learn(new[] { laptop,desk,other });
+                expect(c.Linked.Count == 0 && c.SyncCandidates.Count == 0 && c.Source == source,
+                    "do not change receiver selection in another mode " + source);
+            }
+            var workspace = new Config();
+            var layout = Workspace.Create("Work","auto",60,true,new[] { laptop.Id,desk.Id },new[] { laptop.Id });
+            expect(workspace.StoreWorkspace(null,layout) && workspace.SwitchWorkspace(pair) &&
+                workspace.Learn(pair) && workspace.Linked.SetEquals(new[] { laptop.Id }) &&
+                workspace.SyncCandidates.Count == 0, "saved workspace controls its own receivers");
+
+            var pending = new Config();
+            pending.Learn(new[] { laptop });
+            desk.Error = "DDC not ready";
+            expect(pending.Learn(pair) && !pending.Learn(pair) && !pending.Linked.Contains(desk.Id) &&
+                pending.SyncCandidates.SetEquals(new[] { desk.Id }), "unreadable receiver waits without joining");
+            var data = new Dictionary<string,object>();
+            Prefs.Encode(pending,(key,value) => data[key]=value);
+            var restored = Prefs.Decode(key => data.ContainsKey(key) ? data[key] : null);
+            var copy = restored.Copy();
+            desk.Error = null;
+            expect(restored.Learn(pair) && restored.Linked.Contains(desk.Id) && restored.SyncCandidates.Count == 0 &&
+                copy.SyncCandidates.Contains(desk.Id) && !copy.Linked.Contains(desk.Id),
+                "pending discovery survives restart and is isolated between revisions");
+            restored.Linked.Remove(desk.Id);
+            expect(!restored.Learn(pair) && !restored.Linked.Contains(desk.Id),
+                "recovered receiver cannot undo a later explicit opt-out");
+            copy.Source = "manual";
+            copy.Learn(pair);
+            copy.Source = "auto";
+            expect(!copy.Learn(pair) && !copy.Linked.Contains(desk.Id),
+                "manual receiver selection supersedes pending discovery");
+
+            // Windows can enumerate the built-in panel before its WMI
+            // brightness provider is ready on the very first run.
+            var delayed=new Config();
+            laptop.Percent=-1;
+            expect(delayed.Learn(pair) && !delayed.Learn(pair) && delayed.Linked.SetEquals(new[]{desk.Id}) &&
+                delayed.SyncCandidates.SetEquals(new[]{laptop.Id}),"first WMI reading is still pending");
+            data.Clear();
+            Prefs.Encode(delayed,(key,value)=>data[key]=value);
+            var resumed=Prefs.Decode(key=>data.ContainsKey(key) ? data[key] : null);
+            var imported=ProfileFile.Decode(ProfileFile.Encode(delayed),new Config());
+            laptop.Percent=65;
+            expect(resumed.Learn(pair) && !resumed.Learn(pair) && resumed.SyncCandidates.Count==0 &&
+                resumed.Linked.SetEquals(new[]{laptop.Id,desk.Id}) && resumed.Resolve(pair)==laptop.Id,
+                "late first WMI reading joins the original pair once, including after restart");
+            resumed.Source="manual";
+            expect(Rules.CanWrite(resumed,laptop,"manual",44) && Rules.CanWrite(resumed,desk,"manual",44) &&
+                resumed.IsCandidate(laptop),"manual slider and key handoff include the recovered laptop");
+            resumed.Linked.Remove(laptop.Id);
+            resumed.Source="auto";
+            data.Clear();
+            Prefs.Encode(resumed,(key,value)=>data[key]=value);
+            resumed=Prefs.Decode(key=>data.ContainsKey(key) ? data[key] : null);
+            expect(!resumed.Learn(pair) && !resumed.Linked.Contains(laptop.Id) &&
+                !imported.Learn(pair) && !imported.Linked.Contains(laptop.Id),
+                "a saved opt-out and a portable profile never revive local WMI discovery");
+            var manual=delayed.Copy();
+            manual.Source="manual";
+            expect(manual.Learn(pair) && !manual.Linked.Contains(laptop.Id) && manual.SyncCandidates.Count==0,
+                "manual source cancels pending laptop discovery");
+            manual.Source="auto";
+            expect(!manual.Learn(pair) && !manual.Linked.Contains(laptop.Id),
+                "switching back to automatic does not undo manual selection");
+            delayed.Enabled=false;
+            expect(!delayed.Learn(pair) && !delayed.Linked.Contains(laptop.Id) &&
+                delayed.SyncCandidates.Contains(laptop.Id),"pause defers the first laptop selection");
+            delayed.Enabled=true;
+            expect(delayed.Learn(pair) && delayed.Linked.Contains(laptop.Id),"resume completes the initial selection");
+
+            foreach (var source in new[] { "auto", laptop.Id, "manual", Config.Adaptive, other.Id }) {
+                var paused = new Config { Source=source,Enabled=false };
+                paused.Learn(new[] { laptop,other });
+                paused.Learn(new[] { laptop,other,desk });
+                bool expected = source=="auto" || source==laptop.Id;
+                expect(!paused.Enabled && paused.Source==source && paused.Linked.Contains(desk.Id)==expected &&
+                    !paused.SyncCandidates.Any(),"paused discovery respects the selected source "+source);
+                paused.Linked.Remove(desk.Id);
+                paused.Learn(new[] { laptop,other });
+                paused.Enabled=true;
+                paused.Learn(new[] { laptop,other,desk });
+                expect(!paused.Linked.Contains(desk.Id),"resume respects an opt-out made while paused");
+            }
+            foreach (bool enabled in new[] { true,false })
+            foreach (var pinned in new[] { laptop,other }) {
+                var late = new Config { Source=pinned.Id,Enabled=enabled };
+                late.Learn(new[] { pinned });
+                expect(late.Learn(new[] { desk }) && !late.Learn(new[] { desk }) &&
+                    late.SyncCandidates.SetEquals(new[] { desk.Id }) && !late.Linked.Any(),
+                    "wait until a missing pinned source can be identified");
+                var both = new[] { desk,pinned };
+                expect(late.Learn(both) && late.Source==pinned.Id && !late.SyncCandidates.Any() &&
+                    late.Linked.Contains(desk.Id)==pinned.BuiltIn,
+                    "enroll a waiting receiver only for a pinned built-in source");
+                late.Linked.Remove(desk.Id);
+                late.Learn(new[] { desk });
+                late.Learn(both);
+                expect(!late.Linked.Any() && !late.SyncCandidates.Any(),
+                    "a disappearing pinned source cannot undo a receiver opt-out");
+            }
+
+            var ambiguous = new Config();
+            ambiguous.Learn(new[] { laptop });
+            other.BuiltIn = true;
+            ambiguous.Linked.Add(other.Id);
+            string unresolved = ambiguous.Resolve(new[] { laptop,other });
+            expect(!Rules.CanWrite(ambiguous,laptop,unresolved,35) && !Rules.CanWrite(ambiguous,other,unresolved,35),
+                "automatic rule levels cannot write either ambiguous built-in display");
+            laptop.Percent = -1;
+            expect(ambiguous.Learn(pair) && !ambiguous.Linked.Contains(desk.Id),
+                "late WMI defers new receivers");
+            laptop.Percent = 47;
+            expect(ambiguous.Learn(pair) && ambiguous.Linked.Contains(desk.Id),
+                "the first valid laptop reading enables a waiting receiver");
         }
 
         static void SourcesAndPermissions(Action<bool, string> expect)

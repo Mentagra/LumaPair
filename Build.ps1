@@ -1,5 +1,37 @@
-param([switch]$NoMsi, [string]$OutDir = (Join-Path $PSScriptRoot 'dist'), [switch]$TestNativeKeys, [switch]$TestPhonePage)
+param([switch]$NoMsi, [string]$OutDir = (Join-Path $PSScriptRoot 'dist'), [switch]$TestNativeKeys,
+    [switch]$TestPhonePage, [switch]$UsePinnedNode)
 $ErrorActionPreference = 'Stop'
+if ($env:GITLAB_CI -eq 'true' -and (!$UsePinnedNode -or !$TestPhonePage)) {
+    throw 'GitLab CI requires -TestPhonePage -UsePinnedNode.'
+}
+if ($UsePinnedNode -and !$TestPhonePage) { throw 'Use -UsePinnedNode with -TestPhonePage.' }
+if ($TestPhonePage) {
+    . (Join-Path $PSScriptRoot 'ci\NodeRuntime.ps1')
+    if ($UsePinnedNode) {
+        Write-LumaNodeInventory -Stage 'build'
+        $cache = if ($env:LUMAPAIR_NODE_CACHE) { $env:LUMAPAIR_NODE_CACHE }
+                 else { Join-Path $env:LOCALAPPDATA 'LumaPair-Build-Node' }
+        $node = Get-LumaPinnedNode -CacheRoot $cache
+    } else {
+        $found = Get-Command node.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (!$found) { throw 'Node.js is required for -TestPhonePage. Use -UsePinnedNode to install the verified runtime.' }
+        $node = $found.Source
+    }
+    Write-Host 'Checking executable Node.js version.'
+    $runtime = Get-LumaNodeVersion -File $node
+    Write-Host "Phone checks required. Node.js $runtime."
+    if ($UsePinnedNode) {
+        $flags = '-NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File .\tests\NodeRuntimeTests.ps1 -VerifiedNode "' + $node + '"'
+        $check = Invoke-LumaBuildProcess (Join-Path $PSHOME 'powershell.exe') $flags 120
+        Write-Host $check.Output
+        if ($check.ErrorText) { [Console]::Error.WriteLine($check.ErrorText) }
+        $summary = "Node preflight passed 12 rejection cases and verified warm cache $runtime."
+        $reports = @($check.Output -split '\r?\n' | Where-Object { $_ -clike 'Node preflight passed*' })
+        if ($check.Code -ne 0 -or $check.ErrorText -or $reports.Count -ne 1 -or $reports[0] -cne $summary) {
+            throw 'Node runtime preflight tests failed or did not complete.'
+        }
+    }
+}
 $framework = Join-Path $env:SystemRoot 'Microsoft.NET\Framework64\v4.0.30319'
 $csc = Join-Path $framework 'csc.exe'
 $work = Join-Path $env:LOCALAPPDATA 'LumaPair-Build'
@@ -11,7 +43,7 @@ $gen = Join-Path $work 'Icon.exe'
 $ui = Join-Path $work 'Main.xaml.gz'
 $tests = Join-Path $work 'Tests.exe'
 $exe = Join-Path $OutDir 'LumaPair.exe'
-$msi = Join-Path $OutDir 'LumaPair-1.6.0-x64.msi'
+$msi = Join-Path $OutDir 'LumaPair-2.0.0-x64.msi'
 $code = @(
     'src\App\Model.cs'
     'src\App\Workspaces.cs'
@@ -19,6 +51,8 @@ $code = @(
     'src\Automation\Scenes.cs'
     'src\Hardware\MonitorCommands.cs'
     'src\Hardware\RgbCommands.cs'
+    'src\Hardware\GpuColor.cs'
+    'src\App\WindowsBalance.cs'
     'src\Hardware\ColorSources.cs'
     'src\App\ColorMatch.cs'
     'src\App\PhoneSession.cs'
@@ -33,6 +67,10 @@ $code = @(
     'src\UI\ScheduleEditor.cs'
     'src\UI\AutomationEditor.cs'
     'src\App\Calibration.cs'
+    'src\App\BrightnessFit.cs'
+    'src\Hardware\BrightnessFacts.cs'
+    'src\UI\BrightnessCards.cs'
+    'src\UI\BrightnessMatch.cs'
     'src\App\ProfileFile.cs'
     'src\App\UpdateCheck.cs'
     'src\App\LegacyUpgrade.cs'
@@ -63,7 +101,11 @@ $code = @(
 $testCode = 'RuleTests.cs','PolicyTests.cs','LegacyUpgradeTests.cs','ControllerTests.cs','PowerTests.cs','DisplaysTests.cs','HotkeyTests.cs','LanguageTests.cs','ThemeTests.cs','ModeShortcutTests.cs','TrayTests.cs','WheelTests.cs','AdaptiveTests.cs','CalibrationTests.cs','ProfileTests.cs','Tests.cs' |
     ForEach-Object { Join-Path $PSScriptRoot ('tests\' + $_) }
 $testCode += Join-Path $PSScriptRoot 'tests\ProbeTests.cs'
+$testCode += Join-Path $PSScriptRoot 'tests\BrightnessFactsTests.cs'
+$testCode += Join-Path $PSScriptRoot 'tests\BrightnessFitTests.cs'
+$testCode += Join-Path $PSScriptRoot 'tests\MeasuredCurveTests.cs'
 $testCode += Join-Path $PSScriptRoot 'tests\MapTests.cs'
+$testCode += Join-Path $PSScriptRoot 'tests\ProcessTests.cs'
 $testCode += Join-Path $PSScriptRoot 'tests\ColorSourcesTests.cs'
 $testCode += 'PhoneSessionTests.cs','ColorMatchTests.cs','PairingQrTests.cs' |
     ForEach-Object { Join-Path $PSScriptRoot ('tests\' + $_) }
@@ -127,21 +169,30 @@ if ($TestNativeKeys) { & $tests $work --native-keys }
 else { & $tests $work }
 if ($LASTEXITCODE) {throw 'Tests failed'}
 if ($TestPhonePage) {
-    # Use the runner's existing runtime only. Do not fetch packages or install Node.
-    $node = Get-Command -Name 'node.exe' -CommandType Application -ErrorAction SilentlyContinue |
-        Select-Object -First 1
-    if ($node -and [Diagnostics.FileVersionInfo]::GetVersionInfo($node.Source).ProductMajorPart -ge 18) {
-        & $node.Source --test (Join-Path $PSScriptRoot 'tests\PhonePageTests.js')
-        if ($LASTEXITCODE) {throw 'Phone page tests failed'}
-    } else {
-        Write-Warning 'Phone page tests skipped. Node.js 18+ is unavailable.'
-    }
+    $plan = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'tests\PhonePlan.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($plan.page.Count -lt 65 -or $plan.checks.Count -lt 5) { throw 'Incomplete phone test plan.' }
+    Invoke-LumaPhoneCheck $node 'site/test-approval.mjs' @(
+        '^Pages approval passed one accepted bundle and 34 rejection cases\.$')
+    Invoke-LumaPhoneCheck $node 'site/test-versions.mjs' @(
+        '^v1\.6\.0 Passed 12 bilingual guide pages, metadata, alternate language routes, links and images\.$',
+        '^v2\.0\.0 Passed 12 bilingual guide pages, metadata, alternate language routes, links and images\.$',
+        '^Passed both language demos, release isolation and 12 additional invalid releases\.$')
+    Invoke-LumaPhoneCheck $node 'tests/PhoneSuite.js' @(
+        ('^Phone page: ' + $plan.page.Count + ' fixtures passed, 0 skipped/todo\.$'),
+        ('^Phone contracts: ' + $plan.checks.Count + ' fixtures passed, 0 skipped/todo\.$'))
+    # Generate test images in memory without contacting devices or a LAN.
+    Invoke-LumaPhoneCheck $node 'tests/PhoneLab.js --strict --details' '^Strict default: 160 scenes, 96 usable, 64 negative, 0 errors, seed 0\.$'
+    Invoke-LumaPhoneCheck $node 'tests/PhoneLab.js --camera --strict --details' '^Strict camera: 18 scenes, 6 usable, 12 negative, 0 errors, seed 0\.$'
+    Invoke-LumaPhoneCheck $node 'tests/PhoneLab.js --large --strict --details' '^Strict large: 12 scenes, 8 usable, 4 negative, 0 errors, seed 0\.$'
 }
 & $csc $common /target:winexe /main:LumaPair.Program "/out:$exe" $code
 if ($LASTEXITCODE) {throw 'Release compilation failed'}
 if (!$NoMsi) {
+    & (Join-Path $PSScriptRoot 'tests\ServiceGuardTests.ps1')
     & (Join-Path $PSScriptRoot 'Installer\Build-Msi.ps1') -Exe $exe -Icon $icon -DialogIcon $dialogIcon -Output $msi
     & (Join-Path $PSScriptRoot 'tests\InstallerTests.ps1') -Msi $msi
+    & (Join-Path $PSScriptRoot 'tests\LabTests.ps1') -Msi $msi
+    & (Join-Path $PSScriptRoot 'tests\LabInputTests.ps1') -Msi $msi -Exe $exe
 }
 Get-Item -LiteralPath $exe,$icon,$ui | Select-Object Name,Length
 Get-FileHash -LiteralPath $exe -Algorithm SHA256
