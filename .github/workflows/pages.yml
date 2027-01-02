@@ -6,24 +6,45 @@ on:
   pull_request:
     paths: ['site/**', 'docs/images/**', '.github/workflows/pages.yml']
   workflow_dispatch:
-  release:
-    types: [published]
-  # Releases created by Windows with GITHUB_TOKEN do not trigger release workflows.
-  workflow_run:
-    workflows: [Windows]
-    types: [completed]
-    branches: [main]
+    inputs:
+      tag:
+        description: 'Approved public tag v2.0.0'
+        required: true
+        type: string
+      commit:
+        description: 'Approved full commit of the release tag'
+        required: true
+        type: string
+      msi:
+        description: 'Approved MSI SHA-256'
+        required: true
+        type: string
+      exe:
+        description: 'Approved portable EXE SHA-256'
+        required: true
+        type: string
+      manifest:
+        description: 'SHA256SUMS.txt SHA-256'
+        required: true
+        type: string
+      source:
+        description: 'Public source ZIP SHA-256'
+        required: true
+        type: string
+
+env:
+  APPROVED_TAG: ${{ inputs.tag }}
+  APPROVED_COMMIT: ${{ inputs.commit }}
+  APPROVED_MSI: ${{ inputs.msi }}
+  APPROVED_EXE: ${{ inputs.exe }}
+  APPROVED_MANIFEST: ${{ inputs.manifest }}
+  APPROVED_SOURCE: ${{ inputs.source }}
 
 permissions:
   contents: read
 
 jobs:
   build:
-    if: >-
-      github.event_name != 'workflow_run' ||
-      (github.event.workflow_run.event == 'workflow_dispatch' &&
-       github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -32,11 +53,24 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ github.event_name == 'release' && 'main' || github.sha }}
+          ref: ${{ github.sha }}
+      - name: Test both site versions and promotion checks
+        run: |
+          node site/test-versions.mjs
+          node site/test-approval.mjs
       - name: Build English and Russian pages from the latest stable release
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api repos/Mentagra/LumaPair/releases/latest > "$RUNNER_TEMP/release.json"
+      - name: Require independent approval for the exact release
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'Mentagra/LumaPair'
+        run: |
+          set -euo pipefail
+          api=https://api.github.com/repos/Mentagra/LumaPair
+          curl -fsS --max-time 25 "$api/releases/latest" > "$RUNNER_TEMP/release.json"
+          main=$(curl -fsS --max-time 25 "$api/commits/main" | jq -er .sha)
+          tag=$(curl -fsS --max-time 25 "$api/commits/v2.0.0" | jq -er .sha)
+          node site/approved-release.mjs "$RUNNER_TEMP/release.json" "$main" "$tag"
       - run: |
           node site/build.mjs "$RUNNER_TEMP/release.json" _site
           node site/test.mjs "$RUNNER_TEMP/release.json" _site
@@ -52,24 +86,37 @@ jobs:
           find . -type f -print0 | sort -z | xargs -0 sha256sum >> "$GITHUB_OUTPUT"
           echo 'END' >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'Mentagra/LumaPair'
         with:
           path: _site
   deploy:
     needs: build
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'release')
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'Mentagra/LumaPair'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
       group: github-pages
       cancel-in-progress: false
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Recheck main, latest and the approved assets after waiting for deployment
+        run: |
+          set -euo pipefail
+          api=https://api.github.com/repos/Mentagra/LumaPair
+          curl -fsS --max-time 25 "$api/releases/latest" > "$RUNNER_TEMP/release.json"
+          main=$(curl -fsS --max-time 25 "$api/commits/main" | jq -er .sha)
+          tag=$(curl -fsS --max-time 25 "$api/commits/v2.0.0" | jq -er .sha)
+          node site/approved-release.mjs "$RUNNER_TEMP/release.json" "$main" "$tag"
       - name: Publish to Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

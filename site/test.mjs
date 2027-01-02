@@ -33,6 +33,23 @@ for (const path of ['', 'ru/']) {
   assert.equal(app.softwareVersion, release.tag_name.slice(1))
   const notes = `https://github.com/Mentagra/LumaPair/releases/tag/${release.tag_name}`
   assert.equal(app.releaseNotes, notes)
+  assert(page.includes(`<a class="version" href="${notes}"><b>${release.tag_name}</b>`))
+  const tree = `https://github.com/Mentagra/LumaPair/blob/${release.tag_name}/`
+  assert(page.includes(`href="${tree}docs/guide.${lang}.md"`))
+  assert(page.includes(`href="${tree}SECURITY.md#${path?'проверка-файлов':'checking-downloads'}"`))
+  assert(page.includes(`href="${tree}${path?'README.ru.md#о-проекте':'README.md#project'}"`))
+  assert.equal(page.match(/href="#verify"/g)?.length,1)
+  if (release.tag_name==='v2.0.0') {
+    const notice=path?'EXE и MSI без цифровой подписи.':'The EXE and MSI are unsigned.'
+    const pitch=page.match(/<div class="pitch">([\s\S]*?)<div class="demo"/)?.[1]
+    assert(pitch?.includes(`class="download-check">${notice} <a href="#verify">`))
+    const verification=page.match(/<details id="verify">([\s\S]*?)<\/details>/)?.[1]
+    assert(verification?.includes(notice))
+    assert(verification.includes(path?'Неизвестный издатель':'Unknown publisher'))
+    assert(page.includes(path?'запишите значения RGB отдельно':'record RGB values separately'))
+    assert.doesNotMatch(page,/\b(?:digitally signed|are signed|signed by|verify the digital signature|if the signature is missing)\b|(?:если подпись отсутствует|проверьте цифровую подпись|файлы подписаны|подписаны издателем)/i)
+    assert.doesNotMatch(page,/v1\.6\.0|LumaPair-1\.6\.0/)
+  }
   assert(page.includes(`<a href="${notes}">${path ? 'Что нового' : 'Release notes'}</a>`))
   const [major,minor] = app.softwareVersion.split('.').map(Number)
   const hasAutomation = major > 1 || (major === 1 && minor >= 5)
@@ -46,8 +63,17 @@ for (const path of ['', 'ru/']) {
     assert.match(app.description,/RGB/)
     assert.equal((page.match(/id="rgb-\d"/g)||[]).length,3)
     assert.equal((page.match(/data-balance="/g)||[]).length,2)
-    for(const phrase of ['ICC','HTTP','DDC/CI','45','20',path?'Пипетка':'Eyedropper'])
+    for(const phrase of ['ICC','HTTP','DDC/CI',major>=2?'90':'45','20',path?'Пипетка':'Eyedropper'])
       assert(page.includes(phrase),phrase)
+    for(const element of ['sequence.js','sequence.css','class="curve-example"','data-next','data-back'])
+      assert.equal(page.includes(element),major>=2,element)
+    if (major>=2) {
+      assert.doesNotMatch(page,/45 (?:seconds|секунд)|gitlab\.|-rc\./i)
+      for (const phrase of path
+        ? ['Сравнить на компьютере','Попробовать на 90 секунд','Проверить новые цвета','Сохранить изменения','Подобрать яркость','HTTP не зашифрован','Фото остаются на телефоне']
+        : ['Compare on PC','Try for 90 seconds','Check the new colors','Keep changes','Match brightness','HTTP is unencrypted','Photos stay on the phone'])
+        assert(page.includes(phrase),phrase)
+    }
   }
   assert.equal(page.includes('id="automation"'), hasAutomation)
   assert.equal(page.includes('src="images/automation.png"'), hasAutomation)
@@ -80,7 +106,7 @@ for (const path of ['', 'ru/']) {
     assert(statSync(file).isFile(),file)
     if (url.hash) assert(readFileSync(file,'utf8').includes(`id="${url.hash.slice(1)}"`))
   }
-  for (const asset of release.assets.filter(a=>/\.(msi|exe|txt)$/i.test(a.name))) {
+  for (const asset of release.assets.filter(a=>/\.(msi|exe|txt|zip)$/i.test(a.name))) {
     assert(page.includes(asset.browser_download_url))
     if (!asset.name.endsWith('.txt')) assert(page.includes(asset.digest.slice(7)))
   }
@@ -130,4 +156,4 @@ try {
 const guideChecks = spawnSync(process.execPath,[fileURLToPath(new URL('./test-guides.mjs',import.meta.url)),output,release.tag_name],{encoding:'utf8'})
 assert.equal(guideChecks.status,0,guideChecks.stderr)
 console.log(guideChecks.stdout.trim())
-console.log('Passed sitemap, page links, release notes, feature availability, hashes, images, 14 locale scenarios and 6 invalid releases.')
+console.log(`Passed sitemap, page links, release notes, feature availability, hashes, images, ${9+guides.length} locale scenarios and 6 invalid releases.`)

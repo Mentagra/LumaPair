@@ -3,6 +3,7 @@ import {icon} from './icons.mjs'
 import {en, ru} from './content.mjs'
 import {colorGuide} from './color-guide.mjs'
 import {hasColorMatch} from './color-match.mjs'
+import {guidesFor2} from './guides-2.mjs'
 
 const base = 'https://mentagra.github.io/LumaPair/'
 const repo = 'https://github.com/Mentagra/LumaPair'
@@ -227,7 +228,9 @@ const coreGuides = [
   }
 ]
 
+const modernGuides=guidesFor2(coreGuides)
 export function guidesFor(tag) {
+  if (Number(tag.slice(1).split('.')[0]) >= 2) return modernGuides
   return hasColorMatch(tag) ? [colorGuide,...coreGuides] : coreGuides
 }
 
@@ -330,13 +333,13 @@ function page(guide, lang, tag, size) {
 <h2>${t.related}</h2>
 <ul>${guidesFor(tag).filter(item=>item!==guide).map(item=>`<li><a href="../${item.slug}/">${item[lang].short}${icon('right')}</a></li>`).join('\n')}</ul>
 <div class="guide-resources">
-<a class="more" href="${repo}/blob/main/docs/guide.${lang}.md">${t.guide}${icon('right')}</a>
+<a class="more" href="${repo}/blob/${tag}/docs/guide.${lang}.md">${t.guide}${icon('right')}</a>
 <a class="more" href="${repo}/issues/new?template=compatibility.yml">${t.support}${icon('right')}</a>
 </div>
 </div></section>
 </main>
 <footer class="wrap">${brand}<span>© 2026 ${t.author} (Mentagra)</span>
-<a href="${repo}/blob/main/${ru?'README.ru.md#о-проекте':'README.md#project'}">${t.terms}</a>
+<a href="${repo}/blob/${tag}/${ru?'README.ru.md#о-проекте':'README.md#project'}">${t.terms}</a>
 <a href="${repo}">GitHub</a><a href="#top" aria-label="${t.top}">${icon('up')}</a></footer>
 </body></html>`
 }
